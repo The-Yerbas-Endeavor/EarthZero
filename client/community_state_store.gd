@@ -17,6 +17,7 @@ var mission_targets: Dictionary = {}
 var mission_decisions: Dictionary = {}
 var mission_completed := false
 const Choice = preload("res://community_choice.gd")
+const Mission = preload("res://community_mission.gd")
 var choice_definitions: Dictionary = {}
 var decisions: Dictionary = {}
 
@@ -65,10 +66,15 @@ func load_for(profile: Dictionary, world_id: String, scene_hash: String, entries
 	for objective in mission.get("objectives",[]):
 		if objective.has("choice_id"):
 			var id: String = objective["choice_id"]
-			if not choice_definitions.has(id) or Choice.new().resolve(choice_definitions[id],objective["option_id"]).is_empty():
+			var options := Mission.new().accepted_options(objective)
+			if not choice_definitions.has(id) or options.is_empty():
 				error_message = "Invalid community mission decision."
 				return false
-			mission_decisions[id] = objective["option_id"]
+			for option_id in options:
+				if not option_id is String or Choice.new().resolve(choice_definitions[id],option_id).is_empty():
+					error_message = "Invalid community mission option."
+					return false
+			mission_decisions[id] = options
 			continue
 		if not objects.has(objective["object_id"]):
 			error_message = "Invalid community mission target."
@@ -129,7 +135,7 @@ func mission_conditions_met(values: Dictionary, selected: Dictionary = {}) -> bo
 		if values.get(key,allowed[key]) != mission_targets[key]:
 			return false
 	for id in mission_decisions:
-		if selected.get(id,"") != mission_decisions[id]:
+		if not mission_decisions[id].has(selected.get(id,"")):
 			return false
 	return true
 
