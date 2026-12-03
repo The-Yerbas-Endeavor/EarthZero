@@ -5,6 +5,7 @@ const WORLDS = {
 	"00000000-0000-4000-8000-000000000003": {"name": "Frontier", "path": "res://worlds/frontier/scene.json"}
 }
 const EARTH = "00000000-0000-4000-8000-000000000001"
+const SANDBOX = "00000000-0000-4000-8000-000000000002"
 const FRONTIER = "00000000-0000-4000-8000-000000000003"
 const Loader = preload("res://world_loader.gd")
 
@@ -18,6 +19,10 @@ func prepare(id: String) -> Dictionary:
 	for entry in scene.get("interactions", []):
 		if entry["capability"] == "gateway.travel" and not WORLDS.has(entry["destination"]):
 			return {}
+	return prepare_scene(scene, WORLDS[id]["name"])
+
+func prepare_scene(scene: Dictionary, title: String) -> Dictionary:
+	var loader = Loader.new()
 	var root := Node3D.new()
 	if not loader.build(root, scene):
 		root.free()
@@ -30,4 +35,4 @@ func prepare(id: String) -> Dictionary:
 		marker.font_size = 48
 		marker.pixel_size = 0.01
 		root.add_child(marker)
-	return {"root": root, "spawn": loader.vec(scene["spawn"]), "interactions": scene.get("interactions", []), "name": WORLDS[id]["name"]}
+	return {"root": root, "spawn": loader.vec(scene["spawn"]), "interactions": scene.get("interactions", []), "name": title}

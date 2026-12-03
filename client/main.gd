@@ -17,6 +17,7 @@ var world_root: Node3D
 var world_id := ""
 var world_title: Label
 var creation_panel: AcceptDialog
+const Importer = preload("res://scene_importer.gd")
 var profile = preload("res://player_profile.gd").new()
 
 func _ready() -> void:
@@ -83,11 +84,15 @@ func _ready() -> void:
 	world_title.text = "World: " + catalog.WORLDS[world_id]["name"]
 	creation_panel = preload("res://creation_panel.gd").new()
 	ui.add_child(creation_panel)
+	creation_panel.preview_requested.connect(preview_file)
 
 func travel(id: String) -> bool:
 	var next := catalog.prepare(id)
 	if next.is_empty():
 		return false
+	return activate_world(id, next)
+
+func activate_world(id: String, next: Dictionary) -> bool:
 	var old_root := world_root
 	world_root = next["root"]
 	add_child(world_root)
@@ -101,13 +106,36 @@ func travel(id: String) -> bool:
 		player.position = spawn
 		player.velocity = Vector3.ZERO
 	if is_instance_valid(world_title):
-		world_title.text = "World: " + next["name"]
+		world_title.text = "World: " + next["name"] + (" | F6 return" if id == Catalog.SANDBOX else "")
 	return true
+
+func preview_file(path: String) -> void:
+	if preview_scene(Importer.new().read(path)):
+		creation_panel.hide()
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		message.text = "Private preview — press F6 to return to Earth Zero."
+		message_time = 6.0
+	else:
+		creation_panel.status.text = "Rejected: invalid scene or unsafe spawn."
+
+func preview_scene(scene: Dictionary) -> bool:
+	# Recheck even callers that bypass the file picker.
+	var validated := Importer.new().parse_bytes(JSON.stringify(scene).to_utf8_buffer())
+	if validated.is_empty():
+		return false
+	var next := catalog.prepare_scene(validated, "Sandbox (private preview)")
+	if next.is_empty():
+		return false
+	return activate_world(Catalog.SANDBOX, next)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not is_instance_valid(player):
 		return
-	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_E and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_F6 and world_id == Catalog.SANDBOX:
+		if travel(Catalog.EARTH):
+			message.text = "Returned to Earth Zero."
+			message_time = 6.0
+	elif event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_E and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		var target := registry.nearest(interactions, player.position)
 		if not target.is_empty():
 			if world_id == Catalog.EARTH and target["name"] == "Creation Laboratory" and target["capability"] == "interaction.message":
