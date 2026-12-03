@@ -334,7 +334,7 @@ func refresh_mission() -> void:
 		mission_label.text = recovery.objective(world_id) + "\n" + commissioning.objective(recovery,environmental_state)
 		if not community_mission.is_empty():
 			var progress := community_mission_progress()
-			mission_label.text = "%s: %d/%d objectives%s" % [progress["name"],progress["completed"],progress["total"]," — Complete" if progress["complete"] else ""]
+			mission_label.text = "%s: %d/%d objectives%s" % [progress["name"],progress["completed"],progress["total"]," — Completed" if progress["ever_completed"] else (" — Conditions met" if progress["complete"] else "")]
 
 func community_mission_progress() -> Dictionary:
 	if community_mission.is_empty():
@@ -343,7 +343,9 @@ func community_mission_progress() -> Dictionary:
 	for index in community_switches:
 		if interactions[index].has("object_id"):
 			states[interactions[index]["object_id"]] = community_switches[index].active
-	return CommunityMission.new().progress(community_mission,states)
+	var result := CommunityMission.new().progress(community_mission,states)
+	result["ever_completed"] = community_state != null and community_state.mission_completed
+	return result
 
 func interact_mission() -> bool:
 	var before: Dictionary = progression.snapshot(recovery)
@@ -405,7 +407,7 @@ func reopen_creation(id: String) -> bool:
 		return false
 	if not next.get("switches",{}).is_empty():
 		var state = CommunityState.new()
-		state.load_for(profile.data,id,record["record"]["scene_sha256"],next["interactions"],progress_directory)
+		state.load_for(profile.data,id,record["record"]["scene_sha256"],next["interactions"],progress_directory,next.get("mission",{}))
 		next["community_state"] = state
 	return activate_world(id, next)
 
@@ -539,7 +541,7 @@ func journal_entries() -> Array:
 		var lines := PackedStringArray()
 		for objective in progress["objectives"]:
 			lines.append(("[x] " if objective["complete"] else "[ ] ") + objective["name"])
-		records.append({"id":"community." + world_id + "." + progress["mission_id"],"name":progress["name"],"world":"Community world (local)","status":"Conditions met" if progress["complete"] else "Active","progress":"%d/%d objectives" % [progress["completed"],progress["total"]],"next":progress["description"] + "\n" + "\n".join(lines)})
+		records.append({"id":"community." + world_id + "." + progress["mission_id"],"name":progress["name"],"world":"Community world (local)","status":"Completed" if progress["ever_completed"] else ("Conditions met" if progress["complete"] else "Active"),"progress":"%d/%d objectives" % [progress["completed"],progress["total"]],"next":progress["description"] + "\n" + "\n".join(lines)})
 	return records
 
 func achievement_entries() -> Array:
