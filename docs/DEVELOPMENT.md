@@ -1,12 +1,12 @@
 # Development and continuity
 ## Operating constraints
-Local-first, target $20/month software/AI subscription, no purchases or compute rentals, no mandatory paid API, no autonomous background development. Use existing hardware and free tools. The owner prefers interactive GitHub connector development and often merges verified PRs directly. "Continue" means advance the next practical milestone, not repeat a plan. Avoid unnecessary questions.
+Local-first, target $20/month software/AI subscription, no purchases or compute rentals, no mandatory paid API, no autonomous background development. Use existing hardware and free tools. The owner requires direct-to-main development during beta, without new branches or PRs. "Continue" means advance the next practical milestone, not repeat a plan. Avoid unnecessary questions.
 
 ## Workflow
 1. Read AGENTS.md, HANDOFF.md, current task docs and code. Verify live main, open PRs, branch heads, reviews and CI; do not assume checkpoint refs are current.
-2. Make bounded changes on a feature branch. Reuse existing PR for fixes; avoid duplicate branches/PRs. Preserve identity, save data, compatibility, controls and previous functionality.
+2. Make bounded changes directly on main in coherent commits; do not create feature branches or PRs. Preserve identity, save data, compatibility, controls and previous functionality.
 3. Add regression tests for accepted and rejected inputs. Update docs alongside behavior and record limitations. No bypassing tests, suppressing errors or weakening validation for convenience.
-4. Push reviewed changes; record commit, PR, CI URLs. Check workflows for exact head, inspect failed job logs and correct root cause before rerunning. Do not merge unverified changes. Draft PRs may be used while evidence is incomplete. Do not intentionally trigger paid automated reviews; repository automation settings may independently trigger them.
+4. Push reviewed changes; record commit, PR, CI URLs. Check workflows for exact head, inspect failed job logs and correct root cause before rerunning. Test before pushing when available; otherwise verify main CI after pushing and fix failures before advancing. Do not bypass branch protection. Do not intentionally trigger paid automated reviews; repository automation settings may independently trigger them.
 5. Distinguish actual desktop acceptance from automated/headless testing. Do not assert an action succeeded unless verified. Update living HANDOFF.md and history with current state and next action, including outstanding work and exact evidence.
 6. When continuity degrades, provide a fresh-chat prompt pointing to repository docs. Never rely exclusively on conversational memory.
 

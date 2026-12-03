@@ -80,6 +80,11 @@ jobs:
           set -o pipefail
           Godot_v4.4.1-stable_linux.x86_64 --headless --path client --script res://tests/asset_store_test.gd 2>&1 | tee /tmp/asset-store.log
           ! grep -E 'SCRIPT ERROR|ERROR:' /tmp/asset-store.log
+      - name: Frontier mission tests
+        run: |
+          set -o pipefail
+          Godot_v4.4.1-stable_linux.x86_64 --headless --path client --script res://tests/frontier_recovery_test.gd 2>&1 | tee /tmp/frontier-recovery.log
+          ! grep -E 'SCRIPT ERROR|ERROR:' /tmp/frontier-recovery.log
       - name: Launch smoke test
         run: |
           set -o pipefail

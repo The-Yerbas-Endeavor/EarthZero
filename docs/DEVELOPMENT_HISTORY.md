@@ -32,3 +32,6 @@ Record subsequent milestones here with PR, commit, CI, failures/fixes, actual ha
 - PR #23: merged 54e7f964c3645960c0dda1cfdf03d2942c876e9c; CI 47049951400, 47049969417, 47049969411 passed. Local immutable asset blobs and UUID records.
 - PR #24: merged 4256179479bfcae3de10086fb1f43fd81631ccb2; F8/menu asset listing, import and isolated preview. Dedicated UI test and visual/controller acceptance pending.
 - Unified CI: consolidate genesis.yml and client.yml; all existing test commands retained. CI pending.
+
+- PR #25 merged bc5c725c1ddea255f661342b67fa68d4b8f62e73; unified CI run 47050915564 passed.
+- PR #26 merged 5f83ed8612b32175111dc3dd40b645819884dda6; existing CI 47051650181 passed, mission test not yet invoked. Owner changed beta workflow to direct main commits, no new branches or PRs. Dedicated mission CI added at next checkpoint; desktop acceptance pending.

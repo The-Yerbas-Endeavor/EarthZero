@@ -4,10 +4,10 @@ Updated 2026-12-02 Pacific / 2026-12-03 UTC. This is a checkpoint, not a live Gi
 
 ## Resume first
 - Repository: https://github.com/The-Yerbas-Endeavor/EarthZero
-- Main at checkpoint: 4256179479bfcae3de10086fb1f43fd81631ccb2, merged PR #24 (asset import/preview UI). PR #23 merged at 54e7f964c3645960c0dda1cfdf03d2942c876e9c, CI 47049951400, 47049969417, 47049969411 passed.
-- Current branch ci/unified-genesis: consolidate both Actions workflows into genesis.yml, preserving all existing tests; verify CI before merge. PR #24 was merged before its dedicated UI regression test was committed; desktop preview/controller acceptance and UI regression test remain outstanding.
+- Previous verified main: 5f83ed8612b32175111dc3dd40b645819884dda6 (PR #26 Frontier Recovery merged; existing CI run 47051650181 passed, mission-specific test was not yet wired into CI).
+- Owner directive: beta development pushes directly to main, no new branches or PRs. Unified CI from PR #25 passed run 47050915564.
 - Owner verified both GLB regression suite and original Blender export at branch commit 3a4df433636363b12e8481651219c507b64efe6e, Godot 4.7.2. Original SHA-256 b1e33bcd3e0f7f213732e2661bbd09c8f7e03e0c35637794dadc9aabf090e7c5; Blender 5.0.1 / NumPy 2.3.5. See BLENDER_EXPORT_TEST.md. Visual acceptance pending.
-- Next action: verify unified CI, then add the missing asset panel regression test and perform desktop import/preview acceptance. Licensing before sharing; revision updates and world asset references remain unimplemented.
+- Next action: verify dedicated Frontier Recovery CI, then desktop playthrough and persistent mission progression/inventory. Asset panel regression and desktop acceptance remain outstanding. No licensing or world asset references yet.
 - Check for other open PRs, changes since checkpoint, failed CI and review findings. Do not duplicate PR #19 or restart completed work. Documentation may have advanced main without changing runtime.
 - PR #18 reported successful workflows 47045375710, 47045381337, 47045381371. Synthetic tests are not proof of real Blender compatibility.
 
@@ -43,3 +43,6 @@ Real Blender export evidence; documented machine-readable compatibility profile;
 
 ## Continuity
 Update this checkpoint on each milestone, blocker, change of direction or handoff. Include exact commits/PR links, test evidence and outstanding issues. Never claim success absent evidence. Fresh chat prompt: "Continue Earth Zero from repository AGENTS.md and docs/HANDOFF.md; verify live GitHub state and resume next implementation." No paid services, purchases, autonomous tasks, or Work-mode migration required by this project. Warn at natural milestones if context continuity becomes unreliable. No exact context percentage is available.
+
+## First playable mission
+Frontier Recovery: travel to Frontier, interact with research terminal, collect three signal cores using existing E / Square / X interaction, return to terminal. HUD tracks progress, markers disappear when collected. Session-only progress survives travel but not restart. Bundled trusted world only. No persistent inventory or actual station mechanical restoration yet.
