@@ -90,6 +90,11 @@ jobs:
           set -o pipefail
           Godot_v4.4.1-stable_linux.x86_64 --headless --path client --script res://tests/inventory_test.gd 2>&1 | tee /tmp/inventory.log
           ! grep -E 'SCRIPT ERROR|ERROR:' /tmp/inventory.log
+      - name: Interactive shelter tests
+        run: |
+          set -o pipefail
+          Godot_v4.4.1-stable_linux.x86_64 --headless --path client --script res://tests/shelter_test.gd 2>&1 | tee /tmp/shelter.log
+          ! grep -E 'SCRIPT ERROR|ERROR:' /tmp/shelter.log
       - name: Background presentation tests
         run: |
           set -o pipefail

@@ -103,3 +103,6 @@ Baseline 418ee5e / Genesis CI 47172719570 passed, no open PRs. Added independent
 
 ## Item usage checkpoint
 Baseline def3e53 / Genesis CI 47176235712 passed, no open PRs. Added bundled Genesis Vault terminal and atomic token-to-pass exchange, permanent archive access, duplicate prevention and regression coverage. No save migration, physical door, multiplayer permissions or imported-world capability. New CI pending. Next: verify CI, then small reusable door/switch gameplay with world-local state.
+
+## Interactive shelter checkpoint
+Baseline e0d8678 / Genesis CI 47177250659 passed, no open PRs. Added trusted Frontier maintenance shelter, physical door, switch and obstruction guard, session state across travel, dedicated CI test. New CI pending. Next: verify CI, persist world-local state, then puzzle mechanics. Provisional geometry, actual traversal and visuals unverified.

@@ -77,3 +77,6 @@ Baseline 418ee5e / CI 47172719570 passed. Added local per-EZ-ID inventory store 
 
 ## First item-dependent interaction
 Baseline def3e53 / CI 47176235712 passed. Bundled Vault terminal atomically exchanges discovery token for durable local pass, preserves token on failed write, blocks repeat collection and displays archive message. Added regression coverage. Direct main delivery, new CI and desktop acceptance pending.
+
+## First physical door and switch
+Baseline e0d8678 / CI 47177250659 passed. Added bundled Frontier shelter, reusable physical door panel/collider, switch interaction, obstruction guard, travel-retained session state and regression stage. New CI pending; desktop traversal and visual acceptance outstanding.

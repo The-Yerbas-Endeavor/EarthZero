@@ -8,6 +8,9 @@ var item_store = preload("res://inventory_store.gd").new()
 var collectibles = preload("res://genesis_collectible.gd").new()
 var vault = preload("res://genesis_vault.gd").new()
 var collectible_root: Node3D
+var shelter: Node3D
+var shelter_open := false
+const Shelter = preload("res://frontier_shelter.gd")
 var world_sun: DirectionalLight3D
 var world_environment: WorldEnvironment
 var gamepad_mode := false
@@ -185,6 +188,11 @@ func activate_world(id: String, next: Dictionary) -> bool:
 	collectible_root = Node3D.new()
 	world_root.add_child(collectible_root)
 	refresh_collectibles()
+	shelter = null
+	if id == Catalog.FRONTIER:
+		shelter = Shelter.new()
+		world_root.add_child(shelter)
+		shelter.build(shelter_open)
 	refresh_mission()
 	if is_instance_valid(player):
 		player.position = spawn
@@ -348,6 +356,17 @@ func interact_vault() -> bool:
 	message_time = 10.0
 	return true
 
+func interact_shelter() -> bool:
+	if not is_instance_valid(shelter):
+		return false
+	var result: String = shelter.interact(world_id,player.position)
+	if result.is_empty():
+		return false
+	shelter_open = shelter.door.opened
+	message.text = result
+	message_time = 6.0
+	return true
+
 func inventory_items() -> Dictionary:
 	var result: Dictionary = Inventory.from_mission(recovery)
 	result.merge(item_store.items)
@@ -409,7 +428,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			message.text = "Returned to Earth Zero."
 			message_time = 6.0
 	elif event.is_action_pressed("ez_interact") and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		if interact_mission() or interact_collectible() or interact_vault():
+		if interact_mission() or interact_collectible() or interact_vault() or interact_shelter():
 			return
 		var target := registry.nearest(interactions, player.position)
 		if not target.is_empty():
@@ -463,6 +482,10 @@ func _physics_process(delta: float) -> void:
 		var vault_target: Dictionary = vault.nearby(world_id,player.position)
 		if not vault_target.is_empty():
 			target = vault_target
+		elif is_instance_valid(shelter):
+			var shelter_target: Dictionary = shelter.nearby(world_id,player.position)
+			if not shelter_target.is_empty():
+				target = shelter_target
 	prompt.text = "" if target.is_empty() else ("Press Square / X — " if gamepad_mode else "Press E — ") + target["name"]
 	message_time = maxf(0.0, message_time - delta)
 	if message_time == 0.0:
