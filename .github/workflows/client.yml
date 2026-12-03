@@ -28,6 +28,8 @@ jobs:
         run: Godot_v4.4.1-stable_linux.x86_64 --headless --path client --script res://tests/brief_test.gd
       - name: Sandbox import tests
         run: Godot_v4.4.1-stable_linux.x86_64 --headless --path client --script res://tests/import_test.gd
+      - name: Library tests
+        run: Godot_v4.4.1-stable_linux.x86_64 --headless --path client --script res://tests/library_test.gd
       - name: Launch smoke test
         run: |
           set -o pipefail

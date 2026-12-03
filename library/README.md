@@ -1,2 +1,2 @@
 # Universal Library
-Reserved for validated, attributed world packages. Do not execute imported content.
+The Godot client stores private local records in user://library, not this repository. Each new save has a UUID v4, display name, importer EZ-ID, record version, scene JSON and SHA-256 digest. Reopen validates metadata, digest and scene. F7 opens the library; F6 returns to Earth Zero. This initial implementation supports at most 128 directory entries for saving, has no editing, deletion, sharing or authentication, and assumes a single local client and trusted local filesystem. Back up the user data directory to preserve saved worlds.

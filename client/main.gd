@@ -17,6 +17,10 @@ var world_root: Node3D
 var world_id := ""
 var world_title: Label
 var creation_panel: AcceptDialog
+var library_panel: AcceptDialog
+var library = preload("res://local_library.gd").new()
+var preview_data: Dictionary = {}
+var local_world := false
 const Importer = preload("res://scene_importer.gd")
 var profile = preload("res://player_profile.gd").new()
 
@@ -62,7 +66,7 @@ func _ready() -> void:
 	camera.current = true
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	var label := Label.new()
-	label.text = "GENESIS | WASD move • Shift run • Space jump • Esc release mouse • E interact"
+	label.text = "GENESIS | WASD move • Shift run • Space jump • Esc release mouse • E interact • F7 library"
 	if profile.load_or_create():
 		label.text += "\n%s | EZ-ID: %s" % [profile.data["display_name"], profile.data["player_id"]]
 	else:
@@ -85,6 +89,10 @@ func _ready() -> void:
 	creation_panel = preload("res://creation_panel.gd").new()
 	ui.add_child(creation_panel)
 	creation_panel.preview_requested.connect(preview_file)
+	library_panel = preload("res://library_panel.gd").new()
+	ui.add_child(library_panel)
+	library_panel.save_requested.connect(save_creation)
+	library_panel.open_requested.connect(open_creation)
 
 func travel(id: String) -> bool:
 	var next := catalog.prepare(id)
@@ -100,13 +108,15 @@ func activate_world(id: String, next: Dictionary) -> bool:
 		remove_child(old_root)
 		old_root.queue_free()
 	world_id = id
+	local_world = not catalog.WORLDS.has(id)
+	preview_data = {}
 	spawn = next["spawn"]
 	interactions = next["interactions"]
 	if is_instance_valid(player):
 		player.position = spawn
 		player.velocity = Vector3.ZERO
 	if is_instance_valid(world_title):
-		world_title.text = "World: " + next["name"] + (" | F6 return" if id == Catalog.SANDBOX else "")
+		world_title.text = "World: " + next["name"] + (" | F6 return" if local_world else "")
 	return true
 
 func preview_file(path: String) -> void:
@@ -126,12 +136,41 @@ func preview_scene(scene: Dictionary) -> bool:
 	var next := catalog.prepare_scene(validated, "Sandbox (private preview)")
 	if next.is_empty():
 		return false
-	return activate_world(Catalog.SANDBOX, next)
+	activate_world(Catalog.SANDBOX, next)
+	preview_data = validated
+	return true
+
+func save_creation(title: String) -> void:
+	if world_id != Catalog.SANDBOX or preview_data.is_empty():
+		return
+	var id: String = library.save_world(title, preview_data, profile.data)
+	library_panel.refresh(library.list_worlds(), not preview_data.is_empty())
+	library_panel.status.text = "Save failed." if id.is_empty() else "Saved privately: " + id
+
+func open_creation(id: String) -> void:
+	if reopen_creation(id):
+		library_panel.hide()
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	else:
+		library_panel.status.text = "Cannot open: missing or invalid world."
+
+func reopen_creation(id: String) -> bool:
+	var record: Dictionary = library.read_world(id)
+	if record.is_empty():
+		return false
+	var next := catalog.prepare_scene(record["scene"], record["name"])
+	if next.is_empty():
+		return false
+	return activate_world(id, next)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not is_instance_valid(player):
 		return
-	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_F6 and world_id == Catalog.SANDBOX:
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_F7 and not creation_panel.visible:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		library_panel.refresh(library.list_worlds(), world_id == Catalog.SANDBOX and not preview_data.is_empty())
+		library_panel.popup_centered()
+	elif event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_F6 and local_world:
 		if travel(Catalog.EARTH):
 			message.text = "Returned to Earth Zero."
 			message_time = 6.0
@@ -151,7 +190,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			message_time = 6.0
 	elif event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	elif event is InputEventMouseButton and event.pressed and not creation_panel.visible:
+	elif event is InputEventMouseButton and event.pressed and not creation_panel.visible and not library_panel.visible:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	elif event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		pivot.rotate_y(-event.relative.x * 0.003)
