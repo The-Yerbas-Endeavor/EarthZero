@@ -30,7 +30,7 @@ func load_for(profile: Dictionary, world_id: String, scene_hash: String, entries
 	world = world_id
 	revision = scene_hash
 	for i in range(entries.size()):
-		if entries[i]["capability"] == "interaction.switch":
+		if entries[i]["capability"] in ["interaction.switch","interaction.door"]:
 			allowed[key_for(i)] = entries[i]["initial_on"]
 	path = directory.path_join("community-state-" + owner + "-" + world + "-" + revision + ".json")
 	if not FileAccess.file_exists(path):
@@ -51,7 +51,7 @@ func load_for(profile: Dictionary, world_id: String, scene_hash: String, entries
 	return true
 
 func key_for(index: int) -> String:
-	return "switch." + str(index)
+	return "switch." + str(index) # Historical key prefix retained for all boolean devices.
 
 func valid(record: Variant) -> bool:
 	if not record is Dictionary or record.size() != 5 or record.get("version") != 1 or record.get("player_id") != owner or record.get("world_id") != world or record.get("scene_sha256") != revision or not record.get("states") is Dictionary:

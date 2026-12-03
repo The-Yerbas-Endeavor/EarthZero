@@ -136,3 +136,6 @@ Baseline 66308d6 / CI 47191392815 passed, no open PRs. Added reviewed interactio
 
 ## Community state checkpoint
 Baseline ab7a833 / CI 47192541932 passed, no open PRs. Added saved-community switch persistence scoped to player/world/scene hash with revision-local index keys, atomic writes, preview isolation, reserved-ID reopen protection and dedicated CI test. New CI pending. Next: verify CI; introduce bounded configurable doors and explicit object IDs for links. No revision migration or desktop acceptance.
+
+## Community door checkpoint
+Baseline 7802e26 / CI 47192998309 passed, no open PRs. Added interaction.door v1 fixed-size vertical door with collision, swept-volume guard, spawn validation, persistent state, AI brief and dedicated regression stage. New CI pending. Next: verify CI then explicit object IDs and linked switch/door controls, including atomic multi-object saves. Desktop acceptance remains outstanding. Fresh chat recommended after this checkpoint; read AGENTS.md and this file before resuming.

@@ -44,8 +44,8 @@ func prepare_scene(scene: Dictionary, title: String) -> Dictionary:
 	var entries: Array = scene.get("interactions", [])
 	for i in range(entries.size()):
 		var entry: Dictionary = entries[i]
-		if entry["capability"] == "interaction.switch":
-			var device = preload("res://community_switch.gd").new()
+		if entry["capability"] in ["interaction.switch","interaction.door"]:
+			var device = preload("res://community_door.gd").new() if entry["capability"] == "interaction.door" else preload("res://community_switch.gd").new()
 			root.add_child(device)
 			device.build(entry)
 			switches[i] = device

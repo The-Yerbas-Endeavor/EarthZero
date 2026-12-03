@@ -34,6 +34,15 @@ func validate(value: Variant) -> bool:
 		for entry in interactions:
 			if not registry.validate_interaction(entry, int(version)) or not vector_ok(entry.get("position"), -100.0, 100.0):
 				return false
+		# Never spawn or respawn inside either possible panel position or its sweep.
+		if not vector_ok(value.get("spawn"), -100.0, 100.0):
+			return false
+		var spawn := vec(value["spawn"])
+		for entry in interactions:
+			if entry["capability"] == "interaction.door":
+				var offset := spawn - vec(entry["position"])
+				if absf(offset.x) <= 2.0 and absf(offset.z) <= 1.0 and offset.y >= -2.0 and offset.y <= 5.0:
+					return false
 	else:
 		return false
 	if not vector_ok(value.get("spawn"), -100.0, 100.0):

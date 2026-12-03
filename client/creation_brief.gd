@@ -8,10 +8,11 @@ func make(objective: String) -> Dictionary:
 		"brief_version": 1,
 		"objective": goal,
 		"deliverable": "scene.json",
-		"instructions": "Return only a JSON object matching the example and constraints. Design an explorable world using static boxes and optional proximity messages and local indicator switches. No scripts, assets, gateways, URLs or extra fields. Include a floor and an unobstructed spawn above it.",
+		"instructions": "Return only a JSON object matching the example and constraints. Design an explorable world using static boxes and optional proximity messages and local indicator switches and fixed-size vertical doors. Door position is 1 meter above floor, opening along Y; panel 2.4 by 2.6 by 0.25 meters, rises 2.8 meters. Leave the doorway and its upper sweep clear of blocks and spawn. No scripts, assets, gateways, URLs or extra fields. Include a floor and an unobstructed spawn above it.",
 		"coordinates": "Right-handed Y-up, meters; positions are box centers.",
 		"limits": {"bytes": 131072, "blocks": 256, "interactions": 64, "position_range": [-100,100], "size_range": [0.05,100], "rgb_range": [0,1], "label_chars": 64, "message_chars": 240},
-		"capabilities": {"interaction.message": 1, "interaction.switch": 1},
+		"capabilities": {"interaction.message": 1, "interaction.switch": 1, "interaction.door": 1},
+		"door_example":{"capability":"interaction.door","version":1,"position":[8,1,4],"name":"Access door","initial_on":false},
 		"example": {"scene_version": 2, "spawn": [0,2,0], "blocks": [{"position": [0,-0.5,0], "size": [40,1,40], "color": [0.3,0.4,0.5], "label": ""}], "interactions": [{"capability": "interaction.message", "version": 1, "position": [0,1,4], "name": "Welcome", "message": "Welcome to your creation."}, {"capability":"interaction.switch","version":1,"position":[4,1,4],"name":"Test lamp","initial_on":false}]}
 	}
 

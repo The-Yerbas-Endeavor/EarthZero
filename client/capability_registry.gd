@@ -1,6 +1,6 @@
 extends RefCounted
 ## Trusted runtime capability allowlist. Scene data cannot register code.
-const VERSIONS = {"interaction.message": 1, "gateway.travel": 1, "interaction.switch": 1}
+const VERSIONS = {"interaction.message": 1, "gateway.travel": 1, "interaction.switch": 1, "interaction.door": 1}
 
 func supports(id: Variant, version: Variant) -> bool:
 	return id is String and VERSIONS.has(id) and (version is int or version is float) and version == VERSIONS[id]
@@ -16,6 +16,8 @@ func validate_interaction(entry: Variant, scene_version: int) -> bool:
 	if entry["capability"] == "interaction.message":
 		var message: Variant = entry.get("message")
 		return message is String and message.length() > 0 and message.length() <= 240
+	if entry["capability"] == "interaction.door":
+		return scene_version >= 2 and entry.get("initial_on") is bool
 	if entry["capability"] == "interaction.switch":
 		return scene_version >= 2 and entry.get("initial_on") is bool
 	if scene_version < 3:

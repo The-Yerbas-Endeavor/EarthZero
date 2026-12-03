@@ -110,3 +110,6 @@ Baseline 66308d6 / CI 47191392815 passed. Added declarative interaction.switch v
 
 ## Persistent community switches
 Baseline ab7a833 / CI 47192541932 passed. Added isolated revision-bound local state for saved community switches, save-before-toggle and corruption preservation, Sandbox reset and regression stage. Direct main delivery; new CI and desktop acceptance pending.
+
+## Community physical doors
+Baseline 7802e26 / CI 47192998309 passed. Added declarative fixed-size physical doors, obstruction/spawn checks and existing persistent community state, brief example and regression stage. Direct main delivery; new CI pending. No links, variable dimensions or physical desktop acceptance.

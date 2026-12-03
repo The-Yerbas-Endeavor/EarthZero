@@ -662,11 +662,15 @@ func return_home() -> void:
 
 func interact_community_switch() -> bool:
 	var target := registry.nearest(interactions,player.position)
-	if target.is_empty() or target["capability"] != "interaction.switch":
+	if target.is_empty() or not target["capability"] in ["interaction.switch","interaction.door"]:
 		return false
 	var index := interactions.find(target)
 	if not community_switches.has(index):
 		return false
+	if target["capability"] == "interaction.door" and not community_switches[index].can_toggle(player.position):
+		message.text = "Doorway occupied. Move clear before operating."
+		message_time = 6.0
+		return true
 	if community_state != null and not community_state.save_switch(index,not community_switches[index].active):
 		message.text = "Switch state could not be saved. State unchanged."
 		message_time = 6.0
@@ -719,7 +723,7 @@ func _unhandled_input(event: InputEvent) -> void:
 					creation_panel.get_ok_button().grab_focus()
 			elif target["capability"] == "gateway.travel":
 				open_gateway(target["destination"])
-			elif target["capability"] == "interaction.switch":
+			elif target["capability"] in ["interaction.switch","interaction.door"]:
 				interact_community_switch()
 			else:
 				message.text = target["message"]
