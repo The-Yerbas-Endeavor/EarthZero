@@ -20,7 +20,7 @@ Start by inspecting the current Godot Compatibility rendering and asset constrai
 
 Capture the real game at player eye/camera height, including movement around the small area and travel between worlds. Inspect exposure, material scale, lighting consistency, silhouettes, texture detail, shadows, ground contact and UI readability. Preserve mission, collision, identity and controls. Record Godot version, renderer, hardware, resolution and measured frame time/FPS; no minimum FPS or hardware budget has yet been agreed. Do not invent a performance target.
 
-The owner's phrase “minimal frames” remains to be clarified: small scenes versus a frame-rate constraint. The confirmed direction is very small initial scope and hyperrealism from the start. This ambiguity does not change the art target.
+The owner clarified “minimal frames” as a basic visual starting point, not a full-fledged video rendering. Deliver a small initial in-engine presentation for Genesis and Frontier; no cinematic/video production or frame-rate requirement is implied. Hyperrealism remains the visual target, with deliberately limited initial scope.
 
 ## Immediate handoff
 

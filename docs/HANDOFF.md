@@ -4,9 +4,9 @@ Updated 2026-12-02 Pacific / 2026-12-03 UTC. This is a checkpoint, not a live Gi
 
 ## Current owner direction — read before visual work
 
-Hyperrealism is required from the beginning, including Genesis/Earth Zero and Frontier. Start with very small environments; prioritize fidelity over scope. The shipped skyline is a **temporary stylized prototype, not accepted target art**. Read [VISUAL_DIRECTION.md](VISUAL_DIRECTION.md). “Minimal frames” has not yet been clarified as scene scope versus a frame-rate constraint; do not invent an FPS requirement.
+Hyperrealism is required from the beginning, including Genesis/Earth Zero and Frontier. Start with very small environments; prioritize fidelity over scope. The shipped skyline is a **temporary stylized prototype, not accepted target art**. Read [VISUAL_DIRECTION.md](VISUAL_DIRECTION.md). Owner clarification: “minimal frames” means a basic visual starting point, not a full-fledged video rendering. Build a small in-engine presentation; no cinematic production or FPS requirement is implied.
 
-Latest verified main before this direction update: [0010205](https://github.com/The-Yerbas-Endeavor/EarthZero/commit/0010205b43e48b30e41212a4a9b783ee3029fcee), Genesis CI [47055446289](https://github.com/The-Yerbas-Endeavor/EarthZero/actions/runs/47055446289) passed. This amendment changes documentation, not rendering or gameplay.
+Latest verified main before this clarification: [7c3801f](https://github.com/The-Yerbas-Endeavor/EarthZero/commit/7c3801f9c6c2365d77dfb9573a85a688379d346e), Genesis CI [47055797695](https://github.com/The-Yerbas-Endeavor/EarthZero/actions/runs/47055797695) passed. This amendment changes documentation, not rendering or gameplay.
 
 ## Bundled background milestone (2026-12-02 Pacific)
 
