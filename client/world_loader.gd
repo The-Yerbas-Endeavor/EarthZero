@@ -1,0 +1,75 @@
+extends RefCounted
+## Experimental bounded declarative scene subset. No external resources or scripts.
+const MAX_BYTES = 131072
+const MAX_BLOCKS = 256
+
+func vector_ok(value: Variant, low: float, high: float) -> bool:
+	if not value is Array or value.size() != 3:
+		return false
+	for n in value:
+		if not (n is float or n is int) or not is_finite(float(n)) or n < low or n > high:
+			return false
+	return true
+
+func vec(value: Array) -> Vector3:
+	return Vector3(float(value[0]), float(value[1]), float(value[2]))
+
+func validate(value: Variant) -> bool:
+	if not value is Dictionary or value.size() != 3 or value.get("scene_version") != 1:
+		return false
+	if not vector_ok(value.get("spawn"), -100.0, 100.0):
+		return false
+	var entries: Variant = value.get("blocks")
+	if not entries is Array or entries.is_empty() or entries.size() > MAX_BLOCKS:
+		return false
+	for entry in entries:
+		if not entry is Dictionary or entry.size() != 4:
+			return false
+		if not vector_ok(entry.get("position"), -100.0, 100.0) or not vector_ok(entry.get("size"), 0.05, 100.0) or not vector_ok(entry.get("color"), 0.0, 1.0):
+			return false
+		var label: Variant = entry.get("label")
+		if not label is String or label.length() > 64:
+			return false
+	return true
+
+func read_scene(path: String) -> Dictionary:
+	var file := FileAccess.open(path, FileAccess.READ)
+	if file == null or file.get_length() > MAX_BYTES:
+		return {}
+	var parsed: Variant = JSON.parse_string(file.get_as_text())
+	file.close()
+	if not validate(parsed):
+		return {}
+	return parsed
+
+func build(parent: Node3D, scene: Dictionary) -> bool:
+	if not validate(scene):
+		return false
+	for entry in scene["blocks"]:
+		var body := StaticBody3D.new()
+		parent.add_child(body)
+		body.position = vec(entry["position"])
+		var size := vec(entry["size"])
+		var mesh := MeshInstance3D.new()
+		var box := BoxMesh.new()
+		box.size = size
+		mesh.mesh = box
+		var material := StandardMaterial3D.new()
+		var rgb := vec(entry["color"])
+		material.albedo_color = Color(rgb.x, rgb.y, rgb.z)
+		mesh.material_override = material
+		body.add_child(mesh)
+		var collision := CollisionShape3D.new()
+		var shape := BoxShape3D.new()
+		shape.size = size
+		collision.shape = shape
+		body.add_child(collision)
+		if not entry["label"].is_empty():
+			var sign := Label3D.new()
+			sign.text = entry["label"]
+			sign.position = Vector3(0, size.y / 2 + 0.8, 0)
+			sign.font_size = 64
+			sign.pixel_size = 0.015
+			sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+			body.add_child(sign)
+	return true

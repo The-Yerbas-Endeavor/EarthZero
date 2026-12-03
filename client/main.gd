@@ -4,6 +4,8 @@ var player: CharacterBody3D
 var pivot: Node3D
 var arm: SpringArm3D
 var pitch := -0.25
+var spawn := Vector3(0,2,0)
+const WorldLoader = preload("res://world_loader.gd")
 var profile = preload("res://player_profile.gd").new()
 
 func _ready() -> void:
@@ -19,12 +21,16 @@ func _ready() -> void:
 	env.environment.ambient_light_color = Color.WHITE
 	env.environment.ambient_light_energy = 0.65
 	add_child(env)
-	block(Vector3(0,-0.5,0), Vector3(80,1,80), Color(0.23,0.45,0.32))
-	for i in range(5):
-		block(Vector3(i*3-6,0.5,-8), Vector3(2,1,2), Color(0.7,0.75,0.8))
+	var loader = WorldLoader.new()
+	var scene := loader.read_scene("res://worlds/earth-zero/scene.json")
+	if scene.is_empty() or not loader.build(self, scene):
+		push_error("Founding scene invalid; refusing to load")
+		get_tree().quit(1)
+		return
+	spawn = loader.vec(scene["spawn"])
 	player = CharacterBody3D.new()
 	add_child(player)
-	player.position = Vector3(0,2,0)
+	player.position = spawn
 	var shape := CollisionShape3D.new()
 	shape.shape = CapsuleShape3D.new()
 	player.add_child(shape)
@@ -58,24 +64,6 @@ func _ready() -> void:
 	ui.add_child(label)
 	label.position = Vector2(16,16)
 
-func block(pos: Vector3, size: Vector3, color: Color) -> void:
-	var body := StaticBody3D.new()
-	add_child(body)
-	body.position = pos
-	var mesh := MeshInstance3D.new()
-	var box := BoxMesh.new()
-	box.size = size
-	mesh.mesh = box
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = color
-	mesh.material_override = mat
-	body.add_child(mesh)
-	var collider := CollisionShape3D.new()
-	var box_shape := BoxShape3D.new()
-	box_shape.size = size
-	collider.shape = box_shape
-	body.add_child(collider)
-
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -87,6 +75,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		arm.rotation.x = pitch
 
 func _physics_process(delta: float) -> void:
+	if not is_instance_valid(player):
+		return
 	var direction := Vector3.ZERO
 	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		direction.x = float(Input.is_physical_key_pressed(KEY_D)) - float(Input.is_physical_key_pressed(KEY_A))
@@ -101,5 +91,5 @@ func _physics_process(delta: float) -> void:
 		player.velocity.y = 5.0
 	player.move_and_slide()
 	if player.position.y < -15:
-		player.position = Vector3(0,2,0)
+		player.position = spawn
 		player.velocity = Vector3.ZERO
