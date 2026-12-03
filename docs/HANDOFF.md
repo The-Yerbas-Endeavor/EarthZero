@@ -115,3 +115,6 @@ Baseline 7be4389 / Genesis CI 47178588314 passed, no open PRs. Added persistent 
 
 ## Multi-stage mission checkpoint
 Baseline 8ab2730 / Genesis CI 47179379644 passed, no open PRs. Added Frontier Recommissioning follow-up, existing Recovery and power prerequisites, final terminal, persistent completion and derived commissioning badge. Existing saves compatible. New CI pending. Next: verify CI, then mission journal with objective history. Desktop acceptance pending.
+
+## Mission journal checkpoint
+Baseline 48042b6 / Genesis CI 47180081355 passed, no open PRs. Added read-only F10/menu journal derived from existing recovery, relay, commissioning and inventory records; no save format change. Expanded commissioning/inventory regression coverage. New CI pending. Next: verify CI, then achievement overview with stable accomplishment IDs. Physical and visual testing remains deferred.

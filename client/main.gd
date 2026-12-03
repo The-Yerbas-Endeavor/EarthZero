@@ -4,6 +4,8 @@ const Controls = preload("res://controls.gd")
 const Background = preload("res://world_background.gd")
 const Inventory = preload("res://player_inventory.gd")
 var inventory_panel: AcceptDialog
+var journal_panel: AcceptDialog
+const Journal = preload("res://mission_journal.gd")
 var item_store = preload("res://inventory_store.gd").new()
 var collectibles = preload("res://genesis_collectible.gd").new()
 var vault = preload("res://genesis_vault.gd").new()
@@ -88,7 +90,7 @@ func _ready() -> void:
 	camera.current = true
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	var label := Label.new()
-	label.text = "GENESIS | WASD move • Shift run • Space jump • Esc release mouse • E interact • F7 worlds • F8 assets • F9 inventory"
+	label.text = "GENESIS | WASD move • Shift run • Space jump • Esc release mouse • E interact • F7 worlds • F8 assets • F9 inventory • F10 journal"
 	if profile.load_or_create():
 		label.text += "\n%s | EZ-ID: %s" % [profile.data["display_name"], profile.data["player_id"]]
 		if not progression.configure(profile.data, progress_directory) or not progression.restore(recovery):
@@ -139,6 +141,13 @@ func _ready() -> void:
 	inventory_panel.confirmed.connect(resume_play)
 	inventory_panel.canceled.connect(resume_play)
 	inventory_panel.visibility_changed.connect(restore_controller_capture)
+	journal_panel = AcceptDialog.new()
+	journal_panel.title = "Mission journal"
+	journal_panel.ok_button_text = "Close"
+	ui.add_child(journal_panel)
+	journal_panel.confirmed.connect(resume_play)
+	journal_panel.canceled.connect(resume_play)
+	journal_panel.visibility_changed.connect(restore_controller_capture)
 	menu = AcceptDialog.new()
 	menu.title = "Earth Zero — Menu"
 	menu.ok_button_text = "Resume"
@@ -155,6 +164,10 @@ func _ready() -> void:
 	inventory_button.text = "Player inventory"
 	menu_layout.add_child(inventory_button)
 	inventory_button.pressed.connect(func(): menu.hide(); open_inventory())
+	var journal_button := Button.new()
+	journal_button.text = "Mission journal"
+	menu_layout.add_child(journal_button)
+	journal_button.pressed.connect(func(): menu.hide(); open_journal())
 	ui.add_child(menu)
 	return_button.pressed.connect(return_home)
 	menu.confirmed.connect(resume_play)
@@ -403,6 +416,17 @@ func inventory_items() -> Dictionary:
 		result[Inventory.COMMISSION_BADGE] = 1
 	return result
 
+func journal_entries() -> Array:
+	return Journal.entries(recovery,environmental_state,item_store)
+
+func open_journal() -> void:
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	journal_panel.dialog_text = Journal.describe(journal_entries())
+	if not progression.writable or not progression.error_message.is_empty() or not environmental_state.writable or not environmental_state.error_message.is_empty() or not item_store.writable or not item_store.error_message.is_empty():
+		journal_panel.dialog_text += "\n\nSome progress storage is unavailable or unsaved."
+	journal_panel.popup_centered()
+	journal_panel.get_ok_button().grab_focus()
+
 func open_inventory() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	inventory_panel.dialog_text = Inventory.describe(inventory_items())
@@ -418,7 +442,7 @@ func open_assets() -> void:
 	asset_panel.items.grab_focus()
 
 func restore_controller_capture() -> void:
-	if gamepad_mode and not creation_panel.visible and not library_panel.visible and not menu.visible and not gateway_panel.visible and not asset_panel.visible and not inventory_panel.visible:
+	if gamepad_mode and not creation_panel.visible and not library_panel.visible and not menu.visible and not gateway_panel.visible and not asset_panel.visible and not inventory_panel.visible and not journal_panel.visible:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func resume_play() -> void:
@@ -436,7 +460,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		gamepad_mode = true
 	elif event is InputEventKey or event is InputEventMouseButton:
 		gamepad_mode = false
-	if creation_panel.visible or library_panel.visible or menu.visible or gateway_panel.visible or asset_panel.visible or inventory_panel.visible:
+	if creation_panel.visible or library_panel.visible or menu.visible or gateway_panel.visible or asset_panel.visible or inventory_panel.visible or journal_panel.visible:
+		return
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F10:
+		open_journal()
 		return
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F9:
 		open_inventory()
@@ -486,7 +513,7 @@ func _physics_process(delta: float) -> void:
 	if not is_instance_valid(player):
 		return
 	var direction := Vector3.ZERO
-	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and not menu.visible and not gateway_panel.visible and not library_panel.visible and not creation_panel.visible and not asset_panel.visible and not inventory_panel.visible:
+	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and not menu.visible and not gateway_panel.visible and not library_panel.visible and not creation_panel.visible and not asset_panel.visible and not inventory_panel.visible and not journal_panel.visible:
 		var movement := Input.get_vector("ez_left", "ez_right", "ez_forward", "ez_back")
 		direction = pivot.basis * Vector3(movement.x, 0, movement.y)
 		var look := Input.get_vector("ez_look_left", "ez_look_right", "ez_look_up", "ez_look_down")
@@ -498,7 +525,7 @@ func _physics_process(delta: float) -> void:
 	player.velocity.z = direction.z * speed
 	if not player.is_on_floor():
 		player.velocity.y -= 9.8 * delta
-	elif Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and Input.is_action_just_pressed("ez_jump") and not menu.visible and not gateway_panel.visible and not library_panel.visible and not creation_panel.visible and not asset_panel.visible and not inventory_panel.visible:
+	elif Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and Input.is_action_just_pressed("ez_jump") and not menu.visible and not gateway_panel.visible and not library_panel.visible and not creation_panel.visible and not asset_panel.visible and not inventory_panel.visible and not journal_panel.visible:
 		player.velocity.y = 5.0
 	player.move_and_slide()
 	avatar.animate_motion(delta, player.get_real_velocity(), player.is_on_floor())

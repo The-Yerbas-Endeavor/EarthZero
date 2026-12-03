@@ -16,11 +16,18 @@ func run() -> void:
 	game.progress_directory = directory
 	root.add_child(game)
 	var ok: bool = not game.interact_commissioning()
+	var initial: Array = game.journal_entries()
+	ok = initial.size() == 4 and initial[0]["status"] == "Available" and initial[2]["status"] == "Locked" and ok
+	game.open_journal()
+	ok = game.journal_panel.dialog_text.contains("Genesis Vault Discovery") and ok
+	game.journal_panel.hide()
+	game.resume_play()
 	ok = game.travel(Catalog.FRONTIER) and ok
 	game.player.position = Commission.TERMINAL
 	ok = game.interact_commissioning() and game.message.text.contains("Recovery") and not game.environmental_state.commissioned() and ok
 	game.player.position = Mission.TERMINAL
 	ok = game.interact_mission() and ok
+	ok = game.journal_entries()[0]["status"] == "Active" and ok
 	for id in Mission.SAMPLES:
 		game.player.position = Mission.SAMPLES[id]
 		ok = game.interact_mission() and ok
@@ -32,6 +39,7 @@ func run() -> void:
 	ok = game.interact_power() and ok
 	game.player.position = Puzzle.POSITIONS[0]
 	ok = game.interact_power() and game.environmental_state.power_online() and ok
+	ok = game.journal_entries()[0]["status"] == "Completed" and game.journal_entries()[1]["status"] == "Completed" and game.journal_entries()[2]["status"] == "Available" and ok
 	var mission_path: String = game.progression.path
 	var state_path: String = game.environmental_state.path
 	game.free()
@@ -48,6 +56,7 @@ func run() -> void:
 	restored.progress_directory = directory
 	root.add_child(restored)
 	ok = restored.inventory_items().get(Inventory.COMMISSION_BADGE,0) == 1 and ok
+	ok = restored.journal_entries()[2]["status"] == "Completed" and ok
 	ok = not restored.environmental_state.valid({"version":1,"player_id":restored.profile.data["player_id"],"world_id":Catalog.FRONTIER,"states":{State.COMMISSIONED:true}}) and ok
 	restored.free()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(mission_path))

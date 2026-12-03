@@ -89,3 +89,6 @@ Baseline 7be4389 / CI 47178588314 passed. Added trusted linked-relay puzzle, dur
 
 ## Frontier Recommissioning
 Baseline 8ab2730 / CI 47179379644 passed. Connected existing Recovery and power restoration through a final commissioning objective, durable completion and derived badge. Added regression stage. Direct main delivery, new CI and desktop acceptance pending.
+
+## Mission journal
+Baseline 48042b6 / CI 47180081355 passed. Added four-entry read-only journal, status/progress/prerequisite/reward display and F10/menu access, backed by existing records. Regression tests expanded. Direct main delivery; new CI and desktop acceptance pending.
