@@ -45,6 +45,7 @@ func run() -> void:
 	ok = restored.community_switches[2].mechanism.panel.position == restored.community_switches[2].mechanism.closed_position and ok
 	restored.free()
 	ok = linked_test(directory) and ok
+	ok = puzzle_test(directory) and ok
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(directory.path_join("library").path_join(id + ".json")))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(directory.path_join("library")))
@@ -107,6 +108,69 @@ func linked_test(directory: String) -> bool:
 	ok = restarted.reopen_creation(id) and restarted.community_switches[1].active and restarted.community_switches[2].active and ok
 	restarted.player.position = Vector3(5.5,1,4)
 	ok = restarted.interact_community_switch() and not restarted.community_switches[1].active and not restarted.community_switches[2].active and ok
+	restarted.free()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(directory.path_join("library").path_join(id + ".json")))
+	return ok
+
+func puzzle_test(directory: String) -> bool:
+	var brief := Brief.new().make("Multi-switch puzzle")
+	var scene: Dictionary = brief["example"]
+	scene["scene_version"] = 5
+	scene["interactions"][1]["object_id"] = "control_a"
+	scene["interactions"][1]["target_id"] = "access"
+	var door: Dictionary = brief["door_example"]
+	door["object_id"] = "access"
+	scene["interactions"].append(door)
+	scene["interactions"].append({"capability":"interaction.switch","version":1,"position":[6.5,1,4],"name":"Control B","object_id":"control_b","target_id":"access","initial_on":false})
+	var importer = Importer.new()
+	if importer.parse_bytes(JSON.stringify(scene).to_utf8_buffer()).is_empty():
+		return false
+	var bad := scene.duplicate(true)
+	bad["scene_version"] = 4
+	if not importer.parse_bytes(JSON.stringify(bad).to_utf8_buffer()).is_empty():
+		return false
+	bad = scene.duplicate(true)
+	bad["interactions"][2]["initial_on"] = true
+	if not importer.parse_bytes(JSON.stringify(bad).to_utf8_buffer()).is_empty():
+		return false
+	bad = scene.duplicate(true)
+	for i in range(7):
+		var extra: Dictionary = bad["interactions"][3].duplicate(true)
+		extra["object_id"] = "extra_" + str(i)
+		bad["interactions"].append(extra)
+	if not importer.parse_bytes(JSON.stringify(bad).to_utf8_buffer()).is_empty():
+		return false
+	var game = load("res://main.tscn").instantiate()
+	game.progress_directory = directory
+	game.library.directory = directory.path_join("library")
+	root.add_child(game)
+	var id: String = game.library.save_world("Puzzle test",scene,game.profile.data)
+	if id.is_empty() or not game.reopen_creation(id):
+		game.free()
+		return false
+	game.player.position = Vector3(4,1,4)
+	var ok: bool = game.interact_community_switch() and game.community_switches[1].active and not game.community_switches[2].active and not game.community_switches[3].active
+	var path: String = game.community_state.path
+	var partial := FileAccess.get_file_as_string(path)
+	ok = not game.community_state.save_switch(2,true) and FileAccess.get_file_as_string(path) == partial and ok
+	game.free()
+	var restarted = load("res://main.tscn").instantiate()
+	restarted.progress_directory = directory
+	restarted.library.directory = directory.path_join("library")
+	root.add_child(restarted)
+	if not restarted.reopen_creation(id):
+		restarted.free()
+		return false
+	ok = restarted.community_switches[1].active and not restarted.community_switches[2].active and not restarted.community_switches[3].active and ok
+	restarted.player.position = Vector3(6.5,1,4)
+	ok = restarted.interact_community_switch() and not restarted.community_switches[2].active and not restarted.community_switches[3].active and restarted.message.text.contains("occupied") and ok
+	ok = FileAccess.get_file_as_string(path) == partial and ok
+	restarted.player.position = Vector3(6.5,1,2.5)
+	ok = restarted.interact_community_switch() and restarted.community_switches[1].active and restarted.community_switches[2].active and restarted.community_switches[3].active and ok
+	ok = restarted.travel(Catalog.EARTH) and restarted.reopen_creation(id) and restarted.community_switches[2].active and ok
+	restarted.player.position = Vector3(4,1,4)
+	ok = restarted.interact_community_switch() and not restarted.community_switches[1].active and not restarted.community_switches[2].active and restarted.community_switches[3].active and ok
 	restarted.free()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(directory.path_join("library").path_join(id + ".json")))
