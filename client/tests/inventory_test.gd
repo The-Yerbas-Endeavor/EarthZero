@@ -3,6 +3,7 @@ const Inventory = preload("res://player_inventory.gd")
 const Store = preload("res://inventory_store.gd")
 const Collectible = preload("res://genesis_collectible.gd")
 const Catalog = preload("res://world_catalog.gd")
+const Vault = preload("res://genesis_vault.gd")
 
 func _initialize() -> void:
 	call_deferred("run")
@@ -15,6 +16,8 @@ func run() -> void:
 	root.add_child(game)
 	var identity: Dictionary = game.profile.data.duplicate(true)
 	var ok: bool = game.inventory_items().is_empty() and game.collectible_root.get_child_count() == 2
+	game.player.position = Vault.POSITION
+	ok = game.interact_vault() and game.message.text.contains("locked") and game.inventory_items().is_empty() and ok
 	game.player.position = Vector3(0,1,-10)
 	ok = not game.interact_collectible() and ok
 	game.player.position = Collectible.POSITION
@@ -30,9 +33,19 @@ func run() -> void:
 	root.add_child(restarted)
 	ok = restarted.inventory_items().get(Inventory.TOKEN,0) == 1 and restarted.collectible_root.get_child_count() == 0 and ok
 	ok = restarted.profile.data == identity and ok
+	ok = restarted.travel(Catalog.FRONTIER) and ok
+	restarted.player.position = Vault.POSITION
+	ok = not restarted.interact_vault() and restarted.inventory_items().has(Inventory.TOKEN) and ok
+	ok = restarted.travel(Catalog.EARTH) and ok
+	restarted.player.position = Vault.POSITION
+	ok = restarted.interact_vault() and restarted.inventory_items().get(Inventory.VAULT_PASS,0) == 1 and not restarted.inventory_items().has(Inventory.TOKEN) and ok
+	ok = restarted.interact_vault() and restarted.message.text == Vault.ARCHIVE and ok
+	ok = not restarted.item_store.redeem_vault_token() and not restarted.item_store.grant(Inventory.TOKEN) and restarted.collectible_root.get_child_count() == 0 and ok
 	restarted.free()
 	var store = Store.new()
-	ok = store.load_for(identity,directory) and ok
+	ok = store.load_for(identity,directory) and store.items.get(Inventory.VAULT_PASS,0) == 1 and ok
+	ok = not store.valid({"version":1,"player_id":identity["player_id"],"items":{Inventory.TOKEN:1,Inventory.VAULT_PASS:1}}) and ok
+	ok = not store.grant(Inventory.VAULT_PASS) and ok
 	ok = not store.valid({"version":1,"player_id":identity["player_id"],"items":{Inventory.TOKEN:2}}) and ok
 	ok = not store.valid({"version":1,"player_id":"other","items":{Inventory.TOKEN:1}}) and ok
 	var file := FileAccess.open(path,FileAccess.WRITE)

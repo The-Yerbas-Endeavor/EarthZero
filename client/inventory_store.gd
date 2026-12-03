@@ -3,7 +3,7 @@ extends RefCounted
 const Catalog = preload("res://player_inventory.gd")
 const Profile = preload("res://player_profile.gd")
 const MAX_BYTES = 8192
-const INDEPENDENT = {Catalog.TOKEN: 1}
+const INDEPENDENT = {Catalog.TOKEN: 1, Catalog.VAULT_PASS: 1}
 var items: Dictionary = {}
 var owner := ""
 var path := ""
@@ -48,13 +48,26 @@ func valid(value: Variant) -> bool:
 		var count: Variant = value["items"][id]
 		if not (count is int or count is float) or not is_finite(float(count)) or floor(float(count)) != float(count) or count < 1 or count > INDEPENDENT[id]:
 			return false
-	return true
+	return not (value["items"].has(Catalog.TOKEN) and value["items"].has(Catalog.VAULT_PASS))
 
 func grant(id: String, count: int = 1) -> bool:
-	if not writable or not INDEPENDENT.has(id) or count < 1 or count > INDEPENDENT[id] - int(items.get(id,0)):
+	if not writable or id != Catalog.TOKEN or items.has(Catalog.VAULT_PASS) or count < 1 or count > INDEPENDENT[id] - int(items.get(id,0)):
 		return false
 	var next := items.duplicate()
 	next[id] = int(next.get(id,0)) + count
+	return commit_items(next)
+
+func redeem_vault_token() -> bool:
+	if not writable or items.get(Catalog.TOKEN,0) != 1 or items.has(Catalog.VAULT_PASS):
+		return false
+	var next := items.duplicate()
+	next.erase(Catalog.TOKEN)
+	next[Catalog.VAULT_PASS] = 1
+	return commit_items(next)
+
+func commit_items(next: Dictionary) -> bool:
+	if not writable:
+		return false
 	var record := {"version":1,"player_id":owner,"items":next}
 	if not valid(record):
 		return false

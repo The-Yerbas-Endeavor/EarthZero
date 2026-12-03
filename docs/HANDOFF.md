@@ -100,3 +100,6 @@ Persistent Frontier progress verified on c129f77 / Genesis CI 47170932008 (passe
 
 ## Independent inventory checkpoint
 Baseline 418ee5e / Genesis CI 47172719570 passed, no open PRs. Added independent versioned inventory, one trusted Genesis discovery token, atomic save-before-grant and restart/rejection tests. Existing mission rewards remain derived, no migration needed. New CI pending. Next: verify CI, then bounded item usage and reviewed collectible capabilities. Desktop visual acceptance remains pending.
+
+## Item usage checkpoint
+Baseline def3e53 / Genesis CI 47176235712 passed, no open PRs. Added bundled Genesis Vault terminal and atomic token-to-pass exchange, permanent archive access, duplicate prevention and regression coverage. No save migration, physical door, multiplayer permissions or imported-world capability. New CI pending. Next: verify CI, then small reusable door/switch gameplay with world-local state.

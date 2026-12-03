@@ -6,6 +6,7 @@ const Inventory = preload("res://player_inventory.gd")
 var inventory_panel: AcceptDialog
 var item_store = preload("res://inventory_store.gd").new()
 var collectibles = preload("res://genesis_collectible.gd").new()
+var vault = preload("res://genesis_vault.gd").new()
 var collectible_root: Node3D
 var world_sun: DirectionalLight3D
 var world_environment: WorldEnvironment
@@ -338,6 +339,15 @@ func interact_collectible() -> bool:
 	message_time = 6.0
 	return true
 
+func interact_vault() -> bool:
+	var result: String = vault.interact(world_id,player.position,item_store)
+	if result.is_empty():
+		return false
+	refresh_collectibles()
+	message.text = result
+	message_time = 10.0
+	return true
+
 func inventory_items() -> Dictionary:
 	var result: Dictionary = Inventory.from_mission(recovery)
 	result.merge(item_store.items)
@@ -399,7 +409,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			message.text = "Returned to Earth Zero."
 			message_time = 6.0
 	elif event.is_action_pressed("ez_interact") and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		if interact_mission() or interact_collectible():
+		if interact_mission() or interact_collectible() or interact_vault():
 			return
 		var target := registry.nearest(interactions, player.position)
 		if not target.is_empty():
@@ -449,6 +459,10 @@ func _physics_process(delta: float) -> void:
 		target = mission_target
 	elif not collectible_target.is_empty():
 		target = collectible_target
+	else:
+		var vault_target: Dictionary = vault.nearby(world_id,player.position)
+		if not vault_target.is_empty():
+			target = vault_target
 	prompt.text = "" if target.is_empty() else ("Press Square / X — " if gamepad_mode else "Press E — ") + target["name"]
 	message_time = maxf(0.0, message_time - delta)
 	if message_time == 0.0:

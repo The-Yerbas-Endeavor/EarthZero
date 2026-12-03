@@ -3,8 +3,10 @@ extends RefCounted
 const CORE = "frontier.signal_core"
 const BADGE = "frontier.recovery_badge"
 const TOKEN = "genesis.discovery_token"
+const VAULT_PASS = "genesis.vault_pass"
 const ITEMS = {
-	TOKEN: {"name":"Genesis discovery token","description":"A commemorative token discovered in Genesis Plaza.","maximum":1},
+	VAULT_PASS: {"name":"Genesis Vault pass","description":"Permanent local authorization to access the Genesis Vault archive terminal.","maximum":1},
+	TOKEN: {"name":"Genesis discovery token","description":"Redeem at the Genesis Vault terminal for permanent archive access.","maximum":1},
 	CORE: {"name":"Signal core","description":"Quest item — return to the Frontier research terminal.","maximum":3},
 	BADGE: {"name":"Frontier Recovery badge","description":"Awarded once for restoring the Frontier station.","maximum":1}
 }

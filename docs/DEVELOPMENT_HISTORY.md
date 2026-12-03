@@ -74,3 +74,6 @@ Baseline c129f77 / CI 47170932008 passed, no open PRs. Added trusted mission-der
 
 ## Independent inventory and first collectible
 Baseline 418ee5e / CI 47172719570 passed. Added local per-EZ-ID inventory store and trusted Genesis discovery token with atomic save-before-grant, bounded quantities and duplicate prevention, merged inventory view, regression stage. Direct main delivery, new CI pending; no physical testing.
+
+## First item-dependent interaction
+Baseline def3e53 / CI 47176235712 passed. Bundled Vault terminal atomically exchanges discovery token for durable local pass, preserves token on failed write, blocks repeat collection and displays archive message. Added regression coverage. Direct main delivery, new CI and desktop acceptance pending.
