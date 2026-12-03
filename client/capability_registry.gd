@@ -1,6 +1,6 @@
 extends RefCounted
 ## Trusted runtime capability allowlist. Scene data cannot register code.
-const VERSIONS = {"interaction.message": 1, "gateway.travel": 1, "interaction.switch": 1, "interaction.door": 1}
+const VERSIONS = {"interaction.message": 1, "gateway.travel": 1, "interaction.switch": 1, "interaction.door": 1, "interaction.npc": 1}
 
 func supports(id: Variant, version: Variant) -> bool:
 	return id is String and VERSIONS.has(id) and (version is int or version is float) and version == VERSIONS[id]
@@ -8,7 +8,7 @@ func supports(id: Variant, version: Variant) -> bool:
 func validate_interaction(entry: Variant, scene_version: int) -> bool:
 	if not entry is Dictionary:
 		return false
-	if scene_version in [4,5,6] and entry.get("capability") in ["interaction.switch","interaction.door"]:
+	if scene_version in [4,5,6,7] and entry.get("capability") in ["interaction.switch","interaction.door"]:
 		if not object_id_ok(entry.get("object_id")):
 			return false
 		var linked: bool = entry.has("target_id")
@@ -26,6 +26,16 @@ func validate_interaction(entry: Variant, scene_version: int) -> bool:
 	var title: Variant = entry.get("name")
 	if not title is String or title.length() == 0 or title.length() > 64:
 		return false
+	if entry["capability"] == "interaction.npc":
+		if scene_version != 7:
+			return false
+		var dialogue: Variant = entry.get("dialogue")
+		if not dialogue is Array or dialogue.is_empty() or dialogue.size() > 8:
+			return false
+		for line in dialogue:
+			if not line is String or line.strip_edges().is_empty() or line.length() > 240:
+				return false
+		return true
 	if entry["capability"] == "interaction.message":
 		var message: Variant = entry.get("message")
 		return message is String and message.length() > 0 and message.length() <= 240
