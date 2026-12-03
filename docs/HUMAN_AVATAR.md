@@ -4,7 +4,7 @@ Updated 2026-12-03 Pacific. The avatar is the owner's primary visual focus. Star
 
 ## Current asset
 
-The fixed trusted avatar uses five CC0 generated CharacterCreator/MakeHuman parts: body/face, T-shirt, jeans, shoes and short hair. Ten meshes total 46,828 triangles, with a 53-joint body rig and four matching follower rigs. Skin, eyebrows, eyelashes, sclera, iris, cornea, teeth and tongue have separate materials; source maps include skin pore normals. Hair/alpha edges use anisotropic mipmapped filtering and alpha-to-coverage under the existing 4x MSAA renderer.
+The fixed trusted avatar uses five CC0 generated CharacterCreator/MakeHuman parts: body/face, T-shirt, jeans, shoes and short hair. Ten meshes total 46,828 triangles, with a 53-joint body rig and four matching follower rigs. Skin, eyebrows, eyelashes, sclera, iris, cornea, teeth and tongue have separate materials; source maps include skin pore normals. Hair uses alpha-to-coverage under the existing 4x MSAA renderer. Eyebrows and eyelashes use soft alpha depth pre-pass; all loaded avatar maps now receive actual mip chains before anisotropic filtering (see the follow-up below).
 
 Runtime GLBs total 4,904,424 bytes. Original and derived GLBs together total 15,884,360 bytes. Original source bytes, license notes, pinned upstream commit and SHA-256 records are preserved. See [attribution and reproducible offline conversion](../client/art/human/ATTRIBUTION.md). All five derivatives were reproduced byte-for-byte using the existing lockfile-pinned tools. No upstream GPL application code, paid API, account, network fetch or new runtime dependency is included.
 
@@ -40,3 +40,17 @@ Existing HDR metadata warnings and two 87,380-byte sky-texture shutdown diagnost
 ## Reference direction
 
 The owner requested Ready Player One avatar research. ILM's [production interview](https://www.fxguide.com/fxfeatured/ready-player-one-inside-the-oasis/) emphasizes distinct character identity and preserving performance. Use Parzival for recognizable humanity and personal styling, Art3mis for expressive facial readability, and Aech for future silhouette/material variety. Earth Zero's initial anatomy should remain naturally human; adopt believable material response and acting rather than copying the film's characters. Film imagery is not bundled in the repository.
+
+## Face material correction — 2026-12-03 Pacific
+
+Close-up diagnosis found that native GLTFDocument-loaded PNG textures had **no mipmaps**, despite the selected mipmapped filter. This caused speckling on eyebrows, eyelashes and fine clothing details. `human_surface.gd` now creates mipmapped runtime derivatives once per shared source map, normalizes normal-map mip levels and reuses derivatives through an avatar-local cache. Source GLBs and source images remain unchanged. Existing maps with mipmaps are reused. There are no new assets or dependencies.
+
+Eyebrows/eyelashes retain their source maps and visible geometry but use soft alpha depth pre-pass with reduced specular response. Their coarse shadow-map contribution is disabled to avoid dots across the eyes. Hair remains alpha-to-coverage. This materially cleans up fine features; it does not add strand hair, new anatomy, eye tracking or facial expressions. The coarse hair silhouette and strong highlights remain visible, as do limited skin resolution and facial expressiveness.
+
+All 16 Godot suites, launch smoke, seven Python tests and three manifests passed. Avatar regression now checks actual mip chains on every mapped surface, visible eyelash treatment, shared-map reuse, separate normal-map semantics and unchanged source texture data. Existing animation, blink, identity, travel and collision checks remain.
+
+Actual 1200x900 front, three-quarter, profile and full-blink captures in both worlds were inspected on Godot 4.4.1 / GTX 1080 Ti / GL Compatibility. `client/tools/capture_face.gd` reproduces them using a desktop display and an absolute output directory; it frames the settled avatar from its evaluated head joint, with interface labels hidden and runtime lighting unchanged. [Capture report](evidence/face-refinement.json). Full blink closes the eyelids without an exposed eyeball in the inspected front view. This is visual inspection, not a facial animation acceptance suite.
+
+The existing five 1440x900 portal views were repeated with 180 uncapped frame-loop samples each: medians 0.798–1.447 ms, p95 2.221–3.217 ms, 70–192 draw calls. [View/performance report](evidence/face-refinement-performance.json). The transparent pre-pass has a rendering cost; these brief intervals do not establish isolated GPU time, low-end suitability or a performance improvement. Both desktop tools exited 0. Existing HDR metadata and sky-texture shutdown diagnostics remain.
+
+Next: improve the hair silhouette and directional response, skin resolution, corneal depth and expression/gaze before adding broad appearance options. No personality system or VR work is included.

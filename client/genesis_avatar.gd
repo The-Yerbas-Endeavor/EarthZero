@@ -2,11 +2,13 @@ extends Node3D
 ## Fixed CC0 human parts. Identity, controller and public import remain independent.
 const ART = "res://art/human/"
 const PARTS = ["base_body_anim", "clothing_tshirt", "clothing_jeans", "clothing_shoes", "hair_short02"]
+const Surface = preload("res://human_surface.gd")
 const LOOPS = ["idle", "idle_breathe", "idle_look", "walk", "run", "fall"]
 var model: Node3D
 var skeleton: Skeleton3D
 var animation_player: AnimationPlayer
 var followers: Array[Skeleton3D] = []
+var surface_cache := {}
 var blink_meshes: Array[MeshInstance3D] = []
 var ready_for_animation := false
 var gait := 0.0
@@ -63,9 +65,10 @@ func _ready() -> void:
 				blink_meshes.append(instance)
 			for surface in range(instance.mesh.get_surface_count()):
 				var material: StandardMaterial3D = instance.mesh.surface_get_material(surface)
-				material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
-				if material.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR:
-					material.alpha_antialiasing_mode = BaseMaterial3D.ALPHA_ANTIALIASING_ALPHA_TO_COVERAGE
+				Surface.configure(material, surface_cache)
+				if material.resource_name in ["Eyebrow", "Eyelash"]:
+					# Fine alpha cards should not cast coarse shadow-map dots onto the eyes.
+					instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	animation_player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	for clip in ["idle", "walk", "run", "jump", "fall", "land", "idle_look"]:
 		if not animation_player.has_animation(clip):

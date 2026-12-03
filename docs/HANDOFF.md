@@ -2,6 +2,14 @@
 
 Updated 2026-12-03 Pacific. This is a checkpoint, not a live GitHub status feed. Verify current refs, open PRs and CI before writing; later merges supersede this snapshot.
 
+## Latest follow-up — face material correction
+
+Fixed a native-GLB texture issue: avatar maps lacked mipmaps even with mipmapped filtering enabled. The runtime now generates/cache-shares mip chains without modifying source assets, with normalized normal-map levels. Soft eyebrow/eyelash transparency reduces visible speckling; the source eyelash geometry remains visible and blinking still closes the lids. See [HUMAN_AVATAR.md](HUMAN_AVATAR.md) for implementation, costs and repeatable front/profile/blink captures.
+
+Before writes, verified main `e521434918304cf668dd9a041060bde9481982ec`, successful Genesis CI 47073258024, and no open PRs. Local checks: 16 Godot suites, smoke, seven Python tests, three manifests; all passed. Two desktop capture tools exited 0; reports are in `docs/evidence/face-refinement*.json`. Existing sky-texture shutdown warnings remain. Publication evidence follows after CI verification.
+
+Next priority: hair silhouette/highlights, skin resolution, corneal depth and natural facial expression. Current art remains visibly synthetic. This small correction does not implement appearance customization, personality or VR.
+
 ## Latest milestone — modular human foundation
 
 The avatar is now the primary visual focus: one realistic human first, with appearance and personality variety growing later. Ready Player One is a material/performance reference, not source character art. Five CC0 human/clothing/hair parts replace the previous default, with 53-bone synchronized rigs, dedicated run/jump/landing, blinking and bounded sole alignment. See [HUMAN_AVATAR.md](HUMAN_AVATAR.md) for exact source/license, asset budgets, tests, desktop evidence and limits. Existing identity, controls, physics and public import boundaries remain intact. No VR work or personality/customization UI is included.

@@ -16,6 +16,33 @@ func run() -> void:
 	var meshes: Array = avatar.model.find_children("*", "MeshInstance3D", true, false)
 	ok = check(meshes.size() == 10, "body, face and four clothing/hair parts") and ok
 	for mesh in meshes: ok = check(mesh.skin != null and mesh.mesh is ArrayMesh, "skinned geometry") and ok
+	var saw_lashes := false
+	for mesh in meshes:
+		for surface in range(mesh.mesh.get_surface_count()):
+			var material: StandardMaterial3D = mesh.mesh.surface_get_material(surface)
+			for slot in avatar.Surface.TEXTURE_SLOTS:
+				var texture: Texture2D = material.get(slot)
+				if texture != null:
+					ok = check(texture.get_image().has_mipmaps(), "real mip chain " + material.resource_name + "/" + slot) and ok
+			if material.resource_name == "Eyelash":
+				saw_lashes = true
+				ok = check(mesh.visible and material.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_DEPTH_PRE_PASS, "visible soft eyelashes") and ok
+				ok = check(mesh.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "no coarse eyelash shadow") and ok
+	ok = check(saw_lashes, "eyelash material present") and ok
+	# Shared source maps reuse one derivative, without changing source image bytes.
+	var image := Image.create(8, 8, false, Image.FORMAT_RGBA8)
+	image.fill(Color(0.5, 0.5, 1.0, 1.0))
+	var source := ImageTexture.create_from_image(image)
+	var first := StandardMaterial3D.new()
+	var second := StandardMaterial3D.new()
+	first.albedo_texture = source
+	second.albedo_texture = source
+	second.normal_texture = source
+	var cache := {}
+	avatar.Surface.configure(first, cache)
+	avatar.Surface.configure(second, cache)
+	ok = check(not source.get_image().has_mipmaps(), "source image unchanged") and ok
+	ok = check(first.albedo_texture == second.albedo_texture and cache.size() == 2, "shared map cache and separate normal semantics") and ok
 	for clip in ["idle", "walk", "run", "jump", "fall", "land", "idle_look"]:
 		ok = check(avatar.animation_player.has_animation(clip), "clip " + clip) and ok
 	var leg: int = avatar.skeleton.find_bone("thigh_l")

@@ -1,0 +1,59 @@
+{
+	"godot": "4.4.1-stable (official)",
+	"gpu": "NVIDIA GeForce GTX 1080 Ti",
+	"msaa": 2,
+	"renderer": "gl_compatibility",
+	"resolution": "1440x900",
+	"views": [
+		{
+			"draw_calls": 109.0,
+			"median_ms": 1.335,
+			"name": "landing-portal",
+			"p95_ms": 3.217,
+			"player_on_floor": true,
+			"primitives": 219218.0,
+			"samples": 180,
+			"vsync": false
+		},
+		{
+			"draw_calls": 70.0,
+			"median_ms": 0.798,
+			"name": "portal-detail",
+			"p95_ms": 2.221,
+			"player_on_floor": true,
+			"primitives": 126208.0,
+			"samples": 180,
+			"vsync": false
+		},
+		{
+			"draw_calls": 192.0,
+			"median_ms": 1.447,
+			"name": "explorer-materials",
+			"p95_ms": 2.935,
+			"player_on_floor": true,
+			"primitives": 225128.0,
+			"samples": 180,
+			"vsync": false
+		},
+		{
+			"draw_calls": 144.0,
+			"median_ms": 1.204,
+			"name": "explorer-face",
+			"p95_ms": 2.88,
+			"player_on_floor": true,
+			"primitives": 99392.0,
+			"samples": 180,
+			"vsync": false
+		},
+		{
+			"draw_calls": 88.0,
+			"median_ms": 1.145,
+			"name": "frontier-portal",
+			"p95_ms": 2.628,
+			"player_on_floor": true,
+			"primitives": 202372.0,
+			"samples": 180,
+			"vsync": false
+		}
+	]
+}

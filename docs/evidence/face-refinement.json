@@ -1,0 +1,49 @@
+{
+	"captures_passed": true,
+	"godot": "4.4.1-stable (official)",
+	"gpu": "NVIDIA GeForce GTX 1080 Ti",
+	"renderer": "gl_compatibility",
+	"resolution": "1200x900",
+	"views": [
+		{
+			"blink": 0.0,
+			"draw_calls": 89.0,
+			"name": "genesis-face-front"
+		},
+		{
+			"blink": 0.0,
+			"draw_calls": 107.0,
+			"name": "genesis-face-three-quarter"
+		},
+		{
+			"blink": 0.0,
+			"draw_calls": 105.0,
+			"name": "genesis-face-profile"
+		},
+		{
+			"blink": 1.0,
+			"draw_calls": 89.0,
+			"name": "genesis-face-blink"
+		},
+		{
+			"blink": 0.0,
+			"draw_calls": 58.0,
+			"name": "frontier-face-front"
+		},
+		{
+			"blink": 0.0,
+			"draw_calls": 56.0,
+			"name": "frontier-face-three-quarter"
+		},
+		{
+			"blink": 0.0,
+			"draw_calls": 53.0,
+			"name": "frontier-face-profile"
+		},
+		{
+			"blink": 1.0,
+			"draw_calls": 58.0,
+			"name": "frontier-face-blink"
+		}
+	]
+}
