@@ -15,6 +15,9 @@ var links: Dictionary = {}
 var mission: Dictionary = {}
 var mission_targets: Dictionary = {}
 var mission_completed := false
+const Choice = preload("res://community_choice.gd")
+var choice_definitions: Dictionary = {}
+var decisions: Dictionary = {}
 
 func load_for(profile: Dictionary, world_id: String, scene_hash: String, entries: Array, directory: String, definition: Dictionary = {}) -> bool:
 	owner = ""
@@ -29,6 +32,8 @@ func load_for(profile: Dictionary, world_id: String, scene_hash: String, entries
 	mission = definition.duplicate(true)
 	mission_targets = {}
 	mission_completed = false
+	choice_definitions = {}
+	decisions = {}
 	var pattern := RegEx.new()
 	pattern.compile("^[0-9a-f]{64}$")
 	if not Profile.new().valid(profile) or not Library.new().uuid_ok(world_id) or Catalog.WORLDS.has(world_id) or world_id == Catalog.SANDBOX or pattern.search(scene_hash) == null:
@@ -39,6 +44,12 @@ func load_for(profile: Dictionary, world_id: String, scene_hash: String, entries
 	revision = scene_hash
 	var objects := {}
 	for i in range(entries.size()):
+		if entries[i].has("choice"):
+			var definition_entry: Dictionary = entries[i]["choice"]
+			if not Choice.new().valid(definition_entry) or choice_definitions.has(definition_entry["choice_id"]) or choice_definitions.size() >= 16:
+				error_message = "Invalid community story choice."
+				return false
+			choice_definitions[definition_entry["choice_id"]] = definition_entry.duplicate(true)
 		if entries[i]["capability"] in ["interaction.switch","interaction.door"]:
 			if entries[i].has("object_id"):
 				objects[entries[i]["object_id"]] = i
@@ -70,6 +81,7 @@ func load_for(profile: Dictionary, world_id: String, scene_hash: String, entries
 		return false
 	states = parser.data["states"].duplicate()
 	mission_completed = parser.data.get("mission_completed",false)
+	decisions = parser.data.get("decisions",{}).duplicate()
 	writable = true
 	return true
 
@@ -77,10 +89,18 @@ func key_for(index: int) -> String:
 	return "switch." + str(index) # Retain existing revision-local save keys.
 
 func valid(record: Variant) -> bool:
-	if not record is Dictionary or (record.size() != 5 and record.size() != 6) or record.get("version") != 1 or record.get("player_id") != owner or record.get("world_id") != world or record.get("scene_sha256") != revision or not record.get("states") is Dictionary:
+	if not record is Dictionary or record.get("version") != 1 or record.get("player_id") != owner or record.get("world_id") != world or record.get("scene_sha256") != revision or not record.get("states") is Dictionary:
 		return false
-	if record.size() == 6 and (mission.is_empty() or not record.get("mission_completed") is bool):
+	if record.size() != 5 + int(record.has("mission_completed")) + int(record.has("decisions")):
 		return false
+	if record.has("mission_completed") and (mission.is_empty() or not record["mission_completed"] is bool):
+		return false
+	if record.has("decisions"):
+		if choice_definitions.is_empty() or not record["decisions"] is Dictionary or record["decisions"].size() > choice_definitions.size():
+			return false
+		for id in record["decisions"]:
+			if not choice_definitions.has(id) or not record["decisions"][id] is String or Choice.new().resolve(choice_definitions[id],record["decisions"][id]).is_empty():
+				return false
 	for key in record["states"]:
 		if not allowed.has(key) or not record["states"][key] is bool:
 			return false
@@ -120,7 +140,19 @@ func save_devices(changes: Dictionary) -> bool:
 		if not allowed.has(key):
 			return false
 		next[key] = changes[index]
+	return commit_state(next,decisions)
+
+func save_decision(choice_id: String, option_id: String) -> bool:
+	if not writable or not choice_definitions.has(choice_id) or decisions.has(choice_id) or Choice.new().resolve(choice_definitions[choice_id],option_id).is_empty():
+		return false
+	var next := decisions.duplicate()
+	next[choice_id] = option_id
+	return commit_state(states,next)
+
+func commit_state(next: Dictionary, next_decisions: Dictionary) -> bool:
 	var record := {"version":1,"player_id":owner,"world_id":world,"scene_sha256":revision,"states":next}
+	if not choice_definitions.is_empty():
+		record["decisions"] = next_decisions
 	if not mission.is_empty():
 		record["mission_completed"] = mission_completed or mission_conditions_met(states) or mission_conditions_met(next)
 	if not valid(record):
@@ -140,7 +172,8 @@ func save_devices(changes: Dictionary) -> bool:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(temp))
 		error_message = "Community state save failed."
 		return false
-	states = next
+	states = next.duplicate()
+	decisions = next_decisions.duplicate()
 	mission_completed = record.get("mission_completed",false)
 	error_message = ""
 	return true
