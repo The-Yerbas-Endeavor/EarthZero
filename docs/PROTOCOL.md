@@ -1,2 +1,2 @@
 # Protocol implementation status
-See [EZUP](EZUP.md) for the founding draft. G0 currently implements local metadata validation only; network messages, authentication, discovery and transport remain unimplemented.
+See [EZUP](EZUP.md) for the founding draft. G3 adds trusted local discovery by existing manifest UUID, scene preparation before transition, gateway.travel v1 and safe return between two bundled worlds. The same player and profile remain in memory; position and velocity reset on arrival. Startup still returns to Earth Zero. No network transport, authentication, remote hosting, external discovery or cross-session location persistence yet.

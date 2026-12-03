@@ -25,14 +25,14 @@ func validate(value: Variant) -> bool:
 	if version == 1:
 		if value.size() != 3:
 			return false
-	elif version == 2:
+	elif version == 2 or version == 3:
 		if value.size() != 4:
 			return false
 		var interactions: Variant = value.get("interactions")
 		if not interactions is Array or interactions.size() > 64:
 			return false
 		for entry in interactions:
-			if not registry.validate_message(entry) or not vector_ok(entry.get("position"), -100.0, 100.0):
+			if not registry.validate_interaction(entry, int(version)) or not vector_ok(entry.get("position"), -100.0, 100.0):
 				return false
 	else:
 		return false

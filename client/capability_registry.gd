@@ -1,18 +1,29 @@
 extends RefCounted
 ## Trusted runtime capability allowlist. Scene data cannot register code.
-const VERSIONS = {"interaction.message": 1}
+const VERSIONS = {"interaction.message": 1, "gateway.travel": 1}
 
 func supports(id: Variant, version: Variant) -> bool:
 	return id is String and VERSIONS.has(id) and (version is int or version is float) and version == VERSIONS[id]
 
-func validate_message(entry: Variant) -> bool:
+func validate_interaction(entry: Variant, scene_version: int) -> bool:
 	if not entry is Dictionary or entry.size() != 5:
 		return false
 	if not supports(entry.get("capability"), entry.get("version")):
 		return false
 	var title: Variant = entry.get("name")
-	var message: Variant = entry.get("message")
-	return title is String and title.length() > 0 and title.length() <= 64 and message is String and message.length() > 0 and message.length() <= 240
+	if not title is String or title.length() == 0 or title.length() > 64:
+		return false
+	if entry["capability"] == "interaction.message":
+		var message: Variant = entry.get("message")
+		return message is String and message.length() > 0 and message.length() <= 240
+	if scene_version < 3:
+		return false
+	var destination: Variant = entry.get("destination")
+	if not destination is String:
+		return false
+	var pattern := RegEx.new()
+	pattern.compile("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
+	return pattern.search(destination) != null
 
 func nearest(entries: Array, position: Vector3, radius: float = 3.0) -> Dictionary:
 	var best := {}
