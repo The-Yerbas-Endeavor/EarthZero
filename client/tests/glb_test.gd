@@ -77,6 +77,55 @@ func reordered(bytes: PackedByteArray, invalid: bool = false) -> PackedByteArray
 	output.encode_u32(12,json.size())
 	return output
 
+func with_material(bytes: PackedByteArray, materials: Variant, reference: Variant = 0, include_reference: bool = true) -> PackedByteArray:
+	var length := bytes.decode_u32(12)
+	var doc: Dictionary = JSON.parse_string(bytes.slice(20,20+length).get_string_from_utf8())
+	doc["materials"] = materials
+	if include_reference:
+		doc["meshes"][0]["primitives"][0]["material"] = reference
+	var json := JSON.stringify(doc).to_utf8_buffer()
+	while json.size() % 4 != 0:
+		json.append(32)
+	var output := bytes.slice(0,20)
+	output.append_array(json)
+	output.append_array(bytes.slice(20+length))
+	output.encode_u32(8,output.size())
+	output.encode_u32(12,json.size())
+	return output
+
+func test_materials(loader: RefCounted) -> bool:
+	var bytes := fixture(true,5123,true)
+	var materials := [{"name":"Copper","pbrMetallicRoughness":{"baseColorFactor":[0.5,0.25,0.1,1.0],"metallicFactor":0.75,"roughnessFactor":0.3}}]
+	var result: Dictionary = loader.validate(with_material(bytes,materials))
+	if result.is_empty():
+		printerr("Valid PBR material rejected")
+		return false
+	var model: MeshInstance3D = loader.build(result)
+	if model == null:
+		return false
+	var mat := model.mesh.surface_get_material(0) as StandardMaterial3D
+	var ok := mat != null
+	if ok:
+		ok = is_equal_approx(mat.metallic,0.75) and is_equal_approx(mat.roughness,0.3) and mat.albedo_color.is_equal_approx(Color(0.5,0.25,0.1,1.0).linear_to_srgb())
+	model.free()
+	var defaults: Dictionary = loader.validate(with_material(bytes,[{}]))
+	if defaults.is_empty():
+		ok = false
+	else:
+		ok = ok and defaults["material"]["color"] == Color.WHITE and defaults["material"]["metallic"] == 1.0 and defaults["material"]["roughness"] == 1.0
+	for bad in [[],[{},{}],{},[{"extensions":{}}],[{"normalTexture":{"index":0}}],[{"pbrMetallicRoughness":{"baseColorTexture":{"index":0}}}],[{"pbrMetallicRoughness":{"baseColorFactor":[1,1,1]}}],[{"pbrMetallicRoughness":{"baseColorFactor":[1,1,1,2]}}],[{"pbrMetallicRoughness":{"metallicFactor":-0.1}}],[{"pbrMetallicRoughness":{"roughnessFactor":"0.5"}}],[{"alphaMode":"BLEND"}]]:
+		if not loader.validate(with_material(bytes,bad)).is_empty():
+			printerr("Unsupported material accepted: ",bad)
+			ok = false
+	for ref in [-1,1,0.5,"0",true]:
+		if not loader.validate(with_material(bytes,materials,ref)).is_empty():
+			printerr("Invalid material reference accepted: ",ref)
+			ok = false
+	if not loader.validate(with_material(bytes,materials,0,false)).is_empty():
+		printerr("Unreferenced material accepted")
+		ok = false
+	return ok
+
 func _initialize() -> void:
 	call_deferred("run")
 
@@ -142,6 +191,8 @@ func run() -> void:
 	if not loader.validate(reordered(fixture(true,5123,true),true)).is_empty():
 		printerr("Out-of-bounds buffer accepted")
 		ok = false
+	var materials_ok := test_materials(loader)
+	ok = ok and materials_ok
 	if ok:
 		print("Static, indexed, normal, UV and reordered GLB tests passed")
 	else:

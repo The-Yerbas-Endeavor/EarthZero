@@ -6,3 +6,7 @@ Optional float32 NORMAL (unit vectors within tolerance) and TEXCOORD_0 (finite, 
 
 ## Flexible layouts
 Accessor references may be reordered; buffer views support bounded offsets and aligned vertex strides. This supersedes the fixed-order restriction above. Synthetic reordered and invalid-offset tests added. Real Blender exports, transforms, materials and textures are not yet verified or generally supported.
+
+
+## Basic PBR materials
+A single referenced material (index 0) is supported. Optional name and pbrMetallicRoughness fields are accepted; baseColorFactor must contain four finite numbers in [0,1], and metallicFactor and roughnessFactor must be finite numbers in [0,1]. Defaults follow glTF: white, metallic 1, roughness 1. Linear RGB is converted to Godot's sRGB albedo color; the supported rendering mode is opaque (alpha does not enable transparency). The material is assigned to the mesh surface as StandardMaterial3D. Material-free files retain previous behavior. Unreferenced materials, additional materials, textures, extensions, custom shaders, and explicit alpha modes are rejected. This supersedes earlier material restrictions above, but does not establish general Blender compatibility. Synthetic tests cover defaults, explicit factors, mesh assignment and malformed or unsupported inputs.
