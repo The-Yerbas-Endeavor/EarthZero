@@ -35,6 +35,8 @@ func validate(value: Variant) -> bool:
 		for entry in interactions:
 			if not registry.validate_interaction(entry, int(version)) or not vector_ok(entry.get("position"), -100.0, 100.0):
 				return false
+			if entry.has("mission_dialogue") and not value.has("mission"):
+				return false
 		if version == 4 or version == 5 or version == 6 or version == 7:
 			var objects := {}
 			var controlled := {}
