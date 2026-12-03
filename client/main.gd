@@ -667,15 +667,38 @@ func interact_community_switch() -> bool:
 	var index := interactions.find(target)
 	if not community_switches.has(index):
 		return false
-	if target["capability"] == "interaction.door" and not community_switches[index].can_toggle(player.position):
-		message.text = "Doorway occupied. Move clear before operating."
-		message_time = 6.0
-		return true
-	if community_state != null and not community_state.save_switch(index,not community_switches[index].active):
+	var desired: bool = not community_switches[index].active
+	var changes := {index: desired}
+	# A linked door is controlled only by its switch, not directly.
+	if target["capability"] == "interaction.door" and target.has("object_id"):
+		for entry in interactions:
+			if entry.get("target_id", "") == target["object_id"]:
+				message.text = "Operate the linked switch."
+				message_time = 6.0
+				return true
+	if target.has("target_id"):
+		var linked_index := -1
+		for i in range(interactions.size()):
+			if interactions[i].get("object_id", "") == target["target_id"]:
+				linked_index = i
+				break
+		if not community_switches.has(linked_index):
+			return false
+		changes[linked_index] = desired
+	for i in changes:
+		if interactions[i]["capability"] == "interaction.door" and community_switches[i].active != desired and not community_switches[i].can_toggle(player.position):
+			message.text = "Doorway occupied. Move clear before operating."
+			message_time = 6.0
+			return true
+	if community_state != null and not community_state.save_devices(changes):
 		message.text = "Switch state could not be saved. State unchanged."
 		message_time = 6.0
 		return true
 	message.text = community_switches[index].toggle()
+	for i in changes:
+		if i != index:
+			community_switches[i].active = desired
+			community_switches[i].refresh()
 	message_time = 6.0
 	return true
 
