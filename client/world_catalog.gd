@@ -24,6 +24,7 @@ func prepare(id: String) -> Dictionary:
 	if not prepared.is_empty():
 		var backdrop := Background.new()
 		backdrop.build(id)
+		backdrop.apply_to(prepared["root"], id)
 		prepared["root"].add_child(backdrop)
 	return prepared
 

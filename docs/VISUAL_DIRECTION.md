@@ -6,7 +6,7 @@ Owner directive, 2026-12-02 Pacific: Earth Zero must target hyperrealism from th
 
 Aim for believable real-world scale, physically plausible lighting, material response, surface detail, natural forms and atmospheric depth. The optimistic utopian/oasis mood and original futuristic architecture remain valid; they must be expressed realistically. Avoid copying recognizable copyrighted settings. A futuristic setting need not look cartoonish or low-poly.
 
-The current box-based gameplay worlds, rigid-part explorer and procedural skyline are functional prototypes. The backdrop delivered at 7166699 was rendered and tested, but is stylized and does **not** satisfy the owner's hyperrealistic target. Keep that distinction in every handoff. Automated tests establish behavior, not artistic acceptance. Do not describe current graphics as hyperrealistic or visually approved.
+The current broad box-based gameplay worlds and rigid-part explorer remain prototypes. The stylized skyline delivered at 7166699 has been replaced by a small photographic sky/material pass with local CC0 assets, refined edges and facade detail (see WORLD_BACKGROUNDS.md). This is a realistic starting point, not a claim that the full game now meets the hyperrealistic target. Automated tests establish behavior, not artistic acceptance.
 
 ## Small first milestone
 
@@ -24,4 +24,4 @@ The owner clarified “minimal frames” as a basic visual starting point, not a
 
 ## Immediate handoff
 
-The next visual implementation must replace/refine the prototype presentation into a small realistic slice, not grow the stylized skyline into a larger environment. Resolve recorded desktop shader-cache/sky cleanup diagnostics as part of verifying that slice. Existing gameplay tests and direct-to-main beta delivery remain required.
+The next visual implementation should refine one small focal area and platform/terrain transitions using owner feedback on the photographic/material starting point. Do not expand environment scope prematurely. Shader-cache write errors were resolved in the test environment by an absolute data path; sky-texture shutdown diagnostics remain to investigate. Existing gameplay tests and direct-to-main beta delivery remain required.

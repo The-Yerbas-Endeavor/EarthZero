@@ -146,7 +146,9 @@ func activate_world(id: String, next: Dictionary) -> bool:
 		remove_child(old_root)
 		old_root.queue_free()
 	world_environment.environment = Background.environment_for(id)
-	world_sun.light_energy = 0.55 if catalog.WORLDS.has(id) else 1.0
+	world_sun.light_energy = 0.35 if catalog.WORLDS.has(id) else 1.0
+	world_sun.light_color = Color("fff0dc") if catalog.WORLDS.has(id) else Color.WHITE
+	world_sun.rotation_degrees = Vector3(-4.75, -40.6, 0) if catalog.WORLDS.has(id) else Vector3(-55, -30, 0)
 	world_id = id
 	local_world = not catalog.WORLDS.has(id)
 	preview_data = {}

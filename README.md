@@ -4,7 +4,7 @@ Working title; one evolving universe, no sequel. A community-built virtual unive
 
 ## Visual direction
 
-Hyperrealism is the target from the beginning, including Genesis/Earth Zero and Frontier. Start with very small environments and prioritize visual fidelity over area. Current box worlds, procedural skyline and explorer are temporary prototypes, not accepted target art. See [visual direction](docs/VISUAL_DIRECTION.md) for the next small realistic slice and acceptance requirements.
+Hyperrealism is the target from the beginning, including Genesis/Earth Zero and Frontier. Start with very small environments and prioritize visual fidelity over area. A small photographic-sky/material starting point is implemented for both worlds; the broad box-shaped environments and explorer remain prototypes, not accepted final art. See [visual direction](docs/VISUAL_DIRECTION.md) for the next small realistic slice and acceptance requirements.
 
 ## Start here — development continuity
 
@@ -18,6 +18,8 @@ Always verify live GitHub state; documentation checkpoints may lag active branch
 
 ## Development
 Install Godot 4 (standard edition) from https://godotengine.org/download/linux/ and Git. Clone this repository and run `godot --path client` (use installed executable name). CI pins Godot 4.4.1 stable. No paid API or server required.
+
+See [bundled arrival presentation](docs/WORLD_BACKGROUNDS.md) for the local CC0 assets, visual evidence, measured frame times and remaining limits.
 
 ## Current Genesis functionality
 Playable local inhabitant with persistent UUID, founding and Frontier worlds, interactions, gateway travel, external AI creation briefs, validated JSON sandbox imports, persistent private world library, experimental portable .ezw packages, unified gateway, controller input and temporary procedural explorer avatar. Restricted GLB geometry, normals, UV and basic PBR material parsing/mesh construction are implemented but not exposed through an asset UI. Real Blender compatibility is an active development task. No multiplayer, globally authenticated identity or independent network hosting yet. No project license selected in the prior README; public visibility alone does not grant reuse rights.

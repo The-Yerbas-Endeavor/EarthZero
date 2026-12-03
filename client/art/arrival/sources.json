@@ -1,0 +1,72 @@
+[
+  {
+    "file": "concrete_floor_02_diff_1k.jpg",
+    "asset": "concrete_floor_02",
+    "source": "https://polyhaven.com/a/concrete_floor_02",
+    "download": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_floor_02/concrete_floor_02_diff_1k.jpg",
+    "license": "CC0-1.0",
+    "author": "Rob Tuytel",
+    "bytes": 776097,
+    "sha256": "6db84a6d87dc50508b9d134d6fbd2b7e876b8081a5f43a118a249ca18de73af5"
+  },
+  {
+    "file": "concrete_floor_02_nor_gl_1k.jpg",
+    "asset": "concrete_floor_02",
+    "source": "https://polyhaven.com/a/concrete_floor_02",
+    "download": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_floor_02/concrete_floor_02_nor_gl_1k.jpg",
+    "license": "CC0-1.0",
+    "author": "Rob Tuytel",
+    "bytes": 192757,
+    "sha256": "fcda391b57a816d646ae15544688be53790478da5cd48dbe514b3c6901415e61"
+  },
+  {
+    "file": "concrete_floor_02_arm_1k.jpg",
+    "asset": "concrete_floor_02",
+    "source": "https://polyhaven.com/a/concrete_floor_02",
+    "download": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_floor_02/concrete_floor_02_arm_1k.jpg",
+    "license": "CC0-1.0",
+    "author": "Rob Tuytel",
+    "bytes": 146483,
+    "sha256": "01d80e4cb4eb4605902d1c1362da1c309fdba5907039acddd9226d893bbd8946"
+  },
+  {
+    "file": "brown_mud_03_diff_1k.jpg",
+    "asset": "brown_mud_03",
+    "source": "https://polyhaven.com/a/brown_mud_03",
+    "download": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brown_mud_03/brown_mud_03_diff_1k.jpg",
+    "license": "CC0-1.0",
+    "author": "Rob Tuytel",
+    "bytes": 526262,
+    "sha256": "6da4fbd6fc5d21044dcbdbd96e098fb464ed544b42c982e72ce8ccd1d53686c5"
+  },
+  {
+    "file": "brown_mud_03_nor_gl_1k.jpg",
+    "asset": "brown_mud_03",
+    "source": "https://polyhaven.com/a/brown_mud_03",
+    "download": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brown_mud_03/brown_mud_03_nor_gl_1k.jpg",
+    "license": "CC0-1.0",
+    "author": "Rob Tuytel",
+    "bytes": 1229474,
+    "sha256": "b53758dbc93f1ab3ad2884ca07a217dd90450e6a70d055f34573573668812a2a"
+  },
+  {
+    "file": "brown_mud_03_arm_1k.jpg",
+    "asset": "brown_mud_03",
+    "source": "https://polyhaven.com/a/brown_mud_03",
+    "download": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brown_mud_03/brown_mud_03_arm_1k.jpg",
+    "license": "CC0-1.0",
+    "author": "Rob Tuytel",
+    "bytes": 277655,
+    "sha256": "5ccf63481d1e10893d389a55280c764034e218de173dd6a40610f1b111e06249"
+  },
+  {
+    "file": "kloppenheim_06_2k.hdr",
+    "asset": "kloppenheim_06",
+    "source": "https://polyhaven.com/a/kloppenheim_06",
+    "download": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/kloppenheim_06_2k.hdr",
+    "license": "CC0-1.0",
+    "author": "Greg Zaal",
+    "bytes": 5830386,
+    "sha256": "620cf7fd4b31e602ccb57da492efd43a38cd4b0858206d2475cb1d83a0efb08e"
+  }
+]
