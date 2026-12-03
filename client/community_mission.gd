@@ -25,11 +25,14 @@ func valid(definition: Variant, objects: Dictionary, choices: Dictionary = {}) -
 			if not registry.object_id_ok(id) or seen.has(id) or not text_ok(objective.get("name"),80):
 				return false
 			var choice_id: Variant = objective.get("choice_id")
-			var option_id: Variant = objective.get("option_id")
-			if not registry.object_id_ok(choice_id) or not registry.object_id_ok(option_id) or not choices.has(choice_id) or targets.has("choice:" + choice_id):
+			var options: Array = accepted_options(objective)
+			if not registry.object_id_ok(choice_id) or options.is_empty() or not choices.has(choice_id) or targets.has("choice:" + choice_id):
 				return false
-			if Choice.new().resolve(choices[choice_id],option_id).is_empty():
-				return false
+			var accepted := {}
+			for option_id in options:
+				if not registry.object_id_ok(option_id) or accepted.has(option_id) or Choice.new().resolve(choices[choice_id],option_id).is_empty():
+					return false
+				accepted[option_id] = true
 			seen[id] = true
 			targets["choice:" + choice_id] = true
 			continue
@@ -46,6 +49,15 @@ func valid(definition: Variant, objects: Dictionary, choices: Dictionary = {}) -
 		targets[target] = true
 	return true
 
+func accepted_options(objective: Dictionary) -> Array:
+	if objective.has("option_id") and not objective.has("option_ids"):
+		return [objective["option_id"]]
+	if objective.has("option_ids") and not objective.has("option_id"):
+		var options: Variant = objective["option_ids"]
+		if options is Array and options.size() >= 2 and options.size() <= 4:
+			return options
+	return []
+
 func text_ok(value: Variant, limit: int) -> bool:
 	return value is String and not value.strip_edges().is_empty() and value.length() <= limit
 
@@ -55,7 +67,7 @@ func progress(definition: Dictionary, device_states: Dictionary, decisions: Dict
 	for objective in definition.get("objectives",[]):
 		var achieved := false
 		if objective.has("choice_id"):
-			achieved = decisions.get(objective["choice_id"],"") == objective["option_id"]
+			achieved = accepted_options(objective).has(decisions.get(objective["choice_id"],""))
 		else:
 			var target: String = objective["object_id"]
 			achieved = device_states.has(target) and device_states[target] is bool and device_states[target] == objective["required_on"]
