@@ -14,6 +14,7 @@ var states: Dictionary = {}
 var links: Dictionary = {}
 var mission: Dictionary = {}
 var mission_targets: Dictionary = {}
+var mission_conditions: Dictionary = {}
 var mission_decisions: Dictionary = {}
 var mission_completed := false
 const Choice = preload("res://community_choice.gd")
@@ -33,6 +34,7 @@ func load_for(profile: Dictionary, world_id: String, scene_hash: String, entries
 	links = {}
 	mission = definition.duplicate(true)
 	mission_targets = {}
+	mission_conditions = {}
 	mission_decisions = {}
 	mission_completed = false
 	choice_definitions = {}
@@ -79,7 +81,10 @@ func load_for(profile: Dictionary, world_id: String, scene_hash: String, entries
 		if not objects.has(objective["object_id"]):
 			error_message = "Invalid community mission target."
 			return false
-		mission_targets[key_for(objects[objective["object_id"]])] = objective["required_on"]
+		var key := key_for(objects[objective["object_id"]])
+		mission_targets[key] = objective["required_on"]
+		if objective.has("when"):
+			mission_conditions[key] = objective["when"].duplicate(true)
 	path = directory.path_join("community-state-" + owner + "-" + world + "-" + revision + ".json")
 	if not FileAccess.file_exists(path):
 		writable = true
@@ -132,6 +137,8 @@ func mission_conditions_met(values: Dictionary, selected: Dictionary = {}) -> bo
 	if mission_targets.is_empty() and mission_decisions.is_empty():
 		return false
 	for key in mission_targets:
+		if mission_conditions.has(key) and not Mission.new().applicable({"when":mission_conditions[key]},selected):
+			continue
 		if values.get(key,allowed[key]) != mission_targets[key]:
 			return false
 	for id in mission_decisions:
