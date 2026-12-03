@@ -18,10 +18,12 @@ func valid(definition: Variant, objects: Dictionary, choices: Dictionary = {}) -
 	var seen := {}
 	var targets := {}
 	for objective in objectives:
-		if not objective is Dictionary or objective.size() != 4:
+		if not objective is Dictionary or objective.size() != 4 + int(objective.has("when")):
 			return false
 		var id: Variant = objective.get("objective_id")
 		if objective.has("choice_id"):
+			if objective.has("when"):
+				return false
 			if not registry.object_id_ok(id) or seen.has(id) or not text_ok(objective.get("name"),80):
 				return false
 			var choice_id: Variant = objective.get("choice_id")
@@ -45,8 +47,20 @@ func valid(definition: Variant, objects: Dictionary, choices: Dictionary = {}) -
 			return false
 		if not objects[target]["capability"] in ["interaction.switch","interaction.door"]:
 			return false
+		if objective.has("when"):
+			var condition: Variant = objective["when"]
+			if not condition is Dictionary or condition.size() != 2:
+				return false
+			var choice_id: Variant = condition.get("choice_id")
+			var option_id: Variant = condition.get("option_id")
+			if not registry.object_id_ok(choice_id) or not registry.object_id_ok(option_id) or not choices.has(choice_id) or Choice.new().resolve(choices[choice_id],option_id).is_empty():
+				return false
 		seen[id] = true
 		targets[target] = true
+	# Every conditional objective requires an explicit, unconditional decision objective.
+	for objective in objectives:
+		if objective.has("when") and not targets.has("choice:" + objective["when"]["choice_id"]):
+			return false
 	return true
 
 func accepted_options(objective: Dictionary) -> Array:
@@ -61,10 +75,18 @@ func accepted_options(objective: Dictionary) -> Array:
 func text_ok(value: Variant, limit: int) -> bool:
 	return value is String and not value.strip_edges().is_empty() and value.length() <= limit
 
+func applicable(objective: Dictionary, decisions: Dictionary) -> bool:
+	if not objective.has("when"):
+		return true
+	var condition: Dictionary = objective["when"]
+	return decisions.get(condition["choice_id"],"") == condition["option_id"]
+
 func progress(definition: Dictionary, device_states: Dictionary, decisions: Dictionary = {}) -> Dictionary:
 	var objectives: Array = []
 	var completed := 0
 	for objective in definition.get("objectives",[]):
+		if not applicable(objective,decisions):
+			continue
 		var achieved := false
 		if objective.has("choice_id"):
 			achieved = accepted_options(objective).has(decisions.get(objective["choice_id"],""))
