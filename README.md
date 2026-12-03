@@ -13,3 +13,6 @@ Genesis starter is experimental. Local identity is not authenticated. Portable w
 
 ## Roadmap
 G0 repository and specifications; G1 playable inhabitant; G2 portable founding world; G3 gateways; G4 AI briefs and validated imports; G5 externally created playable world.
+
+## Controller (experimental)
+Godot standardized gamepad mapping: left stick movement, right stick camera, Cross/A jump, Square/X interact, L3 held sprint, Triangle/Y library, Options/Menu opens resume/return menu. Keyboard and mouse remain supported. Default stick deadzone 0.2. Physical DualSense/Xbox testing and complete controller-only dialog navigation remain pending. Text entry and file pickers may require keyboard/mouse.

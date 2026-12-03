@@ -1,5 +1,8 @@
 extends Node3D
 
+const Controls = preload("res://controls.gd")
+var gamepad_mode := false
+var menu: AcceptDialog
 var player: CharacterBody3D
 var pivot: Node3D
 var arm: SpringArm3D
@@ -26,6 +29,7 @@ const Importer = preload("res://scene_importer.gd")
 var profile = preload("res://player_profile.gd").new()
 
 func _ready() -> void:
+	Controls.setup()
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-55, -30, 0)
 	sun.shadow_enabled = true
@@ -96,6 +100,18 @@ func _ready() -> void:
 	library_panel.open_requested.connect(open_creation)
 	library_panel.package_import_requested.connect(import_package)
 	library_panel.package_export_requested.connect(export_package)
+	menu = AcceptDialog.new()
+	menu.title = "Earth Zero — Menu"
+	menu.ok_button_text = "Resume"
+	var return_button := Button.new()
+	return_button.text = "Return to Earth Zero"
+	menu.add_child(return_button)
+	ui.add_child(menu)
+	return_button.pressed.connect(return_home)
+	menu.confirmed.connect(resume_play)
+	menu.canceled.connect(resume_play)
+	library_panel.visibility_changed.connect(restore_controller_capture)
+	creation_panel.visibility_changed.connect(restore_controller_capture)
 
 func travel(id: String) -> bool:
 	var next := catalog.prepare(id)
@@ -191,23 +207,49 @@ func export_package(id: String, path: String, license_id: String) -> void:
 	file.close()
 	library_panel.status.text = "Package exported." if result == OK else "Export failed."
 
+func restore_controller_capture() -> void:
+	if gamepad_mode and not creation_panel.visible and not library_panel.visible and not menu.visible:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+func resume_play() -> void:
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+func return_home() -> void:
+	if travel(Catalog.EARTH):
+		menu.hide()
+		resume_play()
+
 func _unhandled_input(event: InputEvent) -> void:
 	if not is_instance_valid(player):
 		return
-	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_F7 and not creation_panel.visible:
+	if event is InputEventJoypadButton or (event is InputEventJoypadMotion and absf(event.axis_value) > 0.25):
+		gamepad_mode = true
+	elif event is InputEventKey or event is InputEventMouseButton:
+		gamepad_mode = false
+	if creation_panel.visible or library_panel.visible or menu.visible:
+		return
+	if event.is_action_pressed("ez_menu"):
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		menu.popup_centered()
+		return
+	if event.is_action_pressed("ez_library"):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		library_panel.refresh(library.list_worlds(), world_id == Catalog.SANDBOX and not preview_data.is_empty())
 		library_panel.popup_centered()
-	elif event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_F6 and local_world:
+		if gamepad_mode:
+			library_panel.items.grab_focus()
+	elif event.is_action_pressed("ez_return") and local_world:
 		if travel(Catalog.EARTH):
 			message.text = "Returned to Earth Zero."
 			message_time = 6.0
-	elif event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_E and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+	elif event.is_action_pressed("ez_interact") and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		var target := registry.nearest(interactions, player.position)
 		if not target.is_empty():
 			if world_id == Catalog.EARTH and target["name"] == "Creation Laboratory" and target["capability"] == "interaction.message":
 				Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 				creation_panel.popup_centered()
+				if gamepad_mode:
+					creation_panel.get_ok_button().grab_focus()
 			elif target["capability"] == "gateway.travel":
 				if travel(target["destination"]):
 					message.text = "Arrived: " + catalog.WORLDS[world_id]["name"]
@@ -229,20 +271,23 @@ func _physics_process(delta: float) -> void:
 	if not is_instance_valid(player):
 		return
 	var direction := Vector3.ZERO
-	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		direction.x = float(Input.is_physical_key_pressed(KEY_D)) - float(Input.is_physical_key_pressed(KEY_A))
-		direction.z = float(Input.is_physical_key_pressed(KEY_S)) - float(Input.is_physical_key_pressed(KEY_W))
-	direction = (pivot.basis * direction).normalized()
-	var speed := 8.0 if Input.is_physical_key_pressed(KEY_SHIFT) else 4.0
+	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and not menu.visible and not library_panel.visible and not creation_panel.visible:
+		var movement := Input.get_vector("ez_left", "ez_right", "ez_forward", "ez_back")
+		direction = pivot.basis * Vector3(movement.x, 0, movement.y)
+		var look := Input.get_vector("ez_look_left", "ez_look_right", "ez_look_up", "ez_look_down")
+		pivot.rotate_y(-look.x * 2.5 * delta)
+		pitch = clampf(pitch - look.y * 2.0 * delta, -1.2, 0.6)
+		arm.rotation.x = pitch
+	var speed := 8.0 if Input.is_action_pressed("ez_sprint") else 4.0
 	player.velocity.x = direction.x * speed
 	player.velocity.z = direction.z * speed
 	if not player.is_on_floor():
 		player.velocity.y -= 9.8 * delta
-	elif Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and Input.is_physical_key_pressed(KEY_SPACE):
+	elif Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and Input.is_action_just_pressed("ez_jump") and not menu.visible and not library_panel.visible and not creation_panel.visible:
 		player.velocity.y = 5.0
 	player.move_and_slide()
 	var target := registry.nearest(interactions, player.position)
-	prompt.text = "" if target.is_empty() else "Press E — " + target["name"]
+	prompt.text = "" if target.is_empty() else ("Press Square / X — " if gamepad_mode else "Press E — ") + target["name"]
 	message_time = maxf(0.0, message_time - delta)
 	if message_time == 0.0:
 		message.text = ""

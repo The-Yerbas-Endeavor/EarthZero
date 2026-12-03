@@ -38,6 +38,11 @@ jobs:
           set -o pipefail
           Godot_v4.4.1-stable_linux.x86_64 --headless --path client --script res://tests/package_test.gd 2>&1 | tee /tmp/package-test.log
           ! grep -E 'SCRIPT ERROR|ERROR:' /tmp/package-test.log
+      - name: Controller mapping tests
+        run: |
+          set -o pipefail
+          Godot_v4.4.1-stable_linux.x86_64 --headless --path client --script res://tests/controls_test.gd 2>&1 | tee /tmp/controls-test.log
+          ! grep -E 'SCRIPT ERROR|ERROR:' /tmp/controls-test.log
       - name: Launch smoke test
         run: |
           set -o pipefail
