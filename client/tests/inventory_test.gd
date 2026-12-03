@@ -23,6 +23,7 @@ func run() -> void:
 	game.player.position = Collectible.POSITION
 	ok = game.interact_collectible() and ok
 	ok = game.journal_entries()[3]["status"] == "Active" and ok
+	ok = game.achievement_entries()[0]["earned"] and not game.achievement_entries()[1]["earned"] and ok
 	ok = game.inventory_items().get(Inventory.TOKEN,0) == 1 and game.collectible_root.get_child_count() == 0 and ok
 	ok = not game.interact_collectible() and not game.item_store.grant(Inventory.TOKEN) and not game.item_store.grant(Inventory.BADGE) and ok
 	ok = game.travel(Catalog.FRONTIER) and game.inventory_items().get(Inventory.TOKEN,0) == 1 and ok
@@ -42,6 +43,7 @@ func run() -> void:
 	ok = restarted.interact_vault() and restarted.inventory_items().get(Inventory.VAULT_PASS,0) == 1 and not restarted.inventory_items().has(Inventory.TOKEN) and ok
 	ok = restarted.interact_vault() and restarted.message.text == Vault.ARCHIVE and ok
 	ok = restarted.journal_entries()[3]["status"] == "Completed" and ok
+	ok = restarted.achievement_entries()[0]["earned"] and restarted.achievement_entries()[1]["earned"] and ok
 	ok = not restarted.item_store.redeem_vault_token() and not restarted.item_store.grant(Inventory.TOKEN) and restarted.collectible_root.get_child_count() == 0 and ok
 	restarted.free()
 	var store = Store.new()

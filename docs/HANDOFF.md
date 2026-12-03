@@ -118,3 +118,6 @@ Baseline 8ab2730 / Genesis CI 47179379644 passed, no open PRs. Added Frontier Re
 
 ## Mission journal checkpoint
 Baseline 48042b6 / Genesis CI 47180081355 passed, no open PRs. Added read-only F10/menu journal derived from existing recovery, relay, commissioning and inventory records; no save format change. Expanded commissioning/inventory regression coverage. New CI pending. Next: verify CI, then achievement overview with stable accomplishment IDs. Physical and visual testing remains deferred.
+
+## Player accomplishments checkpoint
+Baseline f1cdf34 / Genesis CI 47181303489 passed, no open PRs. Added five stable local accomplishment IDs, Genesis issuer, derived earned status and private game-menu collection. Expanded commissioning and inventory tests. No new save or authenticated passport. New CI pending. Next: verify CI, then bounded equipment/loadout foundation. Desktop acceptance pending.

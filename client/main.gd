@@ -5,6 +5,8 @@ const Background = preload("res://world_background.gd")
 const Inventory = preload("res://player_inventory.gd")
 var inventory_panel: AcceptDialog
 var journal_panel: AcceptDialog
+var achievement_panel: AcceptDialog
+const Achievements = preload("res://player_achievements.gd")
 const Journal = preload("res://mission_journal.gd")
 var item_store = preload("res://inventory_store.gd").new()
 var collectibles = preload("res://genesis_collectible.gd").new()
@@ -148,6 +150,13 @@ func _ready() -> void:
 	journal_panel.confirmed.connect(resume_play)
 	journal_panel.canceled.connect(resume_play)
 	journal_panel.visibility_changed.connect(restore_controller_capture)
+	achievement_panel = AcceptDialog.new()
+	achievement_panel.title = "Player achievements"
+	achievement_panel.ok_button_text = "Close"
+	ui.add_child(achievement_panel)
+	achievement_panel.confirmed.connect(resume_play)
+	achievement_panel.canceled.connect(resume_play)
+	achievement_panel.visibility_changed.connect(restore_controller_capture)
 	menu = AcceptDialog.new()
 	menu.title = "Earth Zero — Menu"
 	menu.ok_button_text = "Resume"
@@ -168,6 +177,10 @@ func _ready() -> void:
 	journal_button.text = "Mission journal"
 	menu_layout.add_child(journal_button)
 	journal_button.pressed.connect(func(): menu.hide(); open_journal())
+	var achievement_button := Button.new()
+	achievement_button.text = "Player achievements"
+	menu_layout.add_child(achievement_button)
+	achievement_button.pressed.connect(func(): menu.hide(); open_achievements())
 	ui.add_child(menu)
 	return_button.pressed.connect(return_home)
 	menu.confirmed.connect(resume_play)
@@ -419,6 +432,17 @@ func inventory_items() -> Dictionary:
 func journal_entries() -> Array:
 	return Journal.entries(recovery,environmental_state,item_store)
 
+func achievement_entries() -> Array:
+	return Achievements.entries(recovery,progression,environmental_state,item_store)
+
+func open_achievements() -> void:
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	achievement_panel.dialog_text = Achievements.describe(achievement_entries())
+	if not progression.writable or not progression.error_message.is_empty() or not environmental_state.writable or not item_store.writable:
+		achievement_panel.dialog_text += "\n\nSome saved accomplishments are unavailable or unsaved."
+	achievement_panel.popup_centered()
+	achievement_panel.get_ok_button().grab_focus()
+
 func open_journal() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	journal_panel.dialog_text = Journal.describe(journal_entries())
@@ -442,7 +466,7 @@ func open_assets() -> void:
 	asset_panel.items.grab_focus()
 
 func restore_controller_capture() -> void:
-	if gamepad_mode and not creation_panel.visible and not library_panel.visible and not menu.visible and not gateway_panel.visible and not asset_panel.visible and not inventory_panel.visible and not journal_panel.visible:
+	if gamepad_mode and not creation_panel.visible and not library_panel.visible and not menu.visible and not gateway_panel.visible and not asset_panel.visible and not inventory_panel.visible and not journal_panel.visible and not achievement_panel.visible:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func resume_play() -> void:
@@ -460,7 +484,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		gamepad_mode = true
 	elif event is InputEventKey or event is InputEventMouseButton:
 		gamepad_mode = false
-	if creation_panel.visible or library_panel.visible or menu.visible or gateway_panel.visible or asset_panel.visible or inventory_panel.visible or journal_panel.visible:
+	if creation_panel.visible or library_panel.visible or menu.visible or gateway_panel.visible or asset_panel.visible or inventory_panel.visible or journal_panel.visible or achievement_panel.visible:
 		return
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F10:
 		open_journal()
@@ -513,7 +537,7 @@ func _physics_process(delta: float) -> void:
 	if not is_instance_valid(player):
 		return
 	var direction := Vector3.ZERO
-	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and not menu.visible and not gateway_panel.visible and not library_panel.visible and not creation_panel.visible and not asset_panel.visible and not inventory_panel.visible and not journal_panel.visible:
+	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and not menu.visible and not gateway_panel.visible and not library_panel.visible and not creation_panel.visible and not asset_panel.visible and not inventory_panel.visible and not journal_panel.visible and not achievement_panel.visible:
 		var movement := Input.get_vector("ez_left", "ez_right", "ez_forward", "ez_back")
 		direction = pivot.basis * Vector3(movement.x, 0, movement.y)
 		var look := Input.get_vector("ez_look_left", "ez_look_right", "ez_look_up", "ez_look_down")
@@ -525,7 +549,7 @@ func _physics_process(delta: float) -> void:
 	player.velocity.z = direction.z * speed
 	if not player.is_on_floor():
 		player.velocity.y -= 9.8 * delta
-	elif Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and Input.is_action_just_pressed("ez_jump") and not menu.visible and not gateway_panel.visible and not library_panel.visible and not creation_panel.visible and not asset_panel.visible and not inventory_panel.visible and not journal_panel.visible:
+	elif Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and Input.is_action_just_pressed("ez_jump") and not menu.visible and not gateway_panel.visible and not library_panel.visible and not creation_panel.visible and not asset_panel.visible and not inventory_panel.visible and not journal_panel.visible and not achievement_panel.visible:
 		player.velocity.y = 5.0
 	player.move_and_slide()
 	avatar.animate_motion(delta, player.get_real_velocity(), player.is_on_floor())

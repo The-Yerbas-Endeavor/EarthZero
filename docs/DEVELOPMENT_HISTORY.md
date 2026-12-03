@@ -92,3 +92,6 @@ Baseline 8ab2730 / CI 47179379644 passed. Connected existing Recovery and power 
 
 ## Mission journal
 Baseline 48042b6 / CI 47180081355 passed. Added four-entry read-only journal, status/progress/prerequisite/reward display and F10/menu access, backed by existing records. Regression tests expanded. Direct main delivery; new CI and desktop acceptance pending.
+
+## Player accomplishments
+Baseline f1cdf34 / CI 47181303489 passed. Added five stable private local accomplishment IDs, Genesis issuer, earned/locked collection and regression coverage. Direct main delivery; new CI pending. No ranking, timestamps, signed records or desktop acceptance.

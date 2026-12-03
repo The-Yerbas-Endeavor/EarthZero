@@ -17,6 +17,12 @@ func run() -> void:
 	root.add_child(game)
 	var ok: bool = not game.interact_commissioning()
 	var initial: Array = game.journal_entries()
+	var awards: Array = game.achievement_entries()
+	ok = awards.size() == 5 and not awards[2]["earned"] and not awards[4]["earned"] and ok
+	game.open_achievements()
+	ok = game.achievement_panel.dialog_text.contains("0/5 accomplishments") and ok
+	game.achievement_panel.hide()
+	game.resume_play()
 	ok = initial.size() == 4 and initial[0]["status"] == "Available" and initial[2]["status"] == "Locked" and ok
 	game.open_journal()
 	ok = game.journal_panel.dialog_text.contains("Genesis Vault Discovery") and ok
@@ -57,6 +63,9 @@ func run() -> void:
 	root.add_child(restored)
 	ok = restored.inventory_items().get(Inventory.COMMISSION_BADGE,0) == 1 and ok
 	ok = restored.journal_entries()[2]["status"] == "Completed" and ok
+	var final_awards: Array = restored.achievement_entries()
+	ok = final_awards[2]["earned"] and final_awards[3]["earned"] and final_awards[4]["earned"] and not final_awards[0]["earned"] and ok
+	ok = final_awards[4]["id"] == "frontier.station_recommissioned" and final_awards[4]["issuer"] == "earthzero.genesis" and ok
 	ok = not restored.environmental_state.valid({"version":1,"player_id":restored.profile.data["player_id"],"world_id":Catalog.FRONTIER,"states":{State.COMMISSIONED:true}}) and ok
 	restored.free()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(mission_path))
