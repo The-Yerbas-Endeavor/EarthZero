@@ -23,6 +23,6 @@ Checkpoint 2026-12-02 Pacific. PR numbers link to https://github.com/The-Yerbas-
 | 18 | Basic bounded PBR materials | Main merge b678d207d93b02419de6d1620b2eaf18c8502100; CI 47045375710, 47045381337, 47045381371 passed |
 | 19 | Reproducible Blender export test | Merged df0d46d354ed40446f903f304dadb56081c4475e; owner exported real GLB after installing NumPy, importer rejected named scene |
 | 20 | Permanent development handoff | Documentation present on main 50a7d2a25d2cf5ce30b8b92892d726befbc16b14 |
-| Next | Named scene metadata correction | Branch genesis/blender-scene-metadata; regression and original-byte retest pending |
+| 21 (target) | Named scene metadata correction | Owner verified regression and original-byte acceptance on 3a4df433636363b12e8481651219c507b64efe6e (Godot 4.7.2); pinned CI and visual acceptance pending |
 
 Record subsequent milestones here with PR, commit, CI, failures/fixes, actual hardware acceptance, and remaining limitations. Historical entries are not claims of current compatibility or production security.
