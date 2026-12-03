@@ -148,3 +148,6 @@ Verified main 2e50b60974b016865a9e42686bb2610392d63714 / [Genesis CI 47217480316
 
 ## Community mission checkpoint
 Verified main 996eadd7c3f93fb44e372c19b2ed946606b2f17f / [Genesis CI 47220992839](https://github.com/The-Yerbas-Endeavor/EarthZero/actions/runs/47220992839). Scene v6 missions support bounded local device objectives, live HUD/journal, atomic durable completion, restart and reset persistence, temporary Sandbox previews and AI creation instructions. No trusted rewards. Next: reviewed community NPC dialogue capability, initially bounded static dialogue; later consider mission-specific dialogue. Desktop acceptance outstanding. Verify main/CI before writes; direct main only.
+
+## Community NPC checkpoint
+Verified main 2700106cd384d6699a3990b294e2fea8b5f30a5e / [Genesis CI 47224943908](https://github.com/The-Yerbas-Endeavor/EarthZero/actions/runs/47224943908). Scene v7 supports named static NPCs, bounded sequential dialogue, mission-aware branches, dedicated conversation dialog and external AI creation examples. Regression tests cover spawning, validation, proximity, branch isolation, durable completion recognition and interface lifecycle. Desktop acceptance pending. Next: bounded declarative dialogue choices with revision-local persistent decisions; no arbitrary scripts or trusted rewards. Verify main and CI before writes; direct main only.
