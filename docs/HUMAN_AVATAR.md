@@ -12,7 +12,11 @@ The runtime uses Godot's native GLTFDocument only for the fixed trusted `res://a
 
 The model's feet-origin is offset -1 m under the existing player capsule center and rotated from +Z to the controller's -Z forward convention. Capsule dimensions, camera, controls, movement speed, player identity and travel remain unchanged. The same avatar instance survives travel.
 
-## Animation behavior and limits
+## Current material and motion refinement — 2026-12-03 Pacific
+
+The portal milestone adds a source-map-preserving shader with asset-specific skin/knit/denim response and derivative-filtered microdetail. Authored look-around now interrupts long idle; additive sprint arm/spine, airborne limb flexion and landing response are evaluated without bone-pose accumulation. The original -1 m feet offset and player physics remain unchanged. See [LANDING_PORTAL.md](LANDING_PORTAL.md) for implementation, regression evidence and limitations. This improves presentation without replacing the source face/hair/geometry or claiming photorealistic completion.
+
+## Previous animation baseline (superseded by refinement above)
 
 An AnimationPlayer evaluates authored idle/walk skeletal animation manually in the movement update, with 0.18 s transitions and movement-direction turning. Sprint currently uses faster walk playback; it is not a dedicated running capture, and foot sliding is possible at the existing 4/8 m/s controller speeds. Airborne motion holds the launch pose until landing rather than pretending a proper jump animation exists. Travel resets bones and returns to idle. No foot IK, root-motion locomotion, facial animation, cloth simulation or customization UI was added.
 

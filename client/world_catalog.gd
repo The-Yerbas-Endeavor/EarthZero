@@ -26,6 +26,9 @@ func prepare(id: String) -> Dictionary:
 		backdrop.build(id)
 		backdrop.apply_to(prepared["root"], id)
 		prepared["root"].add_child(backdrop)
+		var portal = preload("res://landing_portal.gd").new()
+		portal.build(id == FRONTIER)
+		prepared["root"].add_child(portal)
 	return prepared
 
 func prepare_scene(scene: Dictionary, title: String) -> Dictionary:

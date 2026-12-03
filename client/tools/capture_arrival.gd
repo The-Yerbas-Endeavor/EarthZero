@@ -46,6 +46,9 @@ func run() -> void:
 		for frame in range(90):
 			await physics_frame
 			peak = maxf(peak, game.player.position.y)
+			if frame == 12:
+				await RenderingServer.frame_post_draw
+				ok = root.get_texture().get_image().save_png(args[0].path_join(title + "-jump.png")) == OK and ok
 		ok = peak > floor_y + 0.5 and game.player.is_on_floor() and ok
 		game.pivot.rotation.y = 0.22
 		await RenderingServer.frame_post_draw

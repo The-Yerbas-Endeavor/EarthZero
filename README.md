@@ -37,3 +37,7 @@ A CC0 clothed human with a 55-joint skeleton replaces the rigid block explorer. 
 Real Blender export compatibility, portable asset profile, Universal Asset Library, model placement, world asset references, small polished missions, AI-assisted creation and eventual multiplayer/independent hosting. See living handoff for the next actual task.
 
 One universe. No sequel. Build small. Design for infinity.
+
+### Landing portal and explorer
+
+The small Genesis/Frontier presentation now includes a manufactured gateway with fitted panels, recessed lighting and fixed destination signage, plus refined human skin/fabric response and idle/airborne/landing poses. See [implementation and verification](docs/LANDING_PORTAL.md). Hyperrealism remains the target; current character art and the wider environments are unfinished. VR is deferred at the owner's request.

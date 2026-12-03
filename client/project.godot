@@ -5,3 +5,6 @@ run/main_scene="res://main.tscn"
 config/features=PackedStringArray("4.0", "GL Compatibility")
 [rendering]
 renderer/rendering_method="gl_compatibility"
+anti_aliasing/quality/msaa_3d=2
+textures/default_filters/anisotropic_filtering_level=2
+lights_and_shadows/directional_shadow/size=4096

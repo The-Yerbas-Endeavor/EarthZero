@@ -78,15 +78,14 @@ func apply_to(root: Node3D, id: String) -> void:
 	ceramic.uv1_scale = Vector3.ONE * 2.0
 	var trim := material(Color("212e34"), 0.6, 0.32)
 	var glass := material(Color("203a42"), 0.45, 0.16)
-	var beacon := material(Color("a7ddd8"), 0.2, 0.28)
-	beacon.emission_enabled = true
-	beacon.emission = Color("73b4b0")
-	beacon.emission_energy_multiplier = 0.4
 	# Resurface existing collision geometry without changing shape, size or position.
 	for child in root.get_children():
 		if child is StaticBody3D:
 			for part in child.get_children():
 				if part is MeshInstance3D and part.mesh is BoxMesh:
+					var gateway_z := 6.0 if id == FRONTIER else -23.0
+					if absf(child.position.z - gateway_z) < 0.7 and child.position.y >= 1.0 and absf(child.position.x) <= 3.0:
+						part.visible = false
 					var size: Vector3 = part.mesh.size
 					if size.y > 0.5 and size.x < 70.0:
 						part.mesh = beveled_box(size, minf(0.045, size.y * 0.08))
@@ -99,6 +98,8 @@ func apply_to(root: Node3D, id: String) -> void:
 					else:
 						part.material_override = ceramic if size.x > 4 else alloy
 				elif part is Label3D:
+					if part.text.contains("GATEWAY"):
+						part.visible = false
 					part.pixel_size = 0.005
 					part.modulate = Color("d7e3df")
 					part.outline_size = 6
@@ -115,14 +116,10 @@ func apply_to(root: Node3D, id: String) -> void:
 			box(Vector3(x, 0.106, 0), Vector3(0.025, 0.008, 25.8), trim)
 		for z in [-9.0, -3.0, 3.0, 9.0]:
 			box(Vector3(0, 0.106, z), Vector3(25.8, 0.008, 0.025), trim)
-		for x in [-3.0, 3.0]:
-			box(Vector3(x, 3, -22.35), Vector3(0.12, 4.6, 0.04), beacon)
 	else:
 		facade(Vector3(0, 0, -19.46), 11.8, glass, alloy, trim)
 		for z in [-3.0, -7.0, -11.0, -15.0]:
 			box(Vector3(0, 0.205, z), Vector3(4.9, 0.008, 0.025), trim)
-		for x in [-2.0, 2.0]:
-			box(Vector3(x, 2.0, 6.42), Vector3(0.12, 3.2, 0.04), beacon)
 
 func facade(at: Vector3, width: float, glass: Material, alloy: Material, trim: Material) -> void:
 	box(at + Vector3(0, 2.1, 0), Vector3(width, 2.3, 0.06), trim)

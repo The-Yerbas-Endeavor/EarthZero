@@ -20,6 +20,9 @@ func run() -> void:
 		ok = mesh.skin != null and mesh.mesh is ArrayMesh and ok
 		var mat: StandardMaterial3D = mesh.mesh.surface_get_material(0)
 		ok = mat.albedo_texture != null and mat.normal_texture != null and ok
+		var detail: ShaderMaterial = mesh.get_surface_override_material(0)
+		ok = detail != null and detail.get_shader_parameter("albedo_map") == mat.albedo_texture and ok
+		ok = detail.get_shader_parameter("normal_map") == mat.normal_texture and ok
 	var leg: int = avatar.skeleton.find_bone("thigh_L")
 	var before: Quaternion = avatar.skeleton.get_bone_pose_rotation(leg)
 	avatar.animate_motion(0.25, Vector3(0,0,-4), true)
@@ -29,9 +32,15 @@ func run() -> void:
 	avatar.animate_motion(0.1, Vector3(8,0,0), true)
 	ok = avatar.pose_state == "run" and avatar.animation_player.speed_scale > 1.0 and ok
 	avatar.animate_motion(0.1, Vector3(0,5,0), false)
+	var launch: Quaternion = avatar.skeleton.get_bone_pose_rotation(leg)
+	avatar.animate_motion(0.18, Vector3(0,-4,0), false)
+	ok = not avatar.skeleton.get_bone_pose_rotation(leg).is_equal_approx(launch) and ok
 	ok = avatar.pose_state == "airborne" and not avatar.animation_player.is_playing() and ok
 	avatar.animate_motion(0.2, Vector3.ZERO, true)
 	ok = avatar.pose_state == "idle" and avatar.animation_player.is_playing() and ok
+	for i in range(90): avatar.animate_motion(0.1, Vector3.ZERO, true)
+	ok = avatar.animation_player.current_animation == "look_around" and ok
+	ok = avatar.model.position.y == -1.0 and ok
 	ok = game.travel(Catalog.FRONTIER) and game.avatar == avatar and game.player == player and game.profile.data == identity and ok
 	ok = avatar.pose_state == "idle" and avatar.gait == 0.0 and ok
 	ok = player.get_child(0) == collision and collision.shape is CapsuleShape3D and ok

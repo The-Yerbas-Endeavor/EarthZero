@@ -25,3 +25,7 @@ The owner clarified “minimal frames” as a basic visual starting point, not a
 ## Immediate handoff
 
 The next visual implementation should refine one small focal area and platform/terrain transitions using owner feedback on the photographic/material starting point. Do not expand environment scope prematurely. Shader-cache write errors were resolved in the test environment by an absolute data path; sky-texture shutdown diagnostics remain to investigate. Existing gameplay tests and direct-to-main beta delivery remain required.
+
+## Current scope — 2026-12-03 Pacific
+
+The owner requested the initial landing portal and avatar together, then explicitly removed VR from the current focus after confirming no headset is available. The manufactured gateway/detail and character material/motion pass is documented in [LANDING_PORTAL.md](LANDING_PORTAL.md). Keep the fidelity target, small scene and honest visual acceptance boundary. Do not treat this as headset-tested or AAA-complete.
