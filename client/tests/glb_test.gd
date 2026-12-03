@@ -126,6 +126,33 @@ func test_materials(loader: RefCounted) -> bool:
 		ok = false
 	return ok
 
+func with_scene(bytes: PackedByteArray, scene: Dictionary) -> PackedByteArray:
+	var length := bytes.decode_u32(12)
+	var doc: Dictionary = JSON.parse_string(bytes.slice(20,20+length).get_string_from_utf8())
+	doc["scenes"][0] = scene
+	var json := JSON.stringify(doc).to_utf8_buffer()
+	while json.size() % 4 != 0:
+		json.append(32)
+	var output := bytes.slice(0,20)
+	output.append_array(json)
+	output.append_array(bytes.slice(20+length))
+	output.encode_u32(8,output.size())
+	output.encode_u32(12,json.size())
+	return output
+
+func test_scene_metadata(loader: RefCounted) -> bool:
+	var bytes := fixture(true,5123,true)
+	var original: Dictionary = loader.validate(bytes)
+	var named: Dictionary = loader.validate(with_scene(bytes,{"name":"Scene","nodes":[0]}))
+	if original.is_empty() or named.is_empty() or named["vertices"] != original["vertices"] or named["normals"] != original["normals"] or named["uvs"] != original["uvs"]:
+		printerr("Blender scene name rejected or geometry changed")
+		return false
+	for scene in [{"name":12,"nodes":[0]},{"name":null,"nodes":[0]},{"name":"Scene","nodes":[0],"extensions":{}},{"name":"Scene","nodes":[1]},{"name":"Scene","nodes":[0,0]}]:
+		if not loader.validate(with_scene(bytes,scene)).is_empty():
+			printerr("Invalid scene metadata accepted")
+			return false
+	return true
+
 func _initialize() -> void:
 	call_deferred("run")
 
@@ -191,6 +218,8 @@ func run() -> void:
 	if not loader.validate(reordered(fixture(true,5123,true),true)).is_empty():
 		printerr("Out-of-bounds buffer accepted")
 		ok = false
+	var scene_ok := test_scene_metadata(loader)
+	ok = ok and scene_ok
 	var materials_ok := test_materials(loader)
 	ok = ok and materials_ok
 	if ok:
