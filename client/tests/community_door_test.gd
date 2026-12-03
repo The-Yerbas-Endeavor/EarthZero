@@ -392,6 +392,8 @@ func story_choice_test(directory: String) -> bool:
 	var npc: Dictionary = brief["npc_example"]
 	npc["choice"] = {"choice_id":"priority","prompt":"Which facility should receive priority?","options":[{"option_id":"medical","label":"Medical facility","response":"We will restore medical services."},{"option_id":"radio","label":"Communications","response":"We will restore communications."}]}
 	scene["interactions"].append(npc)
+	var witness := {"capability":"interaction.npc","version":1,"position":[-8,1,-4],"name":"Station doctor","dialogue":["Awaiting your decision."],"mission_dialogue":{"active":["Mission underway."]},"decision_dialogue":{"choice_id":"priority","options":{"medical":["Medical priority confirmed."],"radio":["Communications priority confirmed."]}}}
+	scene["interactions"].append(witness)
 	var importer = Importer.new()
 	if importer.parse_bytes(JSON.stringify(scene).to_utf8_buffer()).is_empty():
 		return false
@@ -404,7 +406,23 @@ func story_choice_test(directory: String) -> bool:
 	if not importer.parse_bytes(JSON.stringify(bad).to_utf8_buffer()).is_empty():
 		return false
 	bad = scene.duplicate(true)
-	bad["interactions"][-1]["choice"]["options"][1]["option_id"] = "medical"
+	bad["interactions"][-2]["choice"]["options"][1]["option_id"] = "medical"
+	if not importer.parse_bytes(JSON.stringify(bad).to_utf8_buffer()).is_empty():
+		return false
+	bad = scene.duplicate(true)
+	bad["interactions"][-1]["decision_dialogue"]["choice_id"] = "missing"
+	if not importer.parse_bytes(JSON.stringify(bad).to_utf8_buffer()).is_empty():
+		return false
+	bad = scene.duplicate(true)
+	bad["interactions"][-1]["decision_dialogue"]["options"]["unknown"] = ["Invalid option."]
+	if not importer.parse_bytes(JSON.stringify(bad).to_utf8_buffer()).is_empty():
+		return false
+	bad = scene.duplicate(true)
+	bad["interactions"][2]["initial_on"] = true
+	if not importer.parse_bytes(JSON.stringify(bad).to_utf8_buffer()).is_empty():
+		return false
+	bad = scene.duplicate(true)
+	bad["mission"]["objectives"][0]["object_id"] = "missing"
 	if not importer.parse_bytes(JSON.stringify(bad).to_utf8_buffer()).is_empty():
 		return false
 	var game = load("res://main.tscn").instantiate()
@@ -415,8 +433,10 @@ func story_choice_test(directory: String) -> bool:
 	if id.is_empty() or not game.reopen_creation(id):
 		game.free()
 		return false
+	game.player.position = Vector3(-8,1,-4)
+	var ok: bool = game.interact_community_npc() and game.message.text.contains("Awaiting your decision.")
 	game.player.position = Vector3(-4,1,4)
-	var ok: bool = game.open_npc_conversation() and game.npc_choice_buttons[0].visible and game.npc_choice_buttons[1].visible and not game.npc_next_button.visible
+	ok = game.open_npc_conversation() and game.npc_choice_buttons[0].visible and game.npc_choice_buttons[1].visible and not game.npc_next_button.visible and ok
 	var path: String = game.community_state.path
 	game.community_state.writable = false
 	game.advance_npc_conversation(&"choice_0")
@@ -429,6 +449,8 @@ func story_choice_test(directory: String) -> bool:
 	game.close_npc_conversation()
 	game.player.position = Vector3(4,1,4)
 	ok = game.interact_community_switch() and game.story_decision("priority") == "medical" and ok
+	game.player.position = Vector3(-8,1,-4)
+	ok = game.interact_community_npc() and game.message.text.contains("Medical priority confirmed.") and ok
 	game.free()
 	var restarted = load("res://main.tscn").instantiate()
 	restarted.progress_directory = directory
@@ -437,6 +459,8 @@ func story_choice_test(directory: String) -> bool:
 	if not restarted.reopen_creation(id):
 		restarted.free()
 		return false
+	restarted.player.position = Vector3(-8,1,-4)
+	ok = restarted.interact_community_npc() and restarted.message.text.contains("Medical priority confirmed.") and ok
 	restarted.player.position = Vector3(-4,1,4)
 	ok = restarted.story_decision("priority") == "medical" and restarted.open_npc_conversation() and restarted.npc_panel_line.text.contains("Your decision: Medical facility") and not restarted.npc_choice_buttons[0].visible and ok
 	ok = restarted.travel(Catalog.EARTH) and restarted.story_decision("priority").is_empty() and ok
@@ -445,6 +469,10 @@ func story_choice_test(directory: String) -> bool:
 	ok = restarted.open_npc_conversation() and ok
 	restarted.advance_npc_conversation(&"choice_1")
 	ok = restarted.story_decision("priority") == "radio" and restarted.community_state == null and ok
+	restarted.npc_panel.hide()
+	restarted.close_npc_conversation()
+	restarted.player.position = Vector3(-8,1,-4)
+	ok = restarted.interact_community_npc() and restarted.message.text.contains("Communications priority confirmed.") and ok
 	ok = restarted.reopen_creation(id) and restarted.story_decision("priority") == "medical" and ok
 	restarted.free()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
