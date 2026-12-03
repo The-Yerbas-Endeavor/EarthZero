@@ -22,6 +22,8 @@ jobs:
         run: Godot_v4.4.1-stable_linux.x86_64 --headless --path client --script res://tests/profile_test.gd
       - name: Scene tests
         run: Godot_v4.4.1-stable_linux.x86_64 --headless --path client --script res://tests/scene_test.gd
+      - name: Gateway tests
+        run: Godot_v4.4.1-stable_linux.x86_64 --headless --path client --script res://tests/travel_test.gd
       - name: Launch smoke test
         run: |
           set -o pipefail

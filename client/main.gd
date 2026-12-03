@@ -11,7 +11,11 @@ var message: Label
 var message_time := 0.0
 const Registry = preload("res://capability_registry.gd")
 var registry = Registry.new()
-const WorldLoader = preload("res://world_loader.gd")
+const Catalog = preload("res://world_catalog.gd")
+var catalog = Catalog.new()
+var world_root: Node3D
+var world_id := ""
+var world_title: Label
 var profile = preload("res://player_profile.gd").new()
 
 func _ready() -> void:
@@ -27,22 +31,10 @@ func _ready() -> void:
 	env.environment.ambient_light_color = Color.WHITE
 	env.environment.ambient_light_energy = 0.65
 	add_child(env)
-	var loader = WorldLoader.new()
-	var scene := loader.read_scene("res://worlds/earth-zero/scene.json")
-	if scene.is_empty() or not loader.build(self, scene):
+	if not travel(Catalog.EARTH):
 		push_error("Founding scene invalid; refusing to load")
 		get_tree().quit(1)
 		return
-	spawn = loader.vec(scene["spawn"])
-	interactions = scene.get("interactions", [])
-	for entry in interactions:
-		var marker := Label3D.new()
-		marker.text = "[E] " + entry["name"]
-		marker.position = loader.vec(entry["position"]) + Vector3(0,1.5,0)
-		marker.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		marker.font_size = 48
-		marker.pixel_size = 0.01
-		add_child(marker)
 	player = CharacterBody3D.new()
 	add_child(player)
 	player.position = spawn
@@ -84,6 +76,30 @@ func _ready() -> void:
 	message = Label.new()
 	ui.add_child(message)
 	message.position = Vector2(16,102)
+	world_title = Label.new()
+	ui.add_child(world_title)
+	world_title.position = Vector2(16,132)
+	world_title.text = "World: " + catalog.WORLDS[world_id]["name"]
+
+func travel(id: String) -> bool:
+	var next := catalog.prepare(id)
+	if next.is_empty():
+		return false
+	var old_root := world_root
+	world_root = next["root"]
+	add_child(world_root)
+	if is_instance_valid(old_root):
+		remove_child(old_root)
+		old_root.queue_free()
+	world_id = id
+	spawn = next["spawn"]
+	interactions = next["interactions"]
+	if is_instance_valid(player):
+		player.position = spawn
+		player.velocity = Vector3.ZERO
+	if is_instance_valid(world_title):
+		world_title.text = "World: " + next["name"]
+	return true
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not is_instance_valid(player):
@@ -91,7 +107,13 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_E and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		var target := registry.nearest(interactions, player.position)
 		if not target.is_empty():
-			message.text = target["message"]
+			if target["capability"] == "gateway.travel":
+				if travel(target["destination"]):
+					message.text = "Arrived: " + catalog.WORLDS[world_id]["name"]
+				else:
+					message.text = "Travel failed. Your current world is unchanged."
+			else:
+				message.text = target["message"]
 			message_time = 6.0
 	elif event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Experimental EZWF scene v1/v2",
+  "title": "Experimental EZWF scene v1/v2/v3",
   "type": "object",
   "required": [
     "scene_version",
@@ -12,7 +12,8 @@
     "scene_version": {
       "enum": [
         1,
-        2
+        2,
+        3
       ]
     },
     "spawn": {
@@ -52,36 +53,71 @@
       "type": "array",
       "maxItems": 64,
       "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "capability",
-          "version",
-          "position",
-          "name",
-          "message"
-        ],
-        "properties": {
-          "capability": {
-            "const": "interaction.message"
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "capability",
+              "version",
+              "position",
+              "name",
+              "message"
+            ],
+            "properties": {
+              "capability": {
+                "const": "interaction.message"
+              },
+              "version": {
+                "const": 1
+              },
+              "position": {
+                "$ref": "#/$defs/position"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "message": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 240
+              }
+            }
           },
-          "version": {
-            "const": 1
-          },
-          "position": {
-            "$ref": "#/$defs/position"
-          },
-          "name": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 64
-          },
-          "message": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 240
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "capability",
+              "version",
+              "position",
+              "name",
+              "destination"
+            ],
+            "properties": {
+              "capability": {
+                "const": "gateway.travel"
+              },
+              "version": {
+                "const": 1
+              },
+              "position": {
+                "$ref": "#/$defs/position"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "destination": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+              }
+            }
           }
-        }
+        ]
       }
     }
   },
@@ -122,7 +158,10 @@
       "if": {
         "properties": {
           "scene_version": {
-            "const": 2
+            "enum": [
+              2,
+              3
+            ]
           }
         }
       },
@@ -136,6 +175,53 @@
           "required": [
             "interactions"
           ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene_version": {
+            "const": 2
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "interactions": {
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "capability",
+                "version",
+                "position",
+                "name",
+                "message"
+              ],
+              "properties": {
+                "capability": {
+                  "const": "interaction.message"
+                },
+                "version": {
+                  "const": 1
+                },
+                "position": {
+                  "$ref": "#/$defs/position"
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "message": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 240
+                }
+              }
+            }
+          }
         }
       }
     }

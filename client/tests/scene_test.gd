@@ -34,7 +34,7 @@ func _initialize() -> void:
 		quit(1)
 		return
 	var registry = preload("res://capability_registry.gd").new()
-	if registry.nearest(scene["interactions"], Vector3(0,1,-20)).get("name") != "Universal Gateway":
+	if registry.nearest(scene["interactions"], Vector3(0,1,-20)).get("name") != "Travel to Frontier":
 		quit(1)
 		return
 	if not registry.nearest(scene["interactions"], Vector3(90,90,90)).is_empty():
@@ -44,6 +44,11 @@ func _initialize() -> void:
 	bad.erase("interactions")
 	bad["scene_version"] = 1
 	if not loader.validate(bad):
+		quit(1)
+		return
+	bad = scene.duplicate(true)
+	bad["scene_version"] = 2
+	if loader.validate(bad):
 		quit(1)
 		return
 	print("Scene and capability tests passed")
