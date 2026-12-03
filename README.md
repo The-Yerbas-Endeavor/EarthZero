@@ -16,3 +16,6 @@ G0 repository and specifications; G1 playable inhabitant; G2 portable founding w
 
 ## Controller (experimental)
 Godot standardized gamepad mapping: left stick movement, right stick camera, Cross/A jump, Square/X interact, L3 held sprint, Triangle/Y library, Options/Menu opens resume/return menu. Keyboard and mouse remain supported. Default stick deadzone 0.2. Physical DualSense/Xbox testing and complete controller-only dialog navigation remain pending. Text entry and file pickers may require keyboard/mouse.
+
+## Universal Gateway
+Approach a bundled gateway and interact (E or Square/X). The destination picker lists other bundled worlds and validated local library worlds. D-pad up/down selects, Cross/A travels, Circle/B cancels. Keyboard and mouse remain supported. Failed destinations preserve the current world. F6 or the controller return menu exits private worlds. PS5-style controller gameplay was reported working by the project owner on December 2, 2026; the new gateway dialog still needs hardware acceptance testing.
