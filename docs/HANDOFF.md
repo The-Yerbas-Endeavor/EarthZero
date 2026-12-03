@@ -1,6 +1,6 @@
 # Earth Zero — living development handoff
 
-Updated 2026-12-02 Pacific / 2026-12-03 UTC. This is a checkpoint, not a live GitHub status feed. Verify current refs, open PRs and CI before writing; later merges supersede this snapshot.
+Updated 2026-12-03 Pacific. This is a checkpoint, not a live GitHub status feed. Verify current refs, open PRs and CI before writing; later merges supersede this snapshot.
 
 ## Current owner direction — read before visual work
 
@@ -16,7 +16,7 @@ The owner explicitly rejected the Minecraft-like block avatar and cited GTA/Red 
 
 ## Landing portal and explorer refinement — 2026-12-03 Pacific
 
-Owner requested the portal and avatar together; no headset is available and VR was explicitly removed from the current focus. New manufactured portal detail uses five material batches, fixed signage and practical lighting, with original collision/travel behavior preserved. Explorer uses source-preserving skin/fabric shading, authored look-around and bounded additive sprint/airborne/landing poses. 4× MSAA and 4096 directional shadows enabled. All 16 local Godot tests, smoke, five Python tests and three manifests passed. Actual runtime visual/movement evidence and limits are in LANDING_PORTAL.md; source character fidelity, dedicated locomotion, surrounding terrain and sky cleanup warnings remain unfinished. Baseline e3a9fb5 / CI 47061443363 was verified green with no open PRs before work. Publishing evidence follows after exact-head CI.
+Owner requested the portal and avatar together; no headset is available and VR was explicitly removed from the current focus. New manufactured portal detail uses five material batches, fixed signage and practical lighting, with original collision/travel behavior preserved. Explorer uses source-preserving skin/fabric shading, authored look-around and bounded additive sprint/airborne/landing poses. 4× MSAA and 4096 directional shadows enabled. All 16 local Godot tests, smoke, five Python tests and three manifests passed. Actual runtime visual/movement evidence and limits are in LANDING_PORTAL.md; source character fidelity, dedicated locomotion, surrounding terrain and sky cleanup warnings remain unfinished. Baseline e3a9fb5 / CI 47061443363 was verified green with no open PRs before work. Delivered directly to main as [d68e252](https://github.com/The-Yerbas-Endeavor/EarthZero/commit/d68e2522ae152e4ea31a0d9bb0cb5064c711ed63); Genesis CI [47064548613](https://github.com/The-Yerbas-Endeavor/EarthZero/actions/runs/47064548613) passed all stages, including the new portal batch/index regression and existing avatar/travel/mission/smoke checks.
 
 ## Previous stylized background milestone (superseded; 2026-12-02 Pacific)
 
