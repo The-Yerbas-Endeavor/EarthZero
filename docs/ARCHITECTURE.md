@@ -1,0 +1,2 @@
+# Architecture — development draft
+Start with a modular local application: Godot client, Core (identity and persistence), World Engine, Creation Engine, Capability Registry, Validation Engine, Universal Library. Keep interfaces data-driven and replaceable. Python tools validate packages independently of Godot. Use atomic local saves and versioned formats. No distributed services required for Genesis.
