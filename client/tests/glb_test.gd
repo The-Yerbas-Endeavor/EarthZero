@@ -1,16 +1,27 @@
 extends SceneTree
 const GLB = preload("res://static_glb.gd")
 
-func fixture(indexed: bool = false, component: int = 5123) -> PackedByteArray:
+func fixture(indexed: bool = false, component: int = 5123, attributes: bool = false) -> PackedByteArray:
 	var doc := {"asset":{"version":"2.0"},"scene":0,"scenes":[{"nodes":[0]}],"nodes":[{"mesh":0}],"meshes":[{"primitives":[{"attributes":{"POSITION":0}}]}],"buffers":[{"byteLength":36}],"bufferViews":[{"buffer":0,"byteLength":36}],"accessors":[{"bufferView":0,"componentType":5126,"count":3,"type":"VEC3"}]}
 	var width := 1 if component == 5121 else (2 if component == 5123 else 4)
 	var binary_size := 36
+	if attributes:
+		doc["meshes"][0]["primitives"][0]["attributes"]["NORMAL"] = 1
+		doc["meshes"][0]["primitives"][0]["attributes"]["TEXCOORD_0"] = 2
+		doc["accessors"].append({"bufferView":1,"componentType":5126,"count":3,"type":"VEC3"})
+		doc["accessors"].append({"bufferView":2,"componentType":5126,"count":3,"type":"VEC2"})
+		doc["bufferViews"].append({"buffer":0,"byteOffset":36,"byteLength":36})
+		doc["bufferViews"].append({"buffer":0,"byteOffset":72,"byteLength":24})
+		binary_size = 96
+		doc["buffers"][0]["byteLength"] = binary_size
+	var index_start := binary_size
+	var index_accessor := 3 if attributes else 1
 	if indexed:
-		doc["meshes"][0]["primitives"][0]["indices"] = 1
-		doc["accessors"].append({"bufferView":1,"componentType":component,"count":3,"type":"SCALAR"})
-		doc["bufferViews"].append({"buffer":0,"byteOffset":36,"byteLength":3*width})
-		doc["buffers"][0]["byteLength"] = 36+3*width
-		binary_size = 36+3*width
+		doc["meshes"][0]["primitives"][0]["indices"] = index_accessor
+		doc["accessors"].append({"bufferView":index_accessor,"componentType":component,"count":3,"type":"SCALAR"})
+		doc["bufferViews"].append({"buffer":0,"byteOffset":index_start,"byteLength":3*width})
+		doc["buffers"][0]["byteLength"] = index_start+3*width
+		binary_size = index_start+3*width
 		while binary_size % 4 != 0:
 			binary_size += 1
 	var json := JSON.stringify(doc).to_utf8_buffer()
@@ -31,9 +42,14 @@ func fixture(indexed: bool = false, component: int = 5123) -> PackedByteArray:
 	var points := [0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0]
 	for index in range(points.size()):
 		bytes.encode_float(offset+8+index*4,points[index])
+	if attributes:
+		for i in range(3):
+			bytes.encode_float(offset+8+36+i*12+8,1.0)
+		bytes.encode_float(offset+8+72+8,1.0)
+		bytes.encode_float(offset+8+72+20,1.0)
 	if indexed:
 		for i in range(3):
-			var at := offset+8+36+i*width
+			var at := offset+8+index_start+i*width
 			if width == 1:
 				bytes[at] = i
 			elif width == 2:
@@ -82,8 +98,26 @@ func run() -> void:
 		if not loader.validate(indexed).is_empty():
 			printerr("Out-of-range index accepted: ", component)
 			ok = false
+	for indexed in [false,true]:
+		var rich := fixture(indexed,5123,true)
+		var rich_result: Dictionary = loader.validate(rich)
+		if rich_result.is_empty() or rich_result["normals"].size() != 3 or rich_result["uvs"].size() != 3:
+			printerr("Normal/UV fixture rejected")
+			ok = false
+		else:
+			var rich_model = loader.build(rich_result)
+			if rich_model == null:
+				ok = false
+			else:
+				var arrays: Array = rich_model.mesh.surface_get_arrays(0)
+				ok = ok and arrays[Mesh.ARRAY_NORMAL].size() == 3 and arrays[Mesh.ARRAY_TEX_UV].size() == 3
+				rich_model.free()
+		rich.encode_float(28+rich.decode_u32(12)+36+8,0.0)
+		if not loader.validate(rich).is_empty():
+			printerr("Zero normal accepted")
+			ok = false
 	if ok:
-		print("Static and indexed GLB validation and mesh construction passed")
+		print("Static, indexed, normal and UV GLB tests passed")
 	else:
 		printerr("Malformed GLB rejection test failed")
 	quit(0 if ok else 1)
