@@ -8,7 +8,7 @@ func supports(id: Variant, version: Variant) -> bool:
 func validate_interaction(entry: Variant, scene_version: int) -> bool:
 	if not entry is Dictionary:
 		return false
-	if scene_version in [4,5] and entry.get("capability") in ["interaction.switch","interaction.door"]:
+	if scene_version in [4,5,6] and entry.get("capability") in ["interaction.switch","interaction.door"]:
 		if not object_id_ok(entry.get("object_id")):
 			return false
 		var linked: bool = entry.has("target_id")
