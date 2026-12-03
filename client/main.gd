@@ -48,6 +48,7 @@ const CommunityState = preload("res://community_state_store.gd")
 var community_state: RefCounted
 const CommunityMission = preload("res://community_mission.gd")
 var community_mission: Dictionary = {}
+var npc_dialogue_offsets: Dictionary = {}
 var prompt: Label
 var message: Label
 var message_time := 0.0
@@ -290,6 +291,7 @@ func activate_world(id: String, next: Dictionary) -> bool:
 	preview_data = {}
 	spawn = next["spawn"]
 	interactions = next["interactions"]
+	npc_dialogue_offsets.clear()
 	community_switches = next.get("switches",{})
 	community_state = next.get("community_state")
 	community_mission = next.get("mission",{})
@@ -684,6 +686,18 @@ func return_home() -> void:
 		menu.hide()
 		resume_play()
 
+func interact_community_npc() -> bool:
+	var target := registry.nearest(interactions,player.position)
+	if target.is_empty() or target["capability"] != "interaction.npc":
+		return false
+	var index := interactions.find(target)
+	var lines: Array = target["dialogue"]
+	var offset: int = npc_dialogue_offsets.get(index,0)
+	message.text = "%s (%d/%d)\n%s" % [target["name"],offset+1,lines.size(),lines[offset]]
+	npc_dialogue_offsets[index] = (offset+1) % lines.size()
+	message_time = 12.0
+	return true
+
 func interact_community_switch() -> bool:
 	var target := registry.nearest(interactions,player.position)
 	if target.is_empty() or not target["capability"] in ["interaction.switch","interaction.door"]:
@@ -778,6 +792,9 @@ func _unhandled_input(event: InputEvent) -> void:
 					creation_panel.get_ok_button().grab_focus()
 			elif target["capability"] == "gateway.travel":
 				open_gateway(target["destination"])
+			elif target["capability"] == "interaction.npc":
+				interact_community_npc()
+				return
 			elif target["capability"] in ["interaction.switch","interaction.door"]:
 				interact_community_switch()
 			else:
