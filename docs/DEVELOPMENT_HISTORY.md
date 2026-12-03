@@ -80,3 +80,6 @@ Baseline def3e53 / CI 47176235712 passed. Bundled Vault terminal atomically exch
 
 ## First physical door and switch
 Baseline e0d8678 / CI 47177250659 passed. Added bundled Frontier shelter, reusable physical door panel/collider, switch interaction, obstruction guard, travel-retained session state and regression stage. New CI pending; desktop traversal and visual acceptance outstanding.
+
+## Persistent environment
+Baseline 5a60d81 / CI 47177727309 passed. Added local world-state record scoped to EZ-ID and Frontier UUID, atomic save-before-door-change and restart/corruption regressions. Direct main delivery; new CI pending. No multiplayer or desktop acceptance.

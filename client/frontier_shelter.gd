@@ -1,5 +1,5 @@
 extends Node3D
-## Small isolated Frontier maintenance shelter; session state owned by game.
+## Small isolated Frontier maintenance shelter; durable state supplied by game.
 const WORLD = "00000000-0000-4000-8000-000000000003"
 const SWITCH = Vector3(-10,1,-18)
 const DOOR = preload("res://interactive_door.gd")
@@ -66,11 +66,14 @@ func nearby(world_id: String, player_position: Vector3) -> Dictionary:
 		return {}
 	return {"name":"Close shelter door" if door.opened else "Open shelter door"}
 
-func interact(world_id: String, player_position: Vector3) -> String:
+func interact(world_id: String, player_position: Vector3, state: RefCounted) -> String:
 	if nearby(world_id,player_position).is_empty():
 		return ""
 	if door.opened and not door.can_close(player_position):
 		return "Doorway occupied. Move clear before closing."
-	door.set_open(not door.opened)
+	var next: bool = not door.opened
+	if not state.save_door(next):
+		return "Door state could not be saved. Door unchanged."
+	door.set_open(next)
 	update_indicator()
 	return "Shelter door opened." if door.opened else "Shelter door closed."

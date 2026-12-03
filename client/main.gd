@@ -9,7 +9,7 @@ var collectibles = preload("res://genesis_collectible.gd").new()
 var vault = preload("res://genesis_vault.gd").new()
 var collectible_root: Node3D
 var shelter: Node3D
-var shelter_open := false
+var environmental_state = preload("res://world_state_store.gd").new()
 const Shelter = preload("res://frontier_shelter.gd")
 var world_sun: DirectionalLight3D
 var world_environment: WorldEnvironment
@@ -92,6 +92,8 @@ func _ready() -> void:
 			label.text += "\n" + progression.error_message
 		if not item_store.load_for(profile.data, progress_directory):
 			label.text += "\n" + item_store.error_message
+		if not environmental_state.load_for(profile.data, progress_directory):
+			label.text += "\n" + environmental_state.error_message
 	else:
 		label.text += "\nProfile unavailable: " + profile.error_message
 		push_error(profile.error_message)
@@ -192,7 +194,7 @@ func activate_world(id: String, next: Dictionary) -> bool:
 	if id == Catalog.FRONTIER:
 		shelter = Shelter.new()
 		world_root.add_child(shelter)
-		shelter.build(shelter_open)
+		shelter.build(environmental_state.door_open())
 	refresh_mission()
 	if is_instance_valid(player):
 		player.position = spawn
@@ -359,10 +361,9 @@ func interact_vault() -> bool:
 func interact_shelter() -> bool:
 	if not is_instance_valid(shelter):
 		return false
-	var result: String = shelter.interact(world_id,player.position)
+	var result: String = shelter.interact(world_id,player.position,environmental_state)
 	if result.is_empty():
 		return false
-	shelter_open = shelter.door.opened
 	message.text = result
 	message_time = 6.0
 	return true

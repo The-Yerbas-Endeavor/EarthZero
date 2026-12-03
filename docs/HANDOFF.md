@@ -106,3 +106,6 @@ Baseline def3e53 / Genesis CI 47176235712 passed, no open PRs. Added bundled Gen
 
 ## Interactive shelter checkpoint
 Baseline e0d8678 / Genesis CI 47177250659 passed, no open PRs. Added trusted Frontier maintenance shelter, physical door, switch and obstruction guard, session state across travel, dedicated CI test. New CI pending. Next: verify CI, persist world-local state, then puzzle mechanics. Provisional geometry, actual traversal and visuals unverified.
+
+## Persistent environment checkpoint
+Baseline 5a60d81 / Genesis CI 47177727309 passed; no open PRs. Added per-player/per-Frontier versioned world-object store, save-before-toggle, restart restoration and fail-closed corruption behavior. Existing shelter test expanded. New CI pending. Next: verify CI, then a small multi-switch puzzle using bounded trusted state. Desktop visuals/traversal remain unverified.
