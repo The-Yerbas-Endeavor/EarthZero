@@ -33,6 +33,11 @@ jobs:
           set -o pipefail
           Godot_v4.4.1-stable_linux.x86_64 --headless --path client --script res://tests/library_test.gd 2>&1 | tee /tmp/library-test.log
           ! grep -E 'SCRIPT ERROR|ERROR:' /tmp/library-test.log
+      - name: Portable package tests
+        run: |
+          set -o pipefail
+          Godot_v4.4.1-stable_linux.x86_64 --headless --path client --script res://tests/package_test.gd 2>&1 | tee /tmp/package-test.log
+          ! grep -E 'SCRIPT ERROR|ERROR:' /tmp/package-test.log
       - name: Launch smoke test
         run: |
           set -o pipefail

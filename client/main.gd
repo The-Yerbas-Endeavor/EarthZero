@@ -21,6 +21,7 @@ var library_panel: AcceptDialog
 var library = preload("res://local_library.gd").new()
 var preview_data: Dictionary = {}
 var local_world := false
+const WorldPackage = preload("res://world_package.gd")
 const Importer = preload("res://scene_importer.gd")
 var profile = preload("res://player_profile.gd").new()
 
@@ -93,6 +94,8 @@ func _ready() -> void:
 	ui.add_child(library_panel)
 	library_panel.save_requested.connect(save_creation)
 	library_panel.open_requested.connect(open_creation)
+	library_panel.package_import_requested.connect(import_package)
+	library_panel.package_export_requested.connect(export_package)
 
 func travel(id: String) -> bool:
 	var next := catalog.prepare(id)
@@ -162,6 +165,31 @@ func reopen_creation(id: String) -> bool:
 	if next.is_empty():
 		return false
 	return activate_world(id, next)
+
+func import_package(path: String) -> void:
+	var package := WorldPackage.new().read(path)
+	var id: String = "" if package.is_empty() else library.import_package(package)
+	library_panel.refresh(library.list_worlds(), world_id == Catalog.SANDBOX and not preview_data.is_empty())
+	library_panel.status.text = "Import rejected: invalid, duplicate ID or library unavailable." if id.is_empty() else "Imported privately: " + id
+
+func export_package(id: String, path: String, license_id: String) -> void:
+	var saved: Dictionary = library.read_world(id)
+	if saved.is_empty():
+		library_panel.status.text = "World unavailable."
+		return
+	var content := WorldPackage.new().encode(saved["record"], license_id)
+	if content.is_empty() or not path.ends_with(".ezw"):
+		library_panel.status.text = "Export rejected: preserve existing license and use .ezw."
+		return
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	if file == null:
+		library_panel.status.text = "Cannot write package."
+		return
+	file.store_string(content)
+	file.flush()
+	var result := file.get_error()
+	file.close()
+	library_panel.status.text = "Package exported." if result == OK else "Export failed."
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not is_instance_valid(player):
