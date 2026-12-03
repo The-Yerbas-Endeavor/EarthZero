@@ -824,6 +824,13 @@ func interact_community_npc() -> bool:
 				lines = target["mission_dialogue"][branch]
 			else:
 				branch = "default"
+	# Explicit story decisions override the mission branch when a matching line exists.
+	if target.has("decision_dialogue"):
+		var definition: Dictionary = target["decision_dialogue"]
+		var selected := story_decision(definition["choice_id"])
+		if definition["options"].has(selected):
+			lines = definition["options"][selected]
+			branch = "decision:" + definition["choice_id"] + ":" + selected
 	var key := str(index) + ":" + branch
 	var offset: int = npc_dialogue_offsets.get(key,0)
 	message.text = "%s (%d/%d)\n%s" % [target["name"],offset+1,lines.size(),lines[offset]]
