@@ -16,6 +16,7 @@ var catalog = Catalog.new()
 var world_root: Node3D
 var world_id := ""
 var world_title: Label
+var creation_panel: AcceptDialog
 var profile = preload("res://player_profile.gd").new()
 
 func _ready() -> void:
@@ -80,6 +81,8 @@ func _ready() -> void:
 	ui.add_child(world_title)
 	world_title.position = Vector2(16,132)
 	world_title.text = "World: " + catalog.WORLDS[world_id]["name"]
+	creation_panel = preload("res://creation_panel.gd").new()
+	ui.add_child(creation_panel)
 
 func travel(id: String) -> bool:
 	var next := catalog.prepare(id)
@@ -107,7 +110,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_E and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		var target := registry.nearest(interactions, player.position)
 		if not target.is_empty():
-			if target["capability"] == "gateway.travel":
+			if world_id == Catalog.EARTH and target["name"] == "Creation Laboratory" and target["capability"] == "interaction.message":
+				Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+				creation_panel.popup_centered()
+			elif target["capability"] == "gateway.travel":
 				if travel(target["destination"]):
 					message.text = "Arrived: " + catalog.WORLDS[world_id]["name"]
 				else:
@@ -117,7 +123,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			message_time = 6.0
 	elif event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	elif event is InputEventMouseButton and event.pressed:
+	elif event is InputEventMouseButton and event.pressed and not creation_panel.visible:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	elif event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		pivot.rotate_y(-event.relative.x * 0.003)
