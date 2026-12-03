@@ -1,2 +1,2 @@
 # Identity implementation status
-See [EZ-ID](EZ-ID.md) for the founding draft. G0 manifest identifiers are UUID-shaped strings, not proof of ownership or authenticated identity. Federation and recovery remain unimplemented.
+See [EZ-ID](EZ-ID.md) for the founding draft. G1 introduces a local randomly generated UUID v4 and display name, stored in Godot's user data directory in player.json. Linux saves use a temporary file and same-directory rename. Invalid existing profiles are preserved, not regenerated. This is not authenticated identity; concurrent client instances, recovery, federation, profile editing UI and travel are not supported yet.
