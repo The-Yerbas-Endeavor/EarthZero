@@ -12,8 +12,11 @@ var error_message := ""
 var allowed: Dictionary = {}
 var states: Dictionary = {}
 var links: Dictionary = {}
+var mission: Dictionary = {}
+var mission_targets: Dictionary = {}
+var mission_completed := false
 
-func load_for(profile: Dictionary, world_id: String, scene_hash: String, entries: Array, directory: String) -> bool:
+func load_for(profile: Dictionary, world_id: String, scene_hash: String, entries: Array, directory: String, definition: Dictionary = {}) -> bool:
 	owner = ""
 	world = ""
 	revision = ""
@@ -23,6 +26,9 @@ func load_for(profile: Dictionary, world_id: String, scene_hash: String, entries
 	allowed = {}
 	states = {}
 	links = {}
+	mission = definition.duplicate(true)
+	mission_targets = {}
+	mission_completed = false
 	var pattern := RegEx.new()
 	pattern.compile("^[0-9a-f]{64}$")
 	if not Profile.new().valid(profile) or not Library.new().uuid_ok(world_id) or Catalog.WORLDS.has(world_id) or world_id == Catalog.SANDBOX or pattern.search(scene_hash) == null:
@@ -43,6 +49,11 @@ func load_for(profile: Dictionary, world_id: String, scene_hash: String, entries
 				error_message = "Invalid community state link."
 				return false
 			links[key_for(i)] = key_for(objects[entries[i]["target_id"]])
+	for objective in mission.get("objectives",[]):
+		if not objects.has(objective["object_id"]):
+			error_message = "Invalid community mission target."
+			return false
+		mission_targets[key_for(objects[objective["object_id"]])] = objective["required_on"]
 	path = directory.path_join("community-state-" + owner + "-" + world + "-" + revision + ".json")
 	if not FileAccess.file_exists(path):
 		writable = true
@@ -58,6 +69,7 @@ func load_for(profile: Dictionary, world_id: String, scene_hash: String, entries
 		error_message = "Community state invalid; original preserved."
 		return false
 	states = parser.data["states"].duplicate()
+	mission_completed = parser.data.get("mission_completed",false)
 	writable = true
 	return true
 
@@ -65,7 +77,9 @@ func key_for(index: int) -> String:
 	return "switch." + str(index) # Retain existing revision-local save keys.
 
 func valid(record: Variant) -> bool:
-	if not record is Dictionary or record.size() != 5 or record.get("version") != 1 or record.get("player_id") != owner or record.get("world_id") != world or record.get("scene_sha256") != revision or not record.get("states") is Dictionary:
+	if not record is Dictionary or (record.size() != 5 and record.size() != 6) or record.get("version") != 1 or record.get("player_id") != owner or record.get("world_id") != world or record.get("scene_sha256") != revision or not record.get("states") is Dictionary:
+		return false
+	if record.size() == 6 and (mission.is_empty() or not record.get("mission_completed") is bool):
 		return false
 	for key in record["states"]:
 		if not allowed.has(key) or not record["states"][key] is bool:
@@ -76,6 +90,14 @@ func valid(record: Variant) -> bool:
 		conditions[target] = conditions.get(target,true) and record["states"].get(source,allowed[source])
 	for target in conditions:
 		if conditions[target] != record["states"].get(target,allowed[target]):
+			return false
+	return true
+
+func mission_conditions_met(values: Dictionary) -> bool:
+	if mission_targets.is_empty():
+		return false
+	for key in mission_targets:
+		if values.get(key,allowed[key]) != mission_targets[key]:
 			return false
 	return true
 
@@ -99,6 +121,8 @@ func save_devices(changes: Dictionary) -> bool:
 			return false
 		next[key] = changes[index]
 	var record := {"version":1,"player_id":owner,"world_id":world,"scene_sha256":revision,"states":next}
+	if not mission.is_empty():
+		record["mission_completed"] = mission_completed or mission_conditions_met(states) or mission_conditions_met(next)
 	if not valid(record):
 		return false
 	var temp := path + "." + Crypto.new().generate_random_bytes(16).hex_encode() + ".tmp"
@@ -117,5 +141,6 @@ func save_devices(changes: Dictionary) -> bool:
 		error_message = "Community state save failed."
 		return false
 	states = next
+	mission_completed = record.get("mission_completed",false)
 	error_message = ""
 	return true
