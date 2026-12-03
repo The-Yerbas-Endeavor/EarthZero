@@ -6,6 +6,11 @@ const Inventory = preload("res://player_inventory.gd")
 var inventory_panel: AcceptDialog
 var journal_panel: AcceptDialog
 var achievement_panel: AcceptDialog
+var equipment_panel: AcceptDialog
+var equipment_choices: OptionButton
+var equipment_status: Label
+var loadout = preload("res://player_loadout.gd").new()
+const Loadout = preload("res://player_loadout.gd")
 const Achievements = preload("res://player_achievements.gd")
 const Journal = preload("res://mission_journal.gd")
 var item_store = preload("res://inventory_store.gd").new()
@@ -101,6 +106,8 @@ func _ready() -> void:
 			label.text += "\n" + item_store.error_message
 		if not environmental_state.load_for(profile.data, progress_directory):
 			label.text += "\n" + environmental_state.error_message
+		if not loadout.load_for(profile.data,progress_directory):
+			label.text += "\n" + loadout.error_message
 	else:
 		label.text += "\nProfile unavailable: " + profile.error_message
 		push_error(profile.error_message)
@@ -157,6 +164,23 @@ func _ready() -> void:
 	achievement_panel.confirmed.connect(resume_play)
 	achievement_panel.canceled.connect(resume_play)
 	achievement_panel.visibility_changed.connect(restore_controller_capture)
+	equipment_panel = AcceptDialog.new()
+	equipment_panel.title = "Equipment — insignia"
+	equipment_panel.ok_button_text = "Close"
+	var equipment_layout := VBoxContainer.new()
+	equipment_panel.add_child(equipment_layout)
+	equipment_choices = OptionButton.new()
+	equipment_layout.add_child(equipment_choices)
+	equipment_status = Label.new()
+	equipment_layout.add_child(equipment_status)
+	var apply_equipment := Button.new()
+	apply_equipment.text = "Apply selection"
+	equipment_layout.add_child(apply_equipment)
+	apply_equipment.pressed.connect(apply_loadout)
+	ui.add_child(equipment_panel)
+	equipment_panel.confirmed.connect(resume_play)
+	equipment_panel.canceled.connect(resume_play)
+	equipment_panel.visibility_changed.connect(restore_controller_capture)
 	menu = AcceptDialog.new()
 	menu.title = "Earth Zero — Menu"
 	menu.ok_button_text = "Resume"
@@ -181,6 +205,10 @@ func _ready() -> void:
 	achievement_button.text = "Player achievements"
 	menu_layout.add_child(achievement_button)
 	achievement_button.pressed.connect(func(): menu.hide(); open_achievements())
+	var equipment_button := Button.new()
+	equipment_button.text = "Equipment"
+	menu_layout.add_child(equipment_button)
+	equipment_button.pressed.connect(func(): menu.hide(); open_equipment())
 	ui.add_child(menu)
 	return_button.pressed.connect(return_home)
 	menu.confirmed.connect(resume_play)
@@ -435,6 +463,50 @@ func journal_entries() -> Array:
 func achievement_entries() -> Array:
 	return Achievements.entries(recovery,progression,environmental_state,item_store)
 
+func equipment_owned() -> Dictionary:
+	# Do not equip unsaved recovery rewards or rewards from invalid stores.
+	var result := {}
+	if progression.writable and progression.error_message.is_empty() and recovery.completed:
+		result[Inventory.BADGE] = 1
+	if environmental_state.writable and environmental_state.commissioned():
+		result[Inventory.COMMISSION_BADGE] = 1
+	return result
+
+func effective_insignia() -> String:
+	return loadout.effective(world_id,equipment_owned())
+
+func open_equipment() -> void:
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	equipment_choices.clear()
+	equipment_choices.add_item("None")
+	equipment_choices.set_item_metadata(0,"")
+	var owned := equipment_owned()
+	for id in Loadout.ALLOWED:
+		if owned.has(id) and loadout.permits(world_id,id):
+			equipment_choices.add_item(Inventory.ITEMS[id]["name"])
+			var index := equipment_choices.item_count - 1
+			equipment_choices.set_item_metadata(index,id)
+			if loadout.selected == id:
+				equipment_choices.select(index)
+	refresh_equipment_status()
+	equipment_panel.popup_centered()
+	equipment_choices.grab_focus()
+
+func refresh_equipment_status() -> void:
+	var active := effective_insignia()
+	equipment_status.text = "Active: " + ("None" if active.is_empty() else Inventory.ITEMS[active]["name"])
+	if not loadout.writable:
+		equipment_status.text += "\nLoadout unavailable; original preserved."
+	elif active.is_empty() and not loadout.selected.is_empty():
+		equipment_status.text += "\nPreferred insignia suspended by ownership or world rules."
+
+func apply_loadout() -> void:
+	var id: String = equipment_choices.get_item_metadata(equipment_choices.selected)
+	if loadout.select(id,world_id,equipment_owned()):
+		refresh_equipment_status()
+	else:
+		equipment_status.text = "Selection rejected or could not be saved."
+
 func open_achievements() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	achievement_panel.dialog_text = Achievements.describe(achievement_entries())
@@ -466,7 +538,7 @@ func open_assets() -> void:
 	asset_panel.items.grab_focus()
 
 func restore_controller_capture() -> void:
-	if gamepad_mode and not creation_panel.visible and not library_panel.visible and not menu.visible and not gateway_panel.visible and not asset_panel.visible and not inventory_panel.visible and not journal_panel.visible and not achievement_panel.visible:
+	if gamepad_mode and not creation_panel.visible and not library_panel.visible and not menu.visible and not gateway_panel.visible and not asset_panel.visible and not inventory_panel.visible and not journal_panel.visible and not achievement_panel.visible and not equipment_panel.visible:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func resume_play() -> void:
@@ -484,7 +556,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		gamepad_mode = true
 	elif event is InputEventKey or event is InputEventMouseButton:
 		gamepad_mode = false
-	if creation_panel.visible or library_panel.visible or menu.visible or gateway_panel.visible or asset_panel.visible or inventory_panel.visible or journal_panel.visible or achievement_panel.visible:
+	if creation_panel.visible or library_panel.visible or menu.visible or gateway_panel.visible or asset_panel.visible or inventory_panel.visible or journal_panel.visible or achievement_panel.visible or equipment_panel.visible:
 		return
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F10:
 		open_journal()
@@ -537,7 +609,7 @@ func _physics_process(delta: float) -> void:
 	if not is_instance_valid(player):
 		return
 	var direction := Vector3.ZERO
-	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and not menu.visible and not gateway_panel.visible and not library_panel.visible and not creation_panel.visible and not asset_panel.visible and not inventory_panel.visible and not journal_panel.visible and not achievement_panel.visible:
+	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and not menu.visible and not gateway_panel.visible and not library_panel.visible and not creation_panel.visible and not asset_panel.visible and not inventory_panel.visible and not journal_panel.visible and not achievement_panel.visible and not equipment_panel.visible:
 		var movement := Input.get_vector("ez_left", "ez_right", "ez_forward", "ez_back")
 		direction = pivot.basis * Vector3(movement.x, 0, movement.y)
 		var look := Input.get_vector("ez_look_left", "ez_look_right", "ez_look_up", "ez_look_down")
@@ -549,7 +621,7 @@ func _physics_process(delta: float) -> void:
 	player.velocity.z = direction.z * speed
 	if not player.is_on_floor():
 		player.velocity.y -= 9.8 * delta
-	elif Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and Input.is_action_just_pressed("ez_jump") and not menu.visible and not gateway_panel.visible and not library_panel.visible and not creation_panel.visible and not asset_panel.visible and not inventory_panel.visible and not journal_panel.visible and not achievement_panel.visible:
+	elif Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and Input.is_action_just_pressed("ez_jump") and not menu.visible and not gateway_panel.visible and not library_panel.visible and not creation_panel.visible and not asset_panel.visible and not inventory_panel.visible and not journal_panel.visible and not achievement_panel.visible and not equipment_panel.visible:
 		player.velocity.y = 5.0
 	player.move_and_slide()
 	avatar.animate_motion(delta, player.get_real_velocity(), player.is_on_floor())

@@ -95,3 +95,6 @@ Baseline 48042b6 / CI 47180081355 passed. Added four-entry read-only journal, st
 
 ## Player accomplishments
 Baseline f1cdf34 / CI 47181303489 passed. Added five stable private local accomplishment IDs, Genesis issuer, earned/locked collection and regression coverage. Direct main delivery; new CI pending. No ranking, timestamps, signed records or desktop acceptance.
+
+## Equipment and loadouts
+Baseline 5024e7b / CI 47182349190 passed. Added local versioned preferred insignia, durable ownership checks, world-specific effective selection, atomic equip/unequip and regression coverage. Direct main delivery; new CI and physical acceptance pending. No visual attachment or stat changes.

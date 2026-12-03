@@ -121,3 +121,6 @@ Baseline 48042b6 / Genesis CI 47180081355 passed, no open PRs. Added read-only F
 
 ## Player accomplishments checkpoint
 Baseline f1cdf34 / Genesis CI 47181303489 passed, no open PRs. Added five stable local accomplishment IDs, Genesis issuer, derived earned status and private game-menu collection. Expanded commissioning and inventory tests. No new save or authenticated passport. New CI pending. Next: verify CI, then bounded equipment/loadout foundation. Desktop acceptance pending.
+
+## Equipment checkpoint
+Baseline 5024e7b / Genesis CI 47182349190 passed, no open PRs. Added persistent preferred insignia slot, ownership and world policy, game-menu selection/clear and expanded regression tests. No visual attachment or stat changes. New CI pending. Next: verify CI, then avatar appearance preferences without changing current accepted model. Desktop acceptance pending.

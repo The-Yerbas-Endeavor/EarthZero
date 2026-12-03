@@ -5,6 +5,7 @@ const Commission = preload("res://frontier_commissioning.gd")
 const Puzzle = preload("res://frontier_power.gd")
 const Inventory = preload("res://player_inventory.gd")
 const State = preload("res://world_state_store.gd")
+const Loadout = preload("res://player_loadout.gd")
 
 func _initialize() -> void:
 	call_deferred("run")
@@ -17,6 +18,8 @@ func run() -> void:
 	root.add_child(game)
 	var ok: bool = not game.interact_commissioning()
 	var initial: Array = game.journal_entries()
+	ok = not game.loadout.select(Inventory.BADGE,Catalog.EARTH,game.equipment_owned()) and ok
+	ok = game.effective_insignia().is_empty() and ok
 	var awards: Array = game.achievement_entries()
 	ok = awards.size() == 5 and not awards[2]["earned"] and not awards[4]["earned"] and ok
 	game.open_achievements()
@@ -57,6 +60,12 @@ func run() -> void:
 	ok = restarted.interact_commissioning() and restarted.environmental_state.commissioned() and ok
 	ok = restarted.inventory_items().get(Inventory.COMMISSION_BADGE,0) == 1 and restarted.inventory_items().get(Inventory.BADGE,0) == 1 and ok
 	ok = restarted.interact_commissioning() and restarted.inventory_items().get(Inventory.COMMISSION_BADGE,0) == 1 and ok
+	ok = restarted.loadout.select(Inventory.COMMISSION_BADGE,Catalog.FRONTIER,restarted.equipment_owned()) and ok
+	ok = restarted.effective_insignia() == Inventory.COMMISSION_BADGE and ok
+	ok = restarted.loadout.effective(Catalog.SANDBOX,restarted.equipment_owned()).is_empty() and ok
+	ok = restarted.loadout.effective(Catalog.FRONTIER,{}).is_empty() and ok
+	ok = not restarted.loadout.select(Inventory.CORE,Catalog.FRONTIER,restarted.equipment_owned()) and ok
+	var loadout_path: String = restarted.loadout.path
 	restarted.free()
 	var restored = load("res://main.tscn").instantiate()
 	restored.progress_directory = directory
@@ -67,7 +76,17 @@ func run() -> void:
 	ok = final_awards[2]["earned"] and final_awards[3]["earned"] and final_awards[4]["earned"] and not final_awards[0]["earned"] and ok
 	ok = final_awards[4]["id"] == "frontier.station_recommissioned" and final_awards[4]["issuer"] == "earthzero.genesis" and ok
 	ok = not restored.environmental_state.valid({"version":1,"player_id":restored.profile.data["player_id"],"world_id":Catalog.FRONTIER,"states":{State.COMMISSIONED:true}}) and ok
+	ok = restored.effective_insignia() == Inventory.COMMISSION_BADGE and ok
+	restored.open_equipment()
+	ok = restored.equipment_choices.item_count == 3 and restored.equipment_status.text.contains("commissioning badge") and ok
+	restored.equipment_panel.hide()
+	restored.resume_play()
+	ok = restored.loadout.select("",Catalog.EARTH,restored.equipment_owned()) and restored.effective_insignia().is_empty() and ok
+	var reader = Loadout.new()
+	ok = reader.load_for(restored.profile.data,directory) and reader.selected.is_empty() and ok
+	ok = not reader.valid({"version":1,"player_id":restored.profile.data["player_id"],"slots":{"insignia":Inventory.CORE}}) and ok
 	restored.free()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(loadout_path))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(mission_path))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(state_path))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(directory))
