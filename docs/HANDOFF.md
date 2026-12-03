@@ -130,3 +130,6 @@ Baseline 23efc08 / Genesis CI 47183312183 passed, no open PRs. Added persistent 
 
 ## World qualifications checkpoint
 Baseline 2016031 / Genesis CI 47186007495 passed; no open PRs. Added local Frontier qualification projection, game-menu view, operator-gated diagnostics and expanded commissioning test. No new saves, global XP, stat boosts or imported authority. New CI pending. Next: verify CI then implement first bounded reusable imported-world gameplay capability, keeping local state isolated. Desktop acceptance remains outstanding.
+
+## Community switch checkpoint
+Baseline 66308d6 / CI 47191392815 passed, no open PRs. Added reviewed interaction.switch v1 to scene v2, bounded indicator toggle, active-scene state, AI creation brief and import regression. New CI pending. Next: verify CI, then stable object IDs and isolated persistent community state. No arbitrary targets/scripts or trusted grants. Desktop acceptance pending.

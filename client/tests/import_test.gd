@@ -37,7 +37,30 @@ func run() -> void:
 	if not game.preview_scene(scene) or game.world_id != Catalog.SANDBOX or game.profile.data != identity:
 		quit(1)
 		return
-	if not game.travel(Catalog.EARTH) or game.profile.data != identity:
+	var bad_switch := scene.duplicate(true)
+	bad_switch["interactions"][1]["initial_on"] = 1
+	if not importer.parse_bytes(JSON.stringify(bad_switch).to_utf8_buffer()).is_empty():
+		quit(1)
+		return
+	bad_switch = scene.duplicate(true)
+	bad_switch["interactions"][1]["target"] = "frontier.station"
+	if not importer.parse_bytes(JSON.stringify(bad_switch).to_utf8_buffer()).is_empty():
+		quit(1)
+		return
+	if game.community_switches.size() != 1 or game.interact_community_switch():
+		quit(1)
+		return
+	game.player.position = Vector3(4,1,4)
+	if not game.interact_community_switch() or not game.community_switches[1].active:
+		quit(1)
+		return
+	if not game.interact_community_switch() or game.community_switches[1].active:
+		quit(1)
+		return
+	if not game.interact_community_switch() or not game.preview_scene(scene) or game.community_switches[1].active:
+		quit(1)
+		return
+	if not game.travel(Catalog.EARTH) or not game.community_switches.is_empty() or game.profile.data != identity:
 		quit(1)
 		return
 	print("Sandbox preview and rejection tests passed")

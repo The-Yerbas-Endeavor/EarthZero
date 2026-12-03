@@ -43,6 +43,7 @@ var arm: SpringArm3D
 var pitch := -0.25
 var spawn := Vector3(0,2,0)
 var interactions: Array = []
+var community_switches: Dictionary = {}
 var prompt: Label
 var message: Label
 var message_time := 0.0
@@ -285,6 +286,7 @@ func activate_world(id: String, next: Dictionary) -> bool:
 	preview_data = {}
 	spawn = next["spawn"]
 	interactions = next["interactions"]
+	community_switches = next.get("switches",{})
 	mission_markers = Node3D.new()
 	world_root.add_child(mission_markers)
 	collectible_root = Node3D.new()
@@ -645,6 +647,17 @@ func return_home() -> void:
 		menu.hide()
 		resume_play()
 
+func interact_community_switch() -> bool:
+	var target := registry.nearest(interactions,player.position)
+	if target.is_empty() or target["capability"] != "interaction.switch":
+		return false
+	var index := interactions.find(target)
+	if not community_switches.has(index):
+		return false
+	message.text = community_switches[index].toggle()
+	message_time = 6.0
+	return true
+
 func _unhandled_input(event: InputEvent) -> void:
 	if not is_instance_valid(player):
 		return
@@ -689,6 +702,8 @@ func _unhandled_input(event: InputEvent) -> void:
 					creation_panel.get_ok_button().grab_focus()
 			elif target["capability"] == "gateway.travel":
 				open_gateway(target["destination"])
+			elif target["capability"] == "interaction.switch":
+				interact_community_switch()
 			else:
 				message.text = target["message"]
 			message_time = 6.0

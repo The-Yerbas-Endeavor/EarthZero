@@ -104,3 +104,6 @@ Baseline 23efc08 / CI 47183312183 passed. Added per-player versioned shirt tint 
 
 ## World-specific qualifications
 Baseline 2016031 / CI 47186007495 passed. Added three Frontier qualifications derived from saved accomplishments, local-only authorization and operator-gated diagnostic console, menu and regression coverage. Direct main delivery, new CI pending. Provisional visuals; no authenticated permissions or universal levels.
+
+## Community switch capability
+Baseline 66308d6 / CI 47191392815 passed. Added declarative interaction.switch v1, scene-local indicator toggle, brief example and import regressions. Direct main delivery; new CI pending. Session only, no external targets or desktop acceptance.

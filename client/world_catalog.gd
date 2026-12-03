@@ -40,7 +40,16 @@ func prepare_scene(scene: Dictionary, title: String) -> Dictionary:
 	if not loader.build(root, scene):
 		root.free()
 		return {}
-	for entry in scene.get("interactions", []):
+	var switches := {}
+	var entries: Array = scene.get("interactions", [])
+	for i in range(entries.size()):
+		var entry: Dictionary = entries[i]
+		if entry["capability"] == "interaction.switch":
+			var device = preload("res://community_switch.gd").new()
+			root.add_child(device)
+			device.build(entry)
+			switches[i] = device
+			continue
 		var marker := Label3D.new()
 		marker.text = "[E] " + entry["name"]
 		marker.position = loader.vec(entry["position"]) + Vector3(0,1.5,0)
@@ -48,4 +57,4 @@ func prepare_scene(scene: Dictionary, title: String) -> Dictionary:
 		marker.font_size = 48
 		marker.pixel_size = 0.01
 		root.add_child(marker)
-	return {"root": root, "spawn": loader.vec(scene["spawn"]), "interactions": scene.get("interactions", []), "name": title}
+	return {"root": root, "spawn": loader.vec(scene["spawn"]), "interactions": entries, "switches": switches, "name": title}
