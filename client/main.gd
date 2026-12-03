@@ -49,6 +49,10 @@ var community_state: RefCounted
 const CommunityMission = preload("res://community_mission.gd")
 var community_mission: Dictionary = {}
 var npc_dialogue_offsets: Dictionary = {}
+var npc_panel: AcceptDialog
+var npc_panel_line: Label
+var npc_panel_world := ""
+var npc_panel_index := -1
 var prompt: Label
 var message: Label
 var message_time := 0.0
@@ -160,6 +164,19 @@ func _ready() -> void:
 	ui.add_child(asset_panel)
 	asset_panel.profile = profile.data
 	asset_panel.visibility_changed.connect(restore_controller_capture)
+	npc_panel = AcceptDialog.new()
+	npc_panel.title = "Conversation"
+	npc_panel.ok_button_text = "Close"
+	npc_panel.min_size = Vector2i(420,180)
+	ui.add_child(npc_panel)
+	npc_panel_line = Label.new()
+	npc_panel_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	npc_panel_line.custom_minimum_size = Vector2(380,100)
+	npc_panel.add_child(npc_panel_line)
+	npc_panel.add_button("Continue",true,"next")
+	npc_panel.custom_action.connect(advance_npc_conversation)
+	npc_panel.confirmed.connect(close_npc_conversation)
+	npc_panel.canceled.connect(close_npc_conversation)
 	inventory_panel = AcceptDialog.new()
 	inventory_panel.title = "Player inventory"
 	inventory_panel.ok_button_text = "Close"
@@ -276,6 +293,9 @@ func travel(id: String) -> bool:
 	return activate_world(id, next)
 
 func activate_world(id: String, next: Dictionary) -> bool:
+	if is_instance_valid(npc_panel) and npc_panel.visible:
+		npc_panel.hide()
+		close_npc_conversation()
 	var old_root := world_root
 	world_root = next["root"]
 	add_child(world_root)
@@ -675,7 +695,7 @@ func open_assets() -> void:
 	asset_panel.items.grab_focus()
 
 func restore_controller_capture() -> void:
-	if gamepad_mode and not creation_panel.visible and not library_panel.visible and not menu.visible and not gateway_panel.visible and not asset_panel.visible and not inventory_panel.visible and not journal_panel.visible and not achievement_panel.visible and not equipment_panel.visible and not appearance_panel.visible and not skills_panel.visible:
+	if gamepad_mode and not creation_panel.visible and not library_panel.visible and not menu.visible and not gateway_panel.visible and not asset_panel.visible and not inventory_panel.visible and not journal_panel.visible and not achievement_panel.visible and not equipment_panel.visible and not appearance_panel.visible and not skills_panel.visible and not npc_panel.visible:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func resume_play() -> void:
@@ -685,6 +705,38 @@ func return_home() -> void:
 	if travel(Catalog.EARTH):
 		menu.hide()
 		resume_play()
+
+func open_npc_conversation() -> bool:
+	if not interact_community_npc():
+		return false
+	var target := registry.nearest(interactions,player.position)
+	npc_panel_world = world_id
+	npc_panel_index = interactions.find(target)
+	npc_panel.title = target["name"]
+	npc_panel_line.text = message.text
+	message.text = ""
+	message_time = 0.0
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	npc_panel.popup_centered()
+	npc_panel.get_ok_button().grab_focus()
+	return true
+
+func advance_npc_conversation(action: StringName) -> void:
+	if action != &"next" or not npc_panel.visible:
+		return
+	var target := registry.nearest(interactions,player.position)
+	if npc_panel_world != world_id or target.is_empty() or interactions.find(target) != npc_panel_index or not interact_community_npc():
+		npc_panel.hide()
+		close_npc_conversation()
+		return
+	npc_panel_line.text = message.text
+	message.text = ""
+	message_time = 0.0
+
+func close_npc_conversation() -> void:
+	npc_panel_world = ""
+	npc_panel_index = -1
+	resume_play()
 
 func interact_community_npc() -> bool:
 	var target := registry.nearest(interactions,player.position)
@@ -768,7 +820,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		gamepad_mode = true
 	elif event is InputEventKey or event is InputEventMouseButton:
 		gamepad_mode = false
-	if creation_panel.visible or library_panel.visible or menu.visible or gateway_panel.visible or asset_panel.visible or inventory_panel.visible or journal_panel.visible or achievement_panel.visible or equipment_panel.visible or appearance_panel.visible or skills_panel.visible:
+	if creation_panel.visible or library_panel.visible or menu.visible or gateway_panel.visible or asset_panel.visible or inventory_panel.visible or journal_panel.visible or achievement_panel.visible or equipment_panel.visible or appearance_panel.visible or skills_panel.visible or npc_panel.visible:
 		return
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F10:
 		open_journal()
@@ -806,7 +858,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			elif target["capability"] == "gateway.travel":
 				open_gateway(target["destination"])
 			elif target["capability"] == "interaction.npc":
-				interact_community_npc()
+				open_npc_conversation()
 				return
 			elif target["capability"] in ["interaction.switch","interaction.door"]:
 				interact_community_switch()
@@ -826,7 +878,7 @@ func _physics_process(delta: float) -> void:
 	if not is_instance_valid(player):
 		return
 	var direction := Vector3.ZERO
-	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and not menu.visible and not gateway_panel.visible and not library_panel.visible and not creation_panel.visible and not asset_panel.visible and not inventory_panel.visible and not journal_panel.visible and not achievement_panel.visible and not equipment_panel.visible and not appearance_panel.visible and not skills_panel.visible:
+	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and not menu.visible and not gateway_panel.visible and not library_panel.visible and not creation_panel.visible and not asset_panel.visible and not inventory_panel.visible and not journal_panel.visible and not achievement_panel.visible and not equipment_panel.visible and not appearance_panel.visible and not skills_panel.visible and not npc_panel.visible:
 		var movement := Input.get_vector("ez_left", "ez_right", "ez_forward", "ez_back")
 		direction = pivot.basis * Vector3(movement.x, 0, movement.y)
 		var look := Input.get_vector("ez_look_left", "ez_look_right", "ez_look_up", "ez_look_down")
@@ -838,7 +890,7 @@ func _physics_process(delta: float) -> void:
 	player.velocity.z = direction.z * speed
 	if not player.is_on_floor():
 		player.velocity.y -= 9.8 * delta
-	elif Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and Input.is_action_just_pressed("ez_jump") and not menu.visible and not gateway_panel.visible and not library_panel.visible and not creation_panel.visible and not asset_panel.visible and not inventory_panel.visible and not journal_panel.visible and not achievement_panel.visible and not equipment_panel.visible and not appearance_panel.visible and not skills_panel.visible:
+	elif Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and Input.is_action_just_pressed("ez_jump") and not menu.visible and not gateway_panel.visible and not library_panel.visible and not creation_panel.visible and not asset_panel.visible and not inventory_panel.visible and not journal_panel.visible and not achievement_panel.visible and not equipment_panel.visible and not appearance_panel.visible and not skills_panel.visible and not npc_panel.visible:
 		player.velocity.y = 5.0
 	player.move_and_slide()
 	avatar.animate_motion(delta, player.get_real_velocity(), player.is_on_floor())
