@@ -4,6 +4,9 @@ const Controls = preload("res://controls.gd")
 const Background = preload("res://world_background.gd")
 const Inventory = preload("res://player_inventory.gd")
 var inventory_panel: AcceptDialog
+var item_store = preload("res://inventory_store.gd").new()
+var collectibles = preload("res://genesis_collectible.gd").new()
+var collectible_root: Node3D
 var world_sun: DirectionalLight3D
 var world_environment: WorldEnvironment
 var gamepad_mode := false
@@ -83,6 +86,8 @@ func _ready() -> void:
 		label.text += "\n%s | EZ-ID: %s" % [profile.data["display_name"], profile.data["player_id"]]
 		if not progression.configure(profile.data, progress_directory) or not progression.restore(recovery):
 			label.text += "\n" + progression.error_message
+		if not item_store.load_for(profile.data, progress_directory):
+			label.text += "\n" + item_store.error_message
 	else:
 		label.text += "\nProfile unavailable: " + profile.error_message
 		push_error(profile.error_message)
@@ -104,6 +109,7 @@ func _ready() -> void:
 	ui.add_child(mission_label)
 	mission_label.position = Vector2(16,162)
 	refresh_mission()
+	refresh_collectibles()
 	creation_panel = preload("res://creation_panel.gd").new()
 	ui.add_child(creation_panel)
 	creation_panel.preview_requested.connect(preview_file)
@@ -175,6 +181,9 @@ func activate_world(id: String, next: Dictionary) -> bool:
 	interactions = next["interactions"]
 	mission_markers = Node3D.new()
 	world_root.add_child(mission_markers)
+	collectible_root = Node3D.new()
+	world_root.add_child(collectible_root)
+	refresh_collectibles()
 	refresh_mission()
 	if is_instance_valid(player):
 		player.position = spawn
@@ -310,13 +319,34 @@ func gateway_travel(id: String) -> void:
 	else:
 		gateway_panel.status.text = "Destination unavailable. Your current world is unchanged."
 
+func refresh_collectibles() -> void:
+	if not is_instance_valid(collectible_root):
+		return
+	for child in collectible_root.get_children():
+		collectible_root.remove_child(child)
+		child.queue_free()
+	collectibles.build(collectible_root,world_id,item_store)
+
+func interact_collectible() -> bool:
+	if collectibles.nearby(world_id,player.position,item_store).is_empty():
+		return false
+	if item_store.grant(Inventory.TOKEN):
+		refresh_collectibles()
+		message.text = "Collected: Genesis discovery token."
+	else:
+		message.text = "Collection failed; item not granted."
+	message_time = 6.0
+	return true
+
 func inventory_items() -> Dictionary:
-	return Inventory.from_mission(recovery)
+	var result: Dictionary = Inventory.from_mission(recovery)
+	result.merge(item_store.items)
+	return result
 
 func open_inventory() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	inventory_panel.dialog_text = Inventory.describe(inventory_items())
-	if not progression.writable or not progression.error_message.is_empty():
+	if not progression.writable or not progression.error_message.is_empty() or not item_store.writable or not item_store.error_message.is_empty():
 		inventory_panel.dialog_text += "\n\nProgress storage unavailable or unsaved."
 	inventory_panel.popup_centered()
 	inventory_panel.get_ok_button().grab_focus()
@@ -369,7 +399,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			message.text = "Returned to Earth Zero."
 			message_time = 6.0
 	elif event.is_action_pressed("ez_interact") and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		if interact_mission():
+		if interact_mission() or interact_collectible():
 			return
 		var target := registry.nearest(interactions, player.position)
 		if not target.is_empty():
@@ -414,8 +444,11 @@ func _physics_process(delta: float) -> void:
 	avatar.animate_motion(delta, player.get_real_velocity(), player.is_on_floor())
 	var target := registry.nearest(interactions, player.position)
 	var mission_target: Dictionary = recovery.nearby(world_id, player.position)
+	var collectible_target: Dictionary = collectibles.nearby(world_id,player.position,item_store)
 	if not mission_target.is_empty():
 		target = mission_target
+	elif not collectible_target.is_empty():
+		target = collectible_target
 	prompt.text = "" if target.is_empty() else ("Press Square / X — " if gamepad_mode else "Press E — ") + target["name"]
 	message_time = maxf(0.0, message_time - delta)
 	if message_time == 0.0:

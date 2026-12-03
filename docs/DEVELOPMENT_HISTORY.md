@@ -71,3 +71,6 @@ Baseline e4ca8a0 / CI 47154292522 passed. Added per-EZ-ID local versioned missio
 
 ## First persistent inventory view
 Baseline c129f77 / CI 47170932008 passed, no open PRs. Added trusted mission-derived inventory, quest core quantities, one completion badge, F9/menu read-only view and regression tests. No independent inventory save or migration, no desktop acceptance; new CI pending.
+
+## Independent inventory and first collectible
+Baseline 418ee5e / CI 47172719570 passed. Added local per-EZ-ID inventory store and trusted Genesis discovery token with atomic save-before-grant, bounded quantities and duplicate prevention, merged inventory view, regression stage. Direct main delivery, new CI pending; no physical testing.

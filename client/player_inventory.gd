@@ -1,9 +1,10 @@
 extends RefCounted
-## Initial inventory projection: mission facts are the sole durable source of truth.
-## Stable item identifiers; future independent items need an explicit save migration.
+## Trusted item catalog and mission-derived inventory view.
 const CORE = "frontier.signal_core"
 const BADGE = "frontier.recovery_badge"
+const TOKEN = "genesis.discovery_token"
 const ITEMS = {
+	TOKEN: {"name":"Genesis discovery token","description":"A commemorative token discovered in Genesis Plaza.","maximum":1},
 	CORE: {"name":"Signal core","description":"Quest item — return to the Frontier research terminal.","maximum":3},
 	BADGE: {"name":"Frontier Recovery badge","description":"Awarded once for restoring the Frontier station.","maximum":1}
 }

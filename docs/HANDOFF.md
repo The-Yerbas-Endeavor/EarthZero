@@ -97,3 +97,6 @@ Baseline e4ca8a0, Genesis CI 47154292522 passed, no open PRs. Added versioned pe
 
 ## First player inventory checkpoint
 Persistent Frontier progress verified on c129f77 / Genesis CI 47170932008 (passed). First inventory uses stable mission item IDs derived from the same durable save; cores exchange for one badge at completion. F9/menu inventory and restart/partial-save regressions added. New CI and physical acceptance pending. See PLAYER_INVENTORY.md. Next: independent inventory records and transactional migration, then general collectible capabilities.
+
+## Independent inventory checkpoint
+Baseline 418ee5e / Genesis CI 47172719570 passed, no open PRs. Added independent versioned inventory, one trusted Genesis discovery token, atomic save-before-grant and restart/rejection tests. Existing mission rewards remain derived, no migration needed. New CI pending. Next: verify CI, then bounded item usage and reviewed collectible capabilities. Desktop visual acceptance remains pending.
