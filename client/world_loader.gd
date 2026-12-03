@@ -25,7 +25,7 @@ func validate(value: Variant) -> bool:
 	if version == 1:
 		if value.size() != 3:
 			return false
-	elif version == 2 or version == 3:
+	elif version == 2 or version == 3 or version == 4:
 		if value.size() != 4:
 			return false
 		var interactions: Variant = value.get("interactions")
@@ -34,6 +34,22 @@ func validate(value: Variant) -> bool:
 		for entry in interactions:
 			if not registry.validate_interaction(entry, int(version)) or not vector_ok(entry.get("position"), -100.0, 100.0):
 				return false
+		if version == 4:
+			var objects := {}
+			var controlled := {}
+			for entry in interactions:
+				if entry.has("object_id"):
+					if objects.has(entry["object_id"]):
+						return false
+					objects[entry["object_id"]] = entry
+			for entry in interactions:
+				if entry.has("target_id"):
+					var target: String = entry["target_id"]
+					if not objects.has(target) or controlled.has(target):
+						return false
+					if objects[target]["capability"] != "interaction.door" or objects[target]["initial_on"] != entry["initial_on"]:
+						return false
+					controlled[target] = true
 		# Never spawn or respawn inside either possible panel position or its sweep.
 		if not vector_ok(value.get("spawn"), -100.0, 100.0):
 			return false
