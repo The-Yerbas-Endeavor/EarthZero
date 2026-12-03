@@ -13,3 +13,6 @@ A single referenced material (index 0) is supported. Optional name and pbrMetall
 
 ## Named scene metadata
 An optional string scene name is accepted as inert metadata. Other unsupported scene properties remain rejected. This addresses a structural rejection observed in a real Blender 5.0.1 export; the original 1192-byte Blender export passed the corrected importer and mesh/material test under Godot 4.7.2. Visual acceptance and wider compatibility remain pending.
+
+## Machine-readable compatibility profile
+`StaticGLB.compatibility_profile()` (implemented in `client/static_glb.gd`) returns `ez.asset.glb.static`, profile version 1. Export portable JSON from the repository root with `godot --headless --path client --script res://tools/export_asset_profile.gd -- /tmp/ez-asset-profile.json` (choose a new output file). The profile describes the restricted geometry, materials, metadata and limits, not a complete glTF schema or security certificate. It is intended for external agents and creators; it does not enable assets in existing scene creation briefs or world packages. The validator remains authoritative; preserve source bytes and validate each asset. Version the profile when compatibility changes. CI tests the profile and export.
