@@ -1,0 +1,99 @@
+extends Node3D
+
+var player: CharacterBody3D
+var pivot: Node3D
+var arm: SpringArm3D
+var pitch := -0.25
+
+func _ready() -> void:
+	var sun := DirectionalLight3D.new()
+	sun.rotation_degrees = Vector3(-55, -30, 0)
+	sun.shadow_enabled = true
+	add_child(sun)
+	var env := WorldEnvironment.new()
+	env.environment = Environment.new()
+	env.environment.background_mode = Environment.BG_COLOR
+	env.environment.background_color = Color(0.42, 0.65, 0.85)
+	env.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.environment.ambient_light_color = Color.WHITE
+	env.environment.ambient_light_energy = 0.65
+	add_child(env)
+	block(Vector3(0,-0.5,0), Vector3(80,1,80), Color(0.23,0.45,0.32))
+	for i in range(5):
+		block(Vector3(i*3-6,0.5,-8), Vector3(2,1,2), Color(0.7,0.75,0.8))
+	player = CharacterBody3D.new()
+	add_child(player)
+	player.position = Vector3(0,2,0)
+	var shape := CollisionShape3D.new()
+	shape.shape = CapsuleShape3D.new()
+	player.add_child(shape)
+	var visual := MeshInstance3D.new()
+	visual.mesh = CapsuleMesh.new()
+	var material := StandardMaterial3D.new()
+	material.albedo_color = Color(0.1,0.65,0.85)
+	visual.material_override = material
+	player.add_child(visual)
+	pivot = Node3D.new()
+	player.add_child(pivot)
+	pivot.position.y = 0.6
+	arm = SpringArm3D.new()
+	arm.spring_length = 5.0
+	arm.rotation.x = pitch
+	arm.add_excluded_object(player.get_rid())
+	pivot.add_child(arm)
+	var camera := Camera3D.new()
+	arm.add_child(camera)
+	camera.current = true
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	var label := Label.new()
+	label.text = "GENESIS | WASD move • Shift run • Space jump • Esc release mouse"
+	var ui := CanvasLayer.new()
+	add_child(ui)
+	ui.add_child(label)
+	label.position = Vector2(16,16)
+
+func block(pos: Vector3, size: Vector3, color: Color) -> void:
+	var body := StaticBody3D.new()
+	add_child(body)
+	body.position = pos
+	var mesh := MeshInstance3D.new()
+	var box := BoxMesh.new()
+	box.size = size
+	mesh.mesh = box
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color
+	mesh.material_override = mat
+	body.add_child(mesh)
+	var collider := CollisionShape3D.new()
+	var box_shape := BoxShape3D.new()
+	box_shape.size = size
+	collider.shape = box_shape
+	body.add_child(collider)
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	elif event is InputEventMouseButton and event.pressed:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	elif event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		pivot.rotate_y(-event.relative.x * 0.003)
+		pitch = clampf(pitch - event.relative.y * 0.003, -1.2, 0.6)
+		arm.rotation.x = pitch
+
+func _physics_process(delta: float) -> void:
+	var direction := Vector3.ZERO
+	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		direction.x = float(Input.is_physical_key_pressed(KEY_D)) - float(Input.is_physical_key_pressed(KEY_A))
+		direction.z = float(Input.is_physical_key_pressed(KEY_S)) - float(Input.is_physical_key_pressed(KEY_W))
+	direction = (pivot.basis * direction).normalized()
+	var speed := 8.0 if Input.is_physical_key_pressed(KEY_SHIFT) else 4.0
+	player.velocity.x = direction.x * speed
+	player.velocity.z = direction.z * speed
+	if not player.is_on_floor():
+		player.velocity.y -= 9.8 * delta
+	elif Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and Input.is_physical_key_pressed(KEY_SPACE):
+		player.velocity.y = 5.0
+	player.move_and_slide()
+	if player.position.y < -15:
+		player.position = Vector3(0,2,0)
+		player.velocity = Vector3.ZERO
