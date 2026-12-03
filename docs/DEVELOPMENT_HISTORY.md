@@ -119,3 +119,6 @@ Direct main delivery: bf4dbee atomic state transactions; 7dfa212 and 6205a60 obj
 
 ## Community multi-switch puzzles
 Direct main: f3a1886 schema, 853aa45 group validation, 1c4f6b5 persistence, a38bf1e runtime, 0bf5cac importer, 5592161 puzzle regressions, 2e50b60 AI brief. Dedicated puzzle CI [47217015896](https://github.com/The-Yerbas-Endeavor/EarthZero/actions/runs/47217015896) and final brief CI [47217480316](https://github.com/The-Yerbas-Endeavor/EarthZero/actions/runs/47217480316) passed. Physical acceptance pending.
+
+## Community mission engine
+Main commits 80800e0 (definition/projection), 644bc95/fc51dce (v6 validation), 69aae4b/96e40a4/4f442aa (runtime, HUD, journal, import), 950cad8 (regression), 0f5f702/71984bf (atomic completion history), 5a7ac8d (completion regressions, CI 47220716677 passed), 93d1aa8/996eadd (AI brief and example test, CI 47220992839 passed). Desktop acceptance pending.
