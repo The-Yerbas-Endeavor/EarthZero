@@ -224,15 +224,32 @@ func mission_test(directory: String) -> bool:
 		return false
 	ok = restarted.community_mission_progress()["completed"] == 1 and ok
 	restarted.player.position = Vector3(4,1,-4)
+	var before := FileAccess.get_file_as_string(path)
+	restarted.community_state.writable = false
+	ok = restarted.interact_community_switch() and not restarted.community_mission_progress()["ever_completed"] and not restarted.community_mission_progress()["complete"] and FileAccess.get_file_as_string(path) == before and ok
+	restarted.community_state.writable = true
 	ok = restarted.interact_community_switch() and restarted.community_mission_progress()["complete"] and ok
 	var journal: Array = restarted.journal_entries()
-	ok = journal.size() == 5 and journal[-1]["status"] == "Conditions met" and ok
+	ok = journal.size() == 5 and journal[-1]["status"] == "Completed" and restarted.community_mission_progress()["ever_completed"] and ok
 	ok = restarted.inventory_items() == inventory and restarted.achievement_entries() == achievements and ok
 	ok = restarted.travel(Catalog.EARTH) and restarted.community_mission_progress().is_empty() and restarted.journal_entries().size() == 4 and ok
 	ok = restarted.reopen_creation(id) and restarted.community_mission_progress()["complete"] and ok
 	restarted.player.position = Vector3(4,1,4)
-	ok = restarted.interact_community_switch() and not restarted.community_mission_progress()["complete"] and ok
-	ok = restarted.preview_scene(scene) and restarted.community_mission_progress()["completed"] == 0 and restarted.community_state == null and ok
+	ok = restarted.interact_community_switch() and not restarted.community_mission_progress()["complete"] and restarted.community_mission_progress()["ever_completed"] and ok
+	restarted.free()
+	restarted = load("res://main.tscn").instantiate()
+	restarted.progress_directory = directory
+	restarted.library.directory = directory.path_join("library")
+	root.add_child(restarted)
+	if not restarted.reopen_creation(id):
+		restarted.free()
+		return false
+	ok = not restarted.community_mission_progress()["complete"] and restarted.community_mission_progress()["ever_completed"] and ok
+	ok = restarted.preview_scene(scene) and restarted.community_mission_progress()["completed"] == 0 and restarted.community_state == null and not restarted.community_mission_progress()["ever_completed"] and ok
+	restarted.player.position = Vector3(4,1,4)
+	ok = restarted.interact_community_switch() and ok
+	restarted.player.position = Vector3(4,1,-4)
+	ok = restarted.interact_community_switch() and restarted.community_mission_progress()["complete"] and not restarted.community_mission_progress()["ever_completed"] and ok
 	restarted.free()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(directory.path_join("library").path_join(id + ".json")))
