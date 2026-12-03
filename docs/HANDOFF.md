@@ -10,6 +10,8 @@ Arrival presentation delivered in [aa53598](https://github.com/The-Yerbas-Endeav
 
 ## Human avatar update — owner steering
 
+Delivered as [ffa5fa4](https://github.com/The-Yerbas-Endeavor/EarthZero/commit/ffa5fa4422a04c7dc2044c02f68492eb98c6a366); Genesis CI [47061191849](https://github.com/The-Yerbas-Endeavor/EarthZero/actions/runs/47061191849) passed. The documented offline conversion was rerun and reproduced the bundled GLB byte-for-byte.
+
 The owner explicitly rejected the Minecraft-like block avatar and cited GTA/Red Dead as naturalistic fidelity references. `genesis_avatar.gd` now loads a fixed CC0 clothed human with a 55-bone rig and real skeletal idle/walk clips. Physics/camera/identity/travel unchanged. All 15 local Godot suites plus smoke and five Python tests passed; actual close-up and gameplay captures inspected, and walking/jumping/landing passed. See HUMAN_AVATAR.md for source, offline conversion, evidence and limits. Sprint uses faster walk playback and airborne pose is held; dedicated run/jump/IK and detailed character shading remain future work. Do not claim AAA quality achieved.
 
 ## Previous stylized background milestone (superseded; 2026-12-02 Pacific)
