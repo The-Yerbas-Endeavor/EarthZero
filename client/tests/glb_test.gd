@@ -21,7 +21,7 @@ func fixture(indexed: bool = false, component: int = 5123, attributes: bool = fa
 		doc["accessors"].append({"bufferView":index_accessor,"componentType":component,"count":3,"type":"SCALAR"})
 		doc["bufferViews"].append({"buffer":0,"byteOffset":index_start,"byteLength":3*width})
 		doc["buffers"][0]["byteLength"] = index_start+3*width
-		binary_size = 36+3*width
+		binary_size = index_start+3*width
 		while binary_size % 4 != 0:
 			binary_size += 1
 	var json := JSON.stringify(doc).to_utf8_buffer()
