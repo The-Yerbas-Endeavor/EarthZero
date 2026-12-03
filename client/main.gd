@@ -692,9 +692,22 @@ func interact_community_npc() -> bool:
 		return false
 	var index := interactions.find(target)
 	var lines: Array = target["dialogue"]
-	var offset: int = npc_dialogue_offsets.get(index,0)
+	var branch := "default"
+	if target.has("mission_dialogue"):
+		var progress := community_mission_progress()
+		if not progress.is_empty():
+			if progress["ever_completed"] or progress["complete"]:
+				branch = "completed"
+			elif progress["completed"] > 0:
+				branch = "active"
+			if target["mission_dialogue"].has(branch):
+				lines = target["mission_dialogue"][branch]
+			else:
+				branch = "default"
+	var key := str(index) + ":" + branch
+	var offset: int = npc_dialogue_offsets.get(key,0)
 	message.text = "%s (%d/%d)\n%s" % [target["name"],offset+1,lines.size(),lines[offset]]
-	npc_dialogue_offsets[index] = (offset+1) % lines.size()
+	npc_dialogue_offsets[key] = (offset+1) % lines.size()
 	message_time = 12.0
 	return true
 
