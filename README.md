@@ -19,3 +19,6 @@ Godot standardized gamepad mapping: left stick movement, right stick camera, Cro
 
 ## Universal Gateway
 Approach a bundled gateway and interact (E or Square/X). The destination picker lists other bundled worlds and validated local library worlds. D-pad up/down selects, Cross/A travels, Circle/B cancels. Keyboard and mouse remain supported. Failed destinations preserve the current world. F6 or the controller return menu exits private worlds. PS5-style controller gameplay was reported working by the project owner on December 2, 2026; the new gateway dialog still needs hardware acceptance testing.
+
+## Genesis Avatar
+The original procedural low-poly explorer replaces the visual capsule without changing character collision, camera, identity or world travel. Idle, walk, run and airborne poses are driven by actual player motion. This is a temporary rigid-part humanoid, not a skinned skeletal model; imported character models, customization and animation retargeting remain future work. No third-party asset dependencies.

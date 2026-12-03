@@ -5,6 +5,7 @@ var gamepad_mode := false
 var menu: AcceptDialog
 var gateway_panel: AcceptDialog
 var player: CharacterBody3D
+var avatar: Node3D
 var pivot: Node3D
 var arm: SpringArm3D
 var pitch := -0.25
@@ -53,12 +54,9 @@ func _ready() -> void:
 	var shape := CollisionShape3D.new()
 	shape.shape = CapsuleShape3D.new()
 	player.add_child(shape)
-	var visual := MeshInstance3D.new()
-	visual.mesh = CapsuleMesh.new()
-	var material := StandardMaterial3D.new()
-	material.albedo_color = Color(0.1,0.65,0.85)
-	visual.material_override = material
-	player.add_child(visual)
+	avatar = preload("res://genesis_avatar.gd").new()
+	avatar.name = "GenesisAvatar"
+	player.add_child(avatar)
 	pivot = Node3D.new()
 	player.add_child(pivot)
 	pivot.position.y = 0.6
@@ -139,6 +137,8 @@ func activate_world(id: String, next: Dictionary) -> bool:
 	if is_instance_valid(player):
 		player.position = spawn
 		player.velocity = Vector3.ZERO
+		if is_instance_valid(avatar):
+			avatar.reset_pose()
 	if is_instance_valid(world_title):
 		world_title.text = "World: " + next["name"] + (" | F6 return" if local_world else "")
 	return true
@@ -321,6 +321,7 @@ func _physics_process(delta: float) -> void:
 	elif Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and Input.is_action_just_pressed("ez_jump") and not menu.visible and not gateway_panel.visible and not library_panel.visible and not creation_panel.visible:
 		player.velocity.y = 5.0
 	player.move_and_slide()
+	avatar.animate_motion(delta, player.get_real_velocity(), player.is_on_floor())
 	var target := registry.nearest(interactions, player.position)
 	prompt.text = "" if target.is_empty() else ("Press Square / X — " if gamepad_mode else "Press E — ") + target["name"]
 	message_time = maxf(0.0, message_time - delta)
