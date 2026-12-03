@@ -1,0 +1,15 @@
+# Earth Zero — Genesis
+
+Working title; one evolving universe, no sequel. A community-built virtual universe with optional bring-your-own AI, portable worlds and persistent identity. No time travel in current scope.
+
+## Development
+Install Godot 4 (standard edition) from https://godotengine.org/download/linux/ and Git. Clone this repository and run `godot --path client` (use the installed executable name). No paid API or server required.
+
+## Controls
+WASD move, Shift run, Space jump, mouse orbit, Escape release mouse, click recapture.
+
+## Status
+Genesis starter is experimental. Local identity is not authenticated. Portable world loading, validation, AI creation and multiplayer are future milestones. No license selected yet; public visibility does not grant reuse rights.
+
+## Roadmap
+G0 repository and specifications; G1 playable inhabitant; G2 portable founding world; G3 gateways; G4 AI briefs and validated imports; G5 externally created playable world.
