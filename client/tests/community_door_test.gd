@@ -49,6 +49,7 @@ func run() -> void:
 	ok = mission_test(directory) and ok
 	ok = npc_test(directory) and ok
 	ok = npc_mission_test(directory) and ok
+	ok = npc_interface_test(directory) and ok
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(directory.path_join("library").path_join(id + ".json")))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(directory.path_join("library")))
@@ -356,4 +357,29 @@ func npc_mission_test(directory: String) -> bool:
 	restarted.free()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(directory.path_join("library").path_join(id + ".json")))
+	return ok
+
+func npc_interface_test(directory: String) -> bool:
+	var brief := Brief.new().make("NPC interface")
+	var scene: Dictionary = brief["mission_example"]
+	scene["scene_version"] = 7
+	scene["interactions"].append(brief["npc_example"])
+	var game = load("res://main.tscn").instantiate()
+	game.progress_directory = directory
+	game.library.directory = directory.path_join("library")
+	root.add_child(game)
+	if not game.preview_scene(scene):
+		game.free()
+		return false
+	game.player.position = Vector3(-4,1,4)
+	var ok: bool = game.open_npc_conversation() and game.npc_panel.visible and game.npc_panel.title == "Research guide"
+	ok = game.npc_panel_line.text.contains("Welcome, traveler.") and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE and ok
+	game.advance_npc_conversation(&"next")
+	ok = game.npc_panel_line.text.contains("Restore the two relays.") and ok
+	game.npc_panel.hide()
+	game.close_npc_conversation()
+	ok = game.npc_panel_index == -1 and not game.npc_panel.visible and ok
+	ok = game.open_npc_conversation() and ok
+	ok = game.travel(Catalog.EARTH) and not game.npc_panel.visible and game.npc_panel_index == -1 and ok
+	game.free()
 	return ok
