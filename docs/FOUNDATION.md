@@ -1,4 +1,38 @@
-# Founding specification — reconstructed draft 0.1
-The original full text was unavailable; this draft derives from the Genesis handoff.
+# Earth Zero — Founding Specification
+Version: 0.1.0 | Founding draft | Genesis
+Reconstructed from the founding conversation; not a verbatim archive.
 
-One persistent evolving universe, no sequel. Entertainment first. Community expansion, optional bring-your-own AI, no mandatory AI subscription or paid APIs. Portable worlds, technological independence, permanent identities and creator attribution, historical preservation and backward compatibility where feasible. Independent hosting is a long-term goal. Time travel is deferred. Earth Zero is a working title. Development budget: $20/month; no unauthorized purchases.
+## Vision
+One persistent, interconnected virtual universe inspired by the OASIS. Humans and their optional personal AI agents collaboratively create experiences. No sequel, final chapter, mandatory genre or permanent technology dependency.
+
+## Principles
+Permanence, evolution, persistence where practical, creative freedom, AI independence, technological independence, interoperability, accessibility, community, preservation, entertainment, sustainability, consent and security. No programming knowledge or AI subscription required to participate.
+
+## Architecture
+Client renders and interacts; Core manages identity, discovery, travel and compatibility; World Engine operates worlds; Creation Engine produces briefs and imports creations; Universal Library provides reusable licensed assets and capabilities.
+
+## Founding world
+Small expandable settlement with plaza, Universal Gateway, creation lab, exhibition, residences, nature and Genesis Vault. Independent worlds define physics, rules, objectives, inhabitants, progression, access and hosting.
+
+## Identity and travel
+Permanent player and world IDs independent of names and hosts. Forks receive new IDs and lineage. Gateways discover destinations, check compatibility and access, transfer only permitted state and provide safe return. Direct world-to-world travel is allowed.
+
+## Creation
+Versioned .ezw packages contain portable definitions, assets, dependencies, capabilities, permissions, licensing, attribution and tests. Runtime state is separate. Ordinary packages contain no unrestricted executable code. BYO AI via manual briefs first, connected agents later. Human review and sandbox validation precede trusted publication.
+
+## Hosting and preservation
+Local, private, community, official and independent hosting are long-term options. Access can be private, invited, community, public, experimental, uncharted or archived. Preserve IDs, versions, lineage and historical environments where practical, subject to privacy and licensing. Genesis Vault records early worlds and consenting contributors.
+
+## Security
+Validate packages, restrict execution, authenticate and scope permissions, enforce resource limits, protect privacy, support reporting, moderation, backups and recovery. Compatibility is not trust.
+
+## Sustainability
+Target $20/month software and AI subscription budget using existing hardware. No mandatory paid APIs, centralized AI compute or public hosting for Genesis. Revenue, licensing, ownership and governance remain undecided.
+
+## Genesis acceptance
+Desktop client, persistent local identity, playable 3D environment, movement and interaction, independent world package, safe travel, AI brief export, validated import and exploration without recompilation. Preserve state across restarts. Godot 4, GDScript, Blender, GLB, JSON, Git and Linux are provisional choices.
+
+## Deferred
+Time travel, butterfly effects, historical reconstruction, massive multiplayer, autonomous civilizations, cross-engine runtime, advanced economy and VR/AR.
+
+Build small. Design for infinity.

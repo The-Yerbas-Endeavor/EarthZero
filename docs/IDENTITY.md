@@ -1,2 +1,2 @@
-# Universal Identity — reconstructed draft 0.1
-Separate stable UUIDs from mutable display names. Local identifiers are not proof of ownership or authenticated identity. Preserve attribution when transferring worlds. Future authentication, recovery and ownership protocols must be designed before federation.
+# Identity implementation status
+See [EZ-ID](EZ-ID.md) for the founding draft. G0 manifest identifiers are UUID-shaped strings, not proof of ownership or authenticated identity. Federation and recovery remain unimplemented.

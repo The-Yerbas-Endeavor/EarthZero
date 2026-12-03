@@ -1,2 +1,2 @@
-# EZ-CAP — reconstructed draft 0.1
-Capabilities are versioned, explicitly supported operations. Unknown capabilities fail closed. G0 supports no executable capabilities; the manifest capabilities array must be empty. Future registry entries must specify permissions, resource limits and compatibility. Validation is not authorization.
+# Capability implementation status
+See [EZ-CAP](EZ-CAP.md) for the founding draft. G0 requires an empty capabilities array; the planned Genesis capabilities are not yet implemented as a portable registry. Unknown capabilities fail closed.
