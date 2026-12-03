@@ -1,17 +1,87 @@
-name: Genesis validation
+name: Genesis CI
 on:
   push:
+    branches: [main]
   pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: genesis-ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 jobs:
   validate:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 13
     steps:
       - uses: actions/checkout@v4
-      - run: python3 -m unittest discover -s tests -v
-      - run: |
+      - name: Python unit tests
+        run: python3 -m unittest discover -s tests -v
+      - name: World manifest validation
+        run: |
           for manifest in worlds/*/manifest.json; do
             python3 tools/validate_world.py "$manifest" || exit 1
           done
+      - name: Install pinned Godot
+        run: |
+          curl -fL --retry 2 -o /tmp/godot.zip https://github.com/godotengine/godot-builds/releases/download/4.4.1-stable/Godot_v4.4.1-stable_linux.x86_64.zip
+          unzip -q /tmp/godot.zip -d /tmp/godot
+          chmod +x /tmp/godot/Godot_v4.4.1-stable_linux.x86_64
+          echo /tmp/godot >> "$GITHUB_PATH"
+      - name: Profile tests
+        run: Godot_v4.4.1-stable_linux.x86_64 --headless --path client --script res://tests/profile_test.gd
+      - name: Scene tests
+        run: Godot_v4.4.1-stable_linux.x86_64 --headless --path client --script res://tests/scene_test.gd
+      - name: Gateway tests
+        run: Godot_v4.4.1-stable_linux.x86_64 --headless --path client --script res://tests/travel_test.gd
+      - name: Creation brief tests
+        run: Godot_v4.4.1-stable_linux.x86_64 --headless --path client --script res://tests/brief_test.gd
+      - name: Sandbox import tests
+        run: Godot_v4.4.1-stable_linux.x86_64 --headless --path client --script res://tests/import_test.gd
+      - name: Library tests
+        run: |
+          set -o pipefail
+          Godot_v4.4.1-stable_linux.x86_64 --headless --path client --script res://tests/library_test.gd 2>&1 | tee /tmp/library-test.log
+          ! grep -E 'SCRIPT ERROR|ERROR:' /tmp/library-test.log
+      - name: Portable package tests
+        run: |
+          set -o pipefail
+          Godot_v4.4.1-stable_linux.x86_64 --headless --path client --script res://tests/package_test.gd 2>&1 | tee /tmp/package-test.log
+          ! grep -E 'SCRIPT ERROR|ERROR:' /tmp/package-test.log
+      - name: Controller mapping tests
+        run: |
+          set -o pipefail
+          Godot_v4.4.1-stable_linux.x86_64 --headless --path client --script res://tests/controls_test.gd 2>&1 | tee /tmp/controls-test.log
+          ! grep -E 'SCRIPT ERROR|ERROR:' /tmp/controls-test.log
+      - name: Unified gateway tests
+        run: |
+          set -o pipefail
+          Godot_v4.4.1-stable_linux.x86_64 --headless --path client --script res://tests/gateway_selection_test.gd 2>&1 | tee /tmp/gateway-selection.log
+          ! grep -E 'SCRIPT ERROR|ERROR:' /tmp/gateway-selection.log
+      - name: Avatar animation tests
+        run: |
+          set -o pipefail
+          Godot_v4.4.1-stable_linux.x86_64 --headless --path client --script res://tests/avatar_test.gd 2>&1 | tee /tmp/avatar-test.log
+          ! grep -E 'SCRIPT ERROR|ERROR:' /tmp/avatar-test.log
+      - name: Static GLB tests
+        run: |
+          set -o pipefail
+          Godot_v4.4.1-stable_linux.x86_64 --headless --path client --script res://tests/glb_test.gd 2>&1 | tee /tmp/glb-test.log
+          ! grep -E 'SCRIPT ERROR|ERROR:' /tmp/glb-test.log
+      - name: Asset profile tests
+        run: |
+          set -o pipefail
+          Godot_v4.4.1-stable_linux.x86_64 --headless --path client --script res://tests/asset_profile_test.gd 2>&1 | tee /tmp/asset-profile.log
+          ! grep -E 'SCRIPT ERROR|ERROR:' /tmp/asset-profile.log
+          Godot_v4.4.1-stable_linux.x86_64 --headless --path client --script res://tools/export_asset_profile.gd -- /tmp/ez-asset-profile.json
+          python3 -m json.tool /tmp/ez-asset-profile.json >/dev/null
+      - name: Asset storage tests
+        run: |
+          set -o pipefail
+          Godot_v4.4.1-stable_linux.x86_64 --headless --path client --script res://tests/asset_store_test.gd 2>&1 | tee /tmp/asset-store.log
+          ! grep -E 'SCRIPT ERROR|ERROR:' /tmp/asset-store.log
+      - name: Launch smoke test
+        run: |
+          set -o pipefail
+          Godot_v4.4.1-stable_linux.x86_64 --headless --path client --quit-after 120 2>&1 | tee /tmp/genesis.log
+          ! grep -E 'SCRIPT ERROR|ERROR:' /tmp/genesis.log
