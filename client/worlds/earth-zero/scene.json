@@ -1,5 +1,5 @@
 {
-  "scene_version": 1,
+  "scene_version": 2,
   "spawn": [
     0,
     2,
@@ -455,6 +455,52 @@
         1
       ],
       "label": ""
+    }
+  ],
+  "interactions": [
+    {
+      "capability": "interaction.message",
+      "version": 1,
+      "position": [
+        0,
+        1,
+        -20
+      ],
+      "name": "Universal Gateway",
+      "message": "Gateway terminal online. World travel is planned for Genesis G3."
+    },
+    {
+      "capability": "interaction.message",
+      "version": 1,
+      "position": [
+        -22,
+        1,
+        -4
+      ],
+      "name": "Creation Laboratory",
+      "message": "Welcome, creator. AI development briefs and world imports are planned for G4."
+    },
+    {
+      "capability": "interaction.message",
+      "version": 1,
+      "position": [
+        22,
+        1,
+        -4
+      ],
+      "name": "Genesis Vault",
+      "message": "The Genesis Vault will preserve the history of our universe."
+    },
+    {
+      "capability": "interaction.message",
+      "version": 1,
+      "position": [
+        0,
+        1,
+        6
+      ],
+      "name": "Genesis Plaza",
+      "message": "One universe. Unlimited worlds. Welcome to Earth Zero."
     }
   ]
 }

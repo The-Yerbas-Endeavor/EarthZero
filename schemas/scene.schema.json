@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Experimental EZWF scene v1",
+  "title": "Experimental EZWF scene v1/v2",
   "type": "object",
   "required": [
     "scene_version",
@@ -10,7 +10,10 @@
   "additionalProperties": false,
   "properties": {
     "scene_version": {
-      "const": 1
+      "enum": [
+        1,
+        2
+      ]
     },
     "spawn": {
       "$ref": "#/$defs/position"
@@ -41,6 +44,42 @@
           "label": {
             "type": "string",
             "maxLength": 64
+          }
+        }
+      }
+    },
+    "interactions": {
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "capability",
+          "version",
+          "position",
+          "name",
+          "message"
+        ],
+        "properties": {
+          "capability": {
+            "const": "interaction.message"
+          },
+          "version": {
+            "const": 1
+          },
+          "position": {
+            "$ref": "#/$defs/position"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
           }
         }
       }
@@ -77,5 +116,28 @@
         "maximum": 1
       }
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "scene_version": {
+            "const": 2
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "interactions"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "interactions"
+          ]
+        }
+      }
+    }
+  ]
 }
