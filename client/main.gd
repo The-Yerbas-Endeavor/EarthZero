@@ -21,6 +21,9 @@ var catalog = Catalog.new()
 var world_root: Node3D
 var world_id := ""
 var world_title: Label
+var mission_label: Label
+var mission_markers: Node3D
+var recovery = preload("res://frontier_recovery.gd").new()
 var creation_panel: AcceptDialog
 var library_panel: AcceptDialog
 var asset_panel: AcceptDialog
@@ -91,6 +94,10 @@ func _ready() -> void:
 	ui.add_child(world_title)
 	world_title.position = Vector2(16,132)
 	world_title.text = "World: " + catalog.WORLDS[world_id]["name"]
+	mission_label = Label.new()
+	ui.add_child(mission_label)
+	mission_label.position = Vector2(16,162)
+	refresh_mission()
 	creation_panel = preload("res://creation_panel.gd").new()
 	ui.add_child(creation_panel)
 	creation_panel.preview_requested.connect(preview_file)
@@ -145,6 +152,9 @@ func activate_world(id: String, next: Dictionary) -> bool:
 	preview_data = {}
 	spawn = next["spawn"]
 	interactions = next["interactions"]
+	mission_markers = Node3D.new()
+	world_root.add_child(mission_markers)
+	refresh_mission()
 	if is_instance_valid(player):
 		player.position = spawn
 		player.velocity = Vector3.ZERO
@@ -152,6 +162,24 @@ func activate_world(id: String, next: Dictionary) -> bool:
 			avatar.reset_pose()
 	if is_instance_valid(world_title):
 		world_title.text = "World: " + next["name"] + (" | F6 return" if local_world else "")
+	return true
+
+func refresh_mission() -> void:
+	if is_instance_valid(mission_markers):
+		for child in mission_markers.get_children():
+			mission_markers.remove_child(child)
+			child.queue_free()
+		recovery.rebuild_markers(mission_markers, world_id)
+	if is_instance_valid(mission_label):
+		mission_label.text = recovery.objective(world_id)
+
+func interact_mission() -> bool:
+	var result: String = recovery.interact(world_id, player.position)
+	if result.is_empty():
+		return false
+	refresh_mission()
+	message.text = result
+	message_time = 6.0
 	return true
 
 func preview_file(path: String) -> void:
@@ -301,6 +329,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			message.text = "Returned to Earth Zero."
 			message_time = 6.0
 	elif event.is_action_pressed("ez_interact") and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		if interact_mission():
+			return
 		var target := registry.nearest(interactions, player.position)
 		if not target.is_empty():
 			if world_id == Catalog.EARTH and target["name"] == "Creation Laboratory" and target["capability"] == "interaction.message":
@@ -343,6 +373,9 @@ func _physics_process(delta: float) -> void:
 	player.move_and_slide()
 	avatar.animate_motion(delta, player.get_real_velocity(), player.is_on_floor())
 	var target := registry.nearest(interactions, player.position)
+	var mission_target: Dictionary = recovery.nearby(world_id, player.position)
+	if not mission_target.is_empty():
+		target = mission_target
 	prompt.text = "" if target.is_empty() else ("Press Square / X — " if gamepad_mode else "Press E — ") + target["name"]
 	message_time = maxf(0.0, message_time - delta)
 	if message_time == 0.0:
