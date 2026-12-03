@@ -27,6 +27,9 @@ var world_title: Label
 var mission_label: Label
 var mission_markers: Node3D
 var recovery = preload("res://frontier_recovery.gd").new()
+var progression = preload("res://mission_progress.gd").new()
+# Tests can inject an isolated directory before _ready.
+var progress_directory := "user://"
 var creation_panel: AcceptDialog
 var library_panel: AcceptDialog
 var asset_panel: AcceptDialog
@@ -76,6 +79,8 @@ func _ready() -> void:
 	label.text = "GENESIS | WASD move • Shift run • Space jump • Esc release mouse • E interact • F7 worlds • F8 assets"
 	if profile.load_or_create():
 		label.text += "\n%s | EZ-ID: %s" % [profile.data["display_name"], profile.data["player_id"]]
+		if not progression.configure(profile.data, progress_directory) or not progression.restore(recovery):
+			label.text += "\n" + progression.error_message
 	else:
 		label.text += "\nProfile unavailable: " + profile.error_message
 		push_error(profile.error_message)
@@ -177,11 +182,14 @@ func refresh_mission() -> void:
 		mission_label.text = recovery.objective(world_id)
 
 func interact_mission() -> bool:
+	var before: Dictionary = progression.snapshot(recovery)
 	var result: String = recovery.interact(world_id, player.position)
 	if result.is_empty():
 		return false
 	refresh_mission()
 	message.text = result
+	if before != progression.snapshot(recovery) and not progression.save(recovery):
+		message.text += "\nProgress not saved; session only."
 	message_time = 6.0
 	return true
 
