@@ -116,3 +116,6 @@ Baseline 7802e26 / CI 47192998309 passed. Added declarative fixed-size physical 
 
 ## Linked community objects
 Direct main delivery: bf4dbee atomic state transactions; 7dfa212 and 6205a60 object/link validation; ca6c004 runtime; cdd70fd scene v4 import; 45374a2 numeric JSON import correction after Sandbox failure; 3369437 linked regression coverage; 5f91481 AI brief; 7c68db3 and d280922 linked save consistency and regression coverage. Final verified CI [47211582856](https://github.com/The-Yerbas-Endeavor/EarthZero/actions/runs/47211582856) passed at [d280922](https://github.com/The-Yerbas-Endeavor/EarthZero/commit/d280922414d7036f7aa506ef658a51b2ce5dc24d). Physical acceptance pending. No cross-revision save migration or arbitrary scripts.
+
+## Community multi-switch puzzles
+Direct main: f3a1886 schema, 853aa45 group validation, 1c4f6b5 persistence, a38bf1e runtime, 0bf5cac importer, 5592161 puzzle regressions, 2e50b60 AI brief. Dedicated puzzle CI [47217015896](https://github.com/The-Yerbas-Endeavor/EarthZero/actions/runs/47217015896) and final brief CI [47217480316](https://github.com/The-Yerbas-Endeavor/EarthZero/actions/runs/47217480316) passed. Physical acceptance pending.
