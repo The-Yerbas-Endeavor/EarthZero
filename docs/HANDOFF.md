@@ -4,10 +4,10 @@ Updated 2026-12-02 Pacific / 2026-12-03 UTC. This is a checkpoint, not a live Gi
 
 ## Resume first
 - Repository: https://github.com/The-Yerbas-Endeavor/EarthZero
-- Main at checkpoint: 66bfa33e8dc2b7f53de75d1ba2321bfe1bd31329, merged PR #21. CI 47049005006, 47049019738, 47049019846 passed.
-- Current branch genesis/asset-profile: versioned compatibility profile, offline JSON export, regression and CI tests. Verify live PR/CI before merging.
+- Main at checkpoint: 93085cc4725fe6aae47dd8632bbb9755dfa2c6a3, merged PR #22. CI 47049620668, 47049620666, 47049633203, 47049633243 passed.
+- Current branch genesis/local-asset-store: bounded immutable GLB blob storage and UUID records, regression tests. Verify live PR/CI before merging.
 - Owner verified both GLB regression suite and original Blender export at branch commit 3a4df433636363b12e8481651219c507b64efe6e, Godot 4.7.2. Original SHA-256 b1e33bcd3e0f7f213732e2661bbd09c8f7e03e0c35637794dadc9aabf090e7c5; Blender 5.0.1 / NumPy 2.3.5. See BLENDER_EXPORT_TEST.md. Visual acceptance pending.
-- Next action: verify asset profile CI and merge; then implement bounded local content-addressed asset storage and permanent IDs. Existing scene briefs still forbid assets. Preserve original bytes and validation.
+- Next action: verify asset storage CI and merge; then add listing and import/preview UI, and licensing before any sharing. Preserve existing player/world data. Asset revision updates and world references are not implemented.
 - Check for other open PRs, changes since checkpoint, failed CI and review findings. Do not duplicate PR #19 or restart completed work. Documentation may have advanced main without changing runtime.
 - PR #18 reported successful workflows 47045375710, 47045381337, 47045381371. Synthetic tests are not proof of real Blender compatibility.
 

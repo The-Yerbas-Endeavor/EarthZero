@@ -65,6 +65,11 @@ jobs:
           ! grep -E 'SCRIPT ERROR|ERROR:' /tmp/asset-profile.log
           Godot_v4.4.1-stable_linux.x86_64 --headless --path client --script res://tools/export_asset_profile.gd -- /tmp/ez-asset-profile.json
           python3 -m json.tool /tmp/ez-asset-profile.json >/dev/null
+      - name: Asset storage tests
+        run: |
+          set -o pipefail
+          Godot_v4.4.1-stable_linux.x86_64 --headless --path client --script res://tests/asset_store_test.gd 2>&1 | tee /tmp/asset-store.log
+          ! grep -E 'SCRIPT ERROR|ERROR:' /tmp/asset-store.log
       - name: Launch smoke test
         run: |
           set -o pipefail
