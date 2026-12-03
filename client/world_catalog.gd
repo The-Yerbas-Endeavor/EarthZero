@@ -57,4 +57,4 @@ func prepare_scene(scene: Dictionary, title: String) -> Dictionary:
 		marker.font_size = 48
 		marker.pixel_size = 0.01
 		root.add_child(marker)
-	return {"root": root, "spawn": loader.vec(scene["spawn"]), "interactions": entries, "switches": switches, "name": title}
+	return {"root": root, "spawn": loader.vec(scene["spawn"]), "interactions": entries, "switches": switches, "name": title, "mission": scene.get("mission",{}).duplicate(true)}
