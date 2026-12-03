@@ -53,6 +53,11 @@ jobs:
           set -o pipefail
           Godot_v4.4.1-stable_linux.x86_64 --headless --path client --script res://tests/avatar_test.gd 2>&1 | tee /tmp/avatar-test.log
           ! grep -E 'SCRIPT ERROR|ERROR:' /tmp/avatar-test.log
+      - name: Static GLB tests
+        run: |
+          set -o pipefail
+          Godot_v4.4.1-stable_linux.x86_64 --headless --path client --script res://tests/glb_test.gd 2>&1 | tee /tmp/glb-test.log
+          ! grep -E 'SCRIPT ERROR|ERROR:' /tmp/glb-test.log
       - name: Launch smoke test
         run: |
           set -o pipefail
