@@ -8,7 +8,7 @@
 
 For another trusted bundled preset, extend the explicit ID handling in `environment_for()` and `build()` and the trusted catalog, then add regression coverage. Do not expose executable background scripts or arbitrary materials through imported JSON. Geometry construction and environment selection are separate so the helper can be reused without a second WorldEnvironment.
 
-The backdrop contains 245 static MeshInstance3D children, seven shared materials, no collision bodies, lights, labels or processing callbacks. Geometry centers are at least 150 m from the origin, beyond the current 80 m-wide playable platforms. Backdrop meshes do not cast shadows or obstruct the player's spring-arm collision. The existing gameplay geometry, spawn data, interactions and mission logic are unchanged.
+The backdrop contains 245 static MeshInstance3D children, six shared materials, no collision bodies, lights, labels or processing callbacks. Geometry centers are at least 150 m from the origin, beyond the current 80 m-wide playable platforms. Backdrop meshes do not cast shadows or obstruct the player's spring-arm collision. The existing gameplay geometry, spawn data, interactions and mission logic are unchanged.
 
 ## Verification and limits
 

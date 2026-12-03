@@ -4,7 +4,7 @@ Updated 2026-12-02 Pacific / 2026-12-03 UTC. This is a checkpoint, not a live Gi
 
 ## Bundled background milestone (2026-12-02 Pacific)
 
-Original reusable sky/horizon art now integrates with Earth Zero and Frontier. See [WORLD_BACKGROUNDS.md](WORLD_BACKGROUNDS.md) for code paths, reuse, tests and desktop limitations. All 15 self-contained Godot 4.4.1 tests, launch smoke, asset-profile export, Python tests and manifests passed locally. Desktop gameplay captures inspected on 4.4.1 and 4.7.2; shader-cache/sky cleanup diagnostics remain documented, and physical playthrough/low-end performance are not verified. No gameplay JSON, import format or mission behavior changed. Delivery commit/CI verification follows the atomic code/test/doc commit.
+Original reusable sky/horizon art now integrates with Earth Zero and Frontier. See [WORLD_BACKGROUNDS.md](WORLD_BACKGROUNDS.md) for code paths, reuse, tests and desktop limitations. All 15 self-contained Godot 4.4.1 tests, launch smoke, asset-profile export, Python tests and manifests passed locally. Desktop gameplay captures inspected on 4.4.1 and 4.7.2; shader-cache/sky cleanup diagnostics remain documented, and physical playthrough/low-end performance are not verified. No gameplay JSON, import format or mission behavior changed. Delivered in [7166699](https://github.com/The-Yerbas-Endeavor/EarthZero/commit/716669970ab6c5b135d7ffced176e6f9b01ef5d3); Genesis CI [47055224791](https://github.com/The-Yerbas-Endeavor/EarthZero/actions/runs/47055224791) passed all stages, including background, gateway, Frontier mission and launch smoke.
 
 ## Resume first
 - Repository: https://github.com/The-Yerbas-Endeavor/EarthZero
@@ -12,7 +12,7 @@ Original reusable sky/horizon art now integrates with Earth Zero and Frontier. S
 - Previous verified main: 5f83ed8612b32175111dc3dd40b645819884dda6 (PR #26 Frontier Recovery merged; existing CI run 47051650181 passed, mission-specific test was not yet wired into CI).
 - Owner directive: beta development pushes directly to main, no new branches or PRs. Unified CI from PR #25 passed run 47050915564.
 - Owner verified both GLB regression suite and original Blender export at branch commit 3a4df433636363b12e8481651219c507b64efe6e, Godot 4.7.2. Original SHA-256 b1e33bcd3e0f7f213732e2661bbd09c8f7e03e0c35637794dadc9aabf090e7c5; Blender 5.0.1 / NumPy 2.3.5. See BLENDER_EXPORT_TEST.md. Visual acceptance pending.
-- Next action: verify dedicated Frontier Recovery CI, then desktop playthrough and persistent mission progression/inventory. Asset panel regression and desktop acceptance remain outstanding. No licensing or world asset references yet.
+- Next action: desktop playthrough of both backgrounds and Frontier Recovery, investigate documented desktop renderer diagnostics, then and persistent mission progression/inventory. Asset panel regression and desktop acceptance remain outstanding. No licensing or world asset references yet.
 - Check for other open PRs, changes since checkpoint, failed CI and review findings. Do not duplicate PR #19 or restart completed work. Documentation may have advanced main without changing runtime.
 - PR #18 reported successful workflows 47045375710, 47045381337, 47045381371. Synthetic tests are not proof of real Blender compatibility.
 
