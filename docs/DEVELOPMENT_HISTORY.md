@@ -107,3 +107,6 @@ Baseline 2016031 / CI 47186007495 passed. Added three Frontier qualifications de
 
 ## Community switch capability
 Baseline 66308d6 / CI 47191392815 passed. Added declarative interaction.switch v1, scene-local indicator toggle, brief example and import regressions. Direct main delivery; new CI pending. Session only, no external targets or desktop acceptance.
+
+## Persistent community switches
+Baseline ab7a833 / CI 47192541932 passed. Added isolated revision-bound local state for saved community switches, save-before-toggle and corruption preservation, Sandbox reset and regression stage. Direct main delivery; new CI and desktop acceptance pending.

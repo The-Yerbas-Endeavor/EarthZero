@@ -133,3 +133,6 @@ Baseline 2016031 / Genesis CI 47186007495 passed; no open PRs. Added local Front
 
 ## Community switch checkpoint
 Baseline 66308d6 / CI 47191392815 passed, no open PRs. Added reviewed interaction.switch v1 to scene v2, bounded indicator toggle, active-scene state, AI creation brief and import regression. New CI pending. Next: verify CI, then stable object IDs and isolated persistent community state. No arbitrary targets/scripts or trusted grants. Desktop acceptance pending.
+
+## Community state checkpoint
+Baseline ab7a833 / CI 47192541932 passed, no open PRs. Added saved-community switch persistence scoped to player/world/scene hash with revision-local index keys, atomic writes, preview isolation, reserved-ID reopen protection and dedicated CI test. New CI pending. Next: verify CI; introduce bounded configurable doors and explicit object IDs for links. No revision migration or desktop acceptance.

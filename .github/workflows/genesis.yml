@@ -105,6 +105,11 @@ jobs:
           set -o pipefail
           Godot_v4.4.1-stable_linux.x86_64 --headless --path client --script res://tests/commissioning_test.gd 2>&1 | tee /tmp/commissioning.log
           ! grep -E 'SCRIPT ERROR|ERROR:' /tmp/commissioning.log
+      - name: Community state tests
+        run: |
+          set -o pipefail
+          Godot_v4.4.1-stable_linux.x86_64 --headless --path client --script res://tests/community_state_test.gd 2>&1 | tee /tmp/community-state.log
+          ! grep -E 'SCRIPT ERROR|ERROR:' /tmp/community-state.log
       - name: Background presentation tests
         run: |
           set -o pipefail

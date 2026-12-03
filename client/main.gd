@@ -44,6 +44,8 @@ var pitch := -0.25
 var spawn := Vector3(0,2,0)
 var interactions: Array = []
 var community_switches: Dictionary = {}
+const CommunityState = preload("res://community_state_store.gd")
+var community_state: RefCounted
 var prompt: Label
 var message: Label
 var message_time := 0.0
@@ -287,6 +289,11 @@ func activate_world(id: String, next: Dictionary) -> bool:
 	spawn = next["spawn"]
 	interactions = next["interactions"]
 	community_switches = next.get("switches",{})
+	community_state = next.get("community_state")
+	if community_state != null:
+		for index in community_switches:
+			community_switches[index].active = community_state.current(index)
+			community_switches[index].refresh()
 	mission_markers = Node3D.new()
 	world_root.add_child(mission_markers)
 	collectible_root = Node3D.new()
@@ -373,12 +380,18 @@ func open_creation(id: String) -> void:
 		library_panel.status.text = "Cannot open: missing or invalid world."
 
 func reopen_creation(id: String) -> bool:
+	if catalog.WORLDS.has(id) or id == Catalog.SANDBOX:
+		return false
 	var record: Dictionary = library.read_world(id)
 	if record.is_empty():
 		return false
 	var next := catalog.prepare_scene(record["scene"], record["name"])
 	if next.is_empty():
 		return false
+	if not next.get("switches",{}).is_empty():
+		var state = CommunityState.new()
+		state.load_for(profile.data,id,record["record"]["scene_sha256"],next["interactions"],progress_directory)
+		next["community_state"] = state
 	return activate_world(id, next)
 
 func import_package(path: String) -> void:
@@ -654,6 +667,10 @@ func interact_community_switch() -> bool:
 	var index := interactions.find(target)
 	if not community_switches.has(index):
 		return false
+	if community_state != null and not community_state.save_switch(index,not community_switches[index].active):
+		message.text = "Switch state could not be saved. State unchanged."
+		message_time = 6.0
+		return true
 	message.text = community_switches[index].toggle()
 	message_time = 6.0
 	return true
