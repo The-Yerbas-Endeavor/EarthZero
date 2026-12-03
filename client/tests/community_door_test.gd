@@ -90,6 +90,12 @@ func linked_test(directory: String) -> bool:
 	game.player.position = Vector3(5.5,1,4)
 	ok = game.interact_community_switch() and game.community_switches[1].active and game.community_switches[2].active and ok
 	var path: String = game.community_state.path
+	var previous := FileAccess.get_file_as_string(path)
+	ok = not game.community_state.save_switch(1,false) and game.community_state.current(1) and game.community_state.current(2) and ok
+	ok = FileAccess.get_file_as_string(path) == previous and ok
+	var inconsistent: Dictionary = JSON.parse_string(previous)
+	inconsistent["states"]["switch.2"] = false
+	ok = not game.community_state.valid(inconsistent) and ok
 	ok = not game.community_state.save_devices({1:false,99:true}) and game.community_state.current(1) and game.community_state.current(2) and ok
 	game.player.position = Vector3(8,1,6)
 	ok = game.interact_community_switch() and game.community_switches[2].active and ok
