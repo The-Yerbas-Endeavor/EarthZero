@@ -55,13 +55,16 @@ func validate(bytes: PackedByteArray) -> Dictionary:
 	if not keys_are(mesh, ["primitives"], ["name"]) or not mesh["primitives"] is Array or mesh["primitives"].size() != 1:
 		return {}
 	var primitive: Variant = mesh["primitives"][0]
-	if not keys_are(primitive, ["attributes"], ["mode","indices"]) or primitive.get("mode",4) != 4 or not keys_are(primitive["attributes"], ["POSITION"]) or primitive["attributes"]["POSITION"] != 0:
+	if not keys_are(primitive, ["attributes"], ["mode","indices"]) or primitive.get("mode",4) != 4 or not keys_are(primitive["attributes"], ["POSITION"], ["NORMAL","TEXCOORD_0"]) or primitive["attributes"]["POSITION"] != 0:
 		return {}
 	var indexed: bool = primitive.has("indices")
-	if indexed and not integer(primitive["indices"], 1, 1):
+	var attributes: Dictionary = primitive["attributes"]
+	var attribute_count := attributes.size()
+	var total_accessors := attribute_count + (1 if indexed else 0)
+	if indexed and not integer(primitive["indices"], attribute_count, attribute_count):
 		return {}
 	for key in ["bufferViews","accessors"]:
-		if not doc[key] is Array or doc[key].size() != (2 if indexed else 1):
+		if not doc[key] is Array or doc[key].size() != total_accessors:
 			return {}
 	var accessor: Variant = doc["accessors"][0]
 	if not keys_are(accessor, ["bufferView","componentType","count","type"], ["byteOffset","min","max"]) or accessor["bufferView"] != 0 or accessor["componentType"] != 5126 or accessor["type"] != "VEC3" or accessor.get("byteOffset",0) != 0:
@@ -72,7 +75,7 @@ func validate(bytes: PackedByteArray) -> Dictionary:
 	var expected := count * 12
 	var buffer: Variant = doc["buffers"][0]
 	var view: Variant = doc["bufferViews"][0]
-	if not keys_are(buffer, ["byteLength"]) or not integer(buffer["byteLength"], expected, binary_size) or binary_size - int(buffer["byteLength"]) > 3 or (not indexed and binary_size != expected):
+	if not keys_are(buffer, ["byteLength"]) or not integer(buffer["byteLength"], expected, binary_size) or binary_size - int(buffer["byteLength"]) > 3 :
 		return {}
 	if not keys_are(view, ["buffer","byteLength"], ["byteOffset","target"]) or view["buffer"] != 0 or view["byteLength"] != expected or view.get("byteOffset",0) != 0 or view.get("target",34962) != 34962:
 		return {}
@@ -84,21 +87,56 @@ func validate(bytes: PackedByteArray) -> Dictionary:
 		if not point.is_finite() or absf(point.x) > 100 or absf(point.y) > 100 or absf(point.z) > 100:
 			return {}
 		vertices[index] = point
+	var normals := PackedVector3Array()
+	var uvs := PackedVector2Array()
+	var next_accessor := 1
+	for semantic in ["NORMAL","TEXCOORD_0"]:
+		if not attributes.has(semantic):
+			continue
+		if not integer(attributes[semantic], next_accessor, next_accessor):
+			return {}
+		var components := 3 if semantic == "NORMAL" else 2
+		var length := count * components * 4
+		var aa: Variant = doc["accessors"][next_accessor]
+		var av: Variant = doc["bufferViews"][next_accessor]
+		if not keys_are(aa, ["bufferView","componentType","count","type"], ["byteOffset","min","max"]) or aa["bufferView"] != next_accessor or aa["componentType"] != 5126 or aa["count"] != count or aa["type"] != ("VEC3" if components == 3 else "VEC2") or aa.get("byteOffset",0) != 0:
+			return {}
+		if not keys_are(av, ["buffer","byteLength","byteOffset"], ["target"]) or av["buffer"] != 0 or av["byteLength"] != length or av["byteOffset"] != expected or av.get("target",34962) != 34962 or expected + length > int(buffer["byteLength"]):
+			return {}
+		for i in range(count):
+			var at := offset + 8 + expected + i * components * 4
+			var x := bytes.decode_float(at)
+			var y := bytes.decode_float(at+4)
+			if not is_finite(x) or not is_finite(y):
+				return {}
+			if components == 3:
+				var normal := Vector3(x,y,bytes.decode_float(at+8))
+				if not normal.is_finite() or absf(normal.length_squared()-1.0) > 0.02:
+					return {}
+				normals.append(normal.normalized())
+			else:
+				if absf(x) > 1000.0 or absf(y) > 1000.0:
+					return {}
+				uvs.append(Vector2(x,y))
+		expected += length
+		next_accessor += 1
 	if indexed:
-		var ia: Variant = doc["accessors"][1]
-		if not keys_are(ia, ["bufferView","componentType","count","type"], ["byteOffset","min","max"]) or ia["bufferView"] != 1 or ia["type"] != "SCALAR" or ia.get("byteOffset",0) != 0:
+		var ia: Variant = doc["accessors"][next_accessor]
+		if not keys_are(ia, ["bufferView","componentType","count","type"], ["byteOffset","min","max"]) or ia["bufferView"] != next_accessor or ia["type"] != "SCALAR" or ia.get("byteOffset",0) != 0:
 			return {}
 		if not integer(ia["count"], 3, MAX_INDICES) or int(ia["count"]) % 3 != 0 or (ia["componentType"] != 5121 and ia["componentType"] != 5123 and ia["componentType"] != 5125):
 			return {}
 		var width := 1 if ia["componentType"] == 5121 else (2 if ia["componentType"] == 5123 else 4)
 		var index_count := int(ia["count"])
 		var index_bytes := index_count * width
-		var iv: Variant = doc["bufferViews"][1]
+		var iv: Variant = doc["bufferViews"][next_accessor]
 		if not keys_are(iv, ["buffer","byteLength","byteOffset"], ["target"]) or iv["buffer"] != 0 or iv["byteLength"] != index_bytes or iv["byteOffset"] != expected or iv.get("target",34963) != 34963:
 			return {}
 		if int(buffer["byteLength"]) != expected + index_bytes:
 			return {}
 		var expanded := PackedVector3Array()
+		var expanded_normals := PackedVector3Array()
+		var expanded_uvs := PackedVector2Array()
 		expanded.resize(index_count)
 		for i in range(index_count):
 			var at := offset + 8 + expected + i * width
@@ -106,15 +144,23 @@ func validate(bytes: PackedByteArray) -> Dictionary:
 			if vertex_index >= count:
 				return {}
 			expanded[i] = vertices[vertex_index]
+			if not normals.is_empty():
+				expanded_normals.append(normals[vertex_index])
+			if not uvs.is_empty():
+				expanded_uvs.append(uvs[vertex_index])
 		vertices = expanded
+		normals = expanded_normals
+		uvs = expanded_uvs
 		count = index_count
+	elif int(buffer["byteLength"]) != expected:
+		return {}
 	for index in range(0, count, 3):
 		if (vertices[index+1]-vertices[index]).cross(vertices[index+2]-vertices[index]).length_squared() < 0.000000000001:
 			return {}
 	var context := HashingContext.new()
 	context.start(HashingContext.HASH_SHA256)
 	context.update(bytes)
-	return {"vertices": vertices, "sha256": context.finish().hex_encode(), "triangles": count / 3}
+	return {"vertices": vertices, "normals": normals, "uvs": uvs, "sha256": context.finish().hex_encode(), "triangles": count / 3}
 
 func read(path: String) -> Dictionary:
 	var file := FileAccess.open(path, FileAccess.READ)
@@ -131,11 +177,17 @@ func build(validated: Dictionary) -> MeshInstance3D:
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	# glTF counterclockwise winding; Godot uses clockwise.
+	var normals: PackedVector3Array = validated.get("normals", PackedVector3Array())
+	var uvs: PackedVector2Array = validated.get("uvs", PackedVector2Array())
 	for index in range(0, vertices.size(), 3):
-		surface.add_vertex(vertices[index])
-		surface.add_vertex(vertices[index+2])
-		surface.add_vertex(vertices[index+1])
-	surface.generate_normals()
+		for i in [index,index+2,index+1]:
+			if not normals.is_empty():
+				surface.set_normal(normals[i])
+			if not uvs.is_empty():
+				surface.set_uv(uvs[i])
+			surface.add_vertex(vertices[i])
+	if normals.is_empty():
+		surface.generate_normals()
 	var node := MeshInstance3D.new()
 	node.mesh = surface.commit()
 	return node
