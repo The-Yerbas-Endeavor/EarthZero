@@ -113,3 +113,6 @@ Baseline ab7a833 / CI 47192541932 passed. Added isolated revision-bound local st
 
 ## Community physical doors
 Baseline 7802e26 / CI 47192998309 passed. Added declarative fixed-size physical doors, obstruction/spawn checks and existing persistent community state, brief example and regression stage. Direct main delivery; new CI pending. No links, variable dimensions or physical desktop acceptance.
+
+## Linked community objects
+Direct main delivery: bf4dbee atomic state transactions; 7dfa212 and 6205a60 object/link validation; ca6c004 runtime; cdd70fd scene v4 import; 45374a2 numeric JSON import correction after Sandbox failure; 3369437 linked regression coverage; 5f91481 AI brief; 7c68db3 and d280922 linked save consistency and regression coverage. Final verified CI [47211582856](https://github.com/The-Yerbas-Endeavor/EarthZero/actions/runs/47211582856) passed at [d280922](https://github.com/The-Yerbas-Endeavor/EarthZero/commit/d280922414d7036f7aa506ef658a51b2ce5dc24d). Physical acceptance pending. No cross-revision save migration or arbitrary scripts.
