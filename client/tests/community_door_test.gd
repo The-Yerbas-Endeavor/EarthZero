@@ -46,6 +46,7 @@ func run() -> void:
 	restored.free()
 	ok = linked_test(directory) and ok
 	ok = puzzle_test(directory) and ok
+	ok = mission_test(directory) and ok
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(directory.path_join("library").path_join(id + ".json")))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(directory.path_join("library")))
@@ -171,6 +172,67 @@ func puzzle_test(directory: String) -> bool:
 	ok = restarted.travel(Catalog.EARTH) and restarted.reopen_creation(id) and restarted.community_switches[2].active and ok
 	restarted.player.position = Vector3(4,1,4)
 	ok = restarted.interact_community_switch() and not restarted.community_switches[1].active and not restarted.community_switches[2].active and restarted.community_switches[3].active and ok
+	restarted.free()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(directory.path_join("library").path_join(id + ".json")))
+	return ok
+
+func mission_test(directory: String) -> bool:
+	var scene: Dictionary = Brief.new().make("Research mission")["puzzle_example"]
+	scene["scene_version"] = 6
+	scene["mission"] = {"mission_id":"research","name":"Restore research station","description":"Restore both relays and open the door.","objectives":[{"objective_id":"relay_a","object_id":"relay_a","name":"Activate relay A","required_on":true},{"objective_id":"relay_b","object_id":"relay_b","name":"Activate relay B","required_on":true},{"objective_id":"access","object_id":"access","name":"Open access door","required_on":true}]}
+	var importer = Importer.new()
+	if importer.parse_bytes(JSON.stringify(scene).to_utf8_buffer()).is_empty():
+		return false
+	var bad := scene.duplicate(true)
+	bad["mission"]["objectives"][0]["object_id"] = "missing"
+	if not importer.parse_bytes(JSON.stringify(bad).to_utf8_buffer()).is_empty():
+		return false
+	bad = scene.duplicate(true)
+	bad["mission"]["objectives"][1]["objective_id"] = "relay_a"
+	if not importer.parse_bytes(JSON.stringify(bad).to_utf8_buffer()).is_empty():
+		return false
+	bad = scene.duplicate(true)
+	bad["mission"]["objectives"][0]["required_on"] = 1
+	if not importer.parse_bytes(JSON.stringify(bad).to_utf8_buffer()).is_empty():
+		return false
+	bad = scene.duplicate(true)
+	bad["mission"]["reward"] = "trusted_badge"
+	if not importer.parse_bytes(JSON.stringify(bad).to_utf8_buffer()).is_empty():
+		return false
+	var game = load("res://main.tscn").instantiate()
+	game.progress_directory = directory
+	game.library.directory = directory.path_join("library")
+	root.add_child(game)
+	var id: String = game.library.save_world("Research mission",scene,game.profile.data)
+	if id.is_empty() or not game.reopen_creation(id):
+		game.free()
+		return false
+	var inventory: Dictionary = game.inventory_items().duplicate(true)
+	var achievements: Array = game.achievement_entries().duplicate(true)
+	var ok: bool = game.community_mission_progress()["completed"] == 0 and game.journal_entries().size() == 5
+	game.player.position = Vector3(4,1,4)
+	ok = game.interact_community_switch() and game.community_mission_progress()["completed"] == 1 and ok
+	var path: String = game.community_state.path
+	game.free()
+	var restarted = load("res://main.tscn").instantiate()
+	restarted.progress_directory = directory
+	restarted.library.directory = directory.path_join("library")
+	root.add_child(restarted)
+	if not restarted.reopen_creation(id):
+		restarted.free()
+		return false
+	ok = restarted.community_mission_progress()["completed"] == 1 and ok
+	restarted.player.position = Vector3(4,1,-4)
+	ok = restarted.interact_community_switch() and restarted.community_mission_progress()["complete"] and ok
+	var journal: Array = restarted.journal_entries()
+	ok = journal.size() == 5 and journal[-1]["status"] == "Conditions met" and ok
+	ok = restarted.inventory_items() == inventory and restarted.achievement_entries() == achievements and ok
+	ok = restarted.travel(Catalog.EARTH) and restarted.community_mission_progress().is_empty() and restarted.journal_entries().size() == 4 and ok
+	ok = restarted.reopen_creation(id) and restarted.community_mission_progress()["complete"] and ok
+	restarted.player.position = Vector3(4,1,4)
+	ok = restarted.interact_community_switch() and not restarted.community_mission_progress()["complete"] and ok
+	ok = restarted.preview_scene(scene) and restarted.community_mission_progress()["completed"] == 0 and restarted.community_state == null and ok
 	restarted.free()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(directory.path_join("library").path_join(id + ".json")))
