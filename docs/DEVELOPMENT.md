@@ -1,0 +1,23 @@
+# Development and continuity
+## Operating constraints
+Local-first, target $20/month software/AI subscription, no purchases or compute rentals, no mandatory paid API, no autonomous background development. Use existing hardware and free tools. The owner prefers interactive GitHub connector development and often merges verified PRs directly. "Continue" means advance the next practical milestone, not repeat a plan. Avoid unnecessary questions.
+
+## Workflow
+1. Read AGENTS.md, HANDOFF.md, current task docs and code. Verify live main, open PRs, branch heads, reviews and CI; do not assume checkpoint refs are current.
+2. Make bounded changes on a feature branch. Reuse existing PR for fixes; avoid duplicate branches/PRs. Preserve identity, save data, compatibility, controls and previous functionality.
+3. Add regression tests for accepted and rejected inputs. Update docs alongside behavior and record limitations. No bypassing tests, suppressing errors or weakening validation for convenience.
+4. Push reviewed changes; record commit, PR, CI URLs. Check workflows for exact head, inspect failed job logs and correct root cause before rerunning. Do not merge unverified changes. Draft PRs may be used while evidence is incomplete. Do not intentionally trigger paid automated reviews; repository automation settings may independently trigger them.
+5. Distinguish actual desktop acceptance from automated/headless testing. Do not assert an action succeeded unless verified. Update living HANDOFF.md and history with current state and next action, including outstanding work and exact evidence.
+6. When continuity degrades, provide a fresh-chat prompt pointing to repository docs. Never rely exclusively on conversational memory.
+
+## Test environment
+Godot 4.4.1 stable pinned in .github/workflows/client.yml; keep compatibility unless intentionally upgraded. Desktop has previously reported 4.7.2. From repo root:
+```sh
+godot --path client
+godot --headless --path client --script res://tests/glb_test.gd
+godot --headless --path client --quit-after 120
+```
+Use actual installed executable. Run all relevant CI tests: profile, scene, capability/travel, brief, import, library, package, controls, gateway selection, avatar, GLB and launch smoke. Check exit codes and SCRIPT ERROR / ERROR: logs, including headless tests; preserve existing checks. Some earlier corrupt-profile tests emitted expected parse diagnostics; investigate rather than blanket-ignore. Historical GLB issues: numeric JSON indices needed explicit validation; indexed normal/UV fixture allocation fixed to index_start + 3 * width. PR #19 adds optional real Blender test, see BLENDER_EXPORT_TEST.md on that branch until merged.
+
+## Safety and acceptance
+Untrusted worlds/assets: bound sizes, geometry, textures, offsets, indices, finite values, references, spawn conditions, dependency hashes, licensing, paths and resource use. No arbitrary scripts, shaders, native code or automatic external fetch. Validate before state mutation, preserve original data and identities, reject unsupported required capabilities. Hashes are not authenticity or legal clearance. Future work includes strict duplicate-key JSON, filesystem and archive hardening, signatures, cumulative resource budgets and isolated processing.
