@@ -50,6 +50,11 @@ func prepare_scene(scene: Dictionary, title: String) -> Dictionary:
 			device.build(entry)
 			switches[i] = device
 			continue
+		if entry["capability"] == "interaction.npc":
+			var npc = preload("res://community_npc.gd").new()
+			root.add_child(npc)
+			npc.build(entry)
+			continue
 		var marker := Label3D.new()
 		marker.text = "[E] " + entry["name"]
 		marker.position = loader.vec(entry["position"]) + Vector3(0,1.5,0)
