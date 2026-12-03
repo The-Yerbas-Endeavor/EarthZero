@@ -94,7 +94,9 @@ func validate(bytes: PackedByteArray) -> Dictionary:
 	for key in ["scenes","nodes","meshes","buffers"]:
 		if not doc[key] is Array or doc[key].size() != 1:
 			return {}
-	if not keys_are(doc["scenes"][0], ["nodes"]):
+	if not keys_are(doc["scenes"][0], ["nodes"], ["name"]):
+		return {}
+	if doc["scenes"][0].has("name") and not doc["scenes"][0]["name"] is String:
 		return {}
 	var scene_nodes: Variant = doc["scenes"][0]["nodes"]
 	if not scene_nodes is Array or scene_nodes.size() != 1 or not integer(scene_nodes[0], 0, 0):

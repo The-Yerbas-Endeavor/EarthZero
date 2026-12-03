@@ -4,6 +4,10 @@ import pathlib
 import sys
 
 def main():
+    try:
+        import numpy
+    except ImportError as exc:
+        raise SystemExit("Blender Python requires NumPy for GLB export. On Ubuntu install python3-numpy and verify import numpy inside Blender.") from exc
     args = sys.argv[sys.argv.index("--") + 1:]
     if len(args) != 1:
         raise SystemExit("Expected one output GLB path")
