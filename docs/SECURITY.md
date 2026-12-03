@@ -1,0 +1,2 @@
+# Security
+Treat external data as untrusted. G0 validates metadata only and rejects archives, scripts and asset references. Bound input size, reject duplicate JSON keys and unknown fields. Do not execute imported data. Future archive import must reject traversal, absolute paths, symlinks, decompression bombs and unsupported content. Runtime resource limits and authenticated creator attribution remain future work.

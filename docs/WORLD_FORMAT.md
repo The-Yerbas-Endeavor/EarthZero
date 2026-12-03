@@ -1,0 +1,2 @@
+# EZWF — reconstructed draft 0.1
+G0 accepts only a UTF-8 JSON world manifest, at most 64 KiB, conforming to schemas/world.schema.json. It describes metadata only; no asset imports, archives or scripts are supported yet. World identifiers and creator identifiers are UUIDs; display names are mutable. Capabilities must be explicitly supported. Version 1 is experimental; migration and asset integrity rules remain to be defined.
