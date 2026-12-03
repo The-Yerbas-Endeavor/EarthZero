@@ -46,6 +46,8 @@ var interactions: Array = []
 var community_switches: Dictionary = {}
 const CommunityState = preload("res://community_state_store.gd")
 var community_state: RefCounted
+const CommunityMission = preload("res://community_mission.gd")
+var community_mission: Dictionary = {}
 var prompt: Label
 var message: Label
 var message_time := 0.0
@@ -290,6 +292,7 @@ func activate_world(id: String, next: Dictionary) -> bool:
 	interactions = next["interactions"]
 	community_switches = next.get("switches",{})
 	community_state = next.get("community_state")
+	community_mission = next.get("mission",{})
 	if community_state != null:
 		for index in community_switches:
 			community_switches[index].active = community_state.current(index)
@@ -329,6 +332,18 @@ func refresh_mission() -> void:
 		recovery.rebuild_markers(mission_markers, world_id)
 	if is_instance_valid(mission_label):
 		mission_label.text = recovery.objective(world_id) + "\n" + commissioning.objective(recovery,environmental_state)
+		if not community_mission.is_empty():
+			var progress := community_mission_progress()
+			mission_label.text = "%s: %d/%d objectives%s" % [progress["name"],progress["completed"],progress["total"]," — Complete" if progress["complete"] else ""]
+
+func community_mission_progress() -> Dictionary:
+	if community_mission.is_empty():
+		return {}
+	var states := {}
+	for index in community_switches:
+		if interactions[index].has("object_id"):
+			states[interactions[index]["object_id"]] = community_switches[index].active
+	return CommunityMission.new().progress(community_mission,states)
 
 func interact_mission() -> bool:
 	var before: Dictionary = progression.snapshot(recovery)
@@ -518,7 +533,14 @@ func inventory_items() -> Dictionary:
 	return result
 
 func journal_entries() -> Array:
-	return Journal.entries(recovery,environmental_state,item_store)
+	var records: Array = Journal.entries(recovery,environmental_state,item_store)
+	var progress := community_mission_progress()
+	if not progress.is_empty():
+		var lines := PackedStringArray()
+		for objective in progress["objectives"]:
+			lines.append(("[x] " if objective["complete"] else "[ ] ") + objective["name"])
+		records.append({"id":"community." + world_id + "." + progress["mission_id"],"name":progress["name"],"world":"Community world (local)","status":"Conditions met" if progress["complete"] else "Active","progress":"%d/%d objectives" % [progress["completed"],progress["total"]],"next":progress["description"] + "\n" + "\n".join(lines)})
+	return records
 
 func achievement_entries() -> Array:
 	return Achievements.entries(recovery,progression,environmental_state,item_store)
@@ -705,6 +727,8 @@ func interact_community_switch() -> bool:
 		if i != index:
 			community_switches[i].active = changes[i]
 			community_switches[i].refresh()
+	if not community_mission.is_empty():
+		refresh_mission()
 	message_time = 6.0
 	return true
 
