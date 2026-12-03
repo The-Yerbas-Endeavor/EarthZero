@@ -58,6 +58,25 @@ func fixture(indexed: bool = false, component: int = 5123, attributes: bool = fa
 				bytes.encode_u32(at,i)
 	return bytes
 
+func reordered(bytes: PackedByteArray, invalid: bool = false) -> PackedByteArray:
+	var length := bytes.decode_u32(12)
+	var doc: Dictionary = JSON.parse_string(bytes.slice(20,20+length).get_string_from_utf8())
+	var accessors: Array = doc["accessors"]
+	doc["accessors"] = [accessors[3],accessors[2],accessors[0],accessors[1]]
+	doc["meshes"][0]["primitives"][0]["indices"] = 0
+	doc["meshes"][0]["primitives"][0]["attributes"] = {"POSITION":2,"NORMAL":3,"TEXCOORD_0":1}
+	if invalid:
+		doc["bufferViews"][0]["byteOffset"] = 1000000
+	var json := JSON.stringify(doc).to_utf8_buffer()
+	while json.size() % 4 != 0:
+		json.append(32)
+	var output := bytes.slice(0,20)
+	output.append_array(json)
+	output.append_array(bytes.slice(20+length))
+	output.encode_u32(8,output.size())
+	output.encode_u32(12,json.size())
+	return output
+
 func _initialize() -> void:
 	call_deferred("run")
 
@@ -116,8 +135,15 @@ func run() -> void:
 		if not loader.validate(rich).is_empty():
 			printerr("Zero normal accepted")
 			ok = false
+	var changed: Dictionary = loader.validate(reordered(fixture(true,5123,true)))
+	if changed.is_empty() or changed["vertices"] != result["vertices"]:
+		printerr("Reordered accessors rejected")
+		ok = false
+	if not loader.validate(reordered(fixture(true,5123,true),true)).is_empty():
+		printerr("Out-of-bounds buffer accepted")
+		ok = false
 	if ok:
-		print("Static, indexed, normal and UV GLB tests passed")
+		print("Static, indexed, normal, UV and reordered GLB tests passed")
 	else:
 		printerr("Malformed GLB rejection test failed")
 	quit(0 if ok else 1)

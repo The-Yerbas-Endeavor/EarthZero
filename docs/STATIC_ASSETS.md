@@ -3,3 +3,6 @@ GLB 2.0 with one JSON and one embedded BIN chunk; one scene/node/mesh/primitive;
 
 ## Vertex attributes
 Optional float32 NORMAL (unit vectors within tolerance) and TEXCOORD_0 (finite, bounded UVs) are supported, with one tightly packed accessor per attribute. Order remains POSITION, optional NORMAL, optional TEXCOORD_0, optional indices. Imported normals and UVs survive index expansion and mesh construction; normals are generated if absent. Textures, arbitrary buffer layouts, and general Blender export compatibility remain unsupported.
+
+## Flexible layouts
+Accessor references may be reordered; buffer views support bounded offsets and aligned vertex strides. This supersedes the fixed-order restriction above. Synthetic reordered and invalid-offset tests added. Real Blender exports, transforms, materials and textures are not yet verified or generally supported.

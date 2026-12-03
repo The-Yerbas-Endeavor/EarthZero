@@ -19,6 +19,27 @@ func keys_are(value: Variant, required: Array, optional: Array = []) -> bool:
 			return false
 	return true
 
+func layout(doc: Dictionary, a: Dictionary, count: int, width: int, target: int, limit: int) -> Dictionary:
+	if not keys_are(a,["bufferView","componentType","count","type"],["byteOffset","min","max"]) or not integer(a["bufferView"],0,doc["bufferViews"].size()-1):
+		return {}
+	var v: Variant = doc["bufferViews"][int(a["bufferView"])]
+	if not keys_are(v,["buffer","byteLength"],["byteOffset","target","byteStride"]) or v["buffer"] != 0 or v.get("target",target) != target:
+		return {}
+	if not integer(v.get("byteOffset",0),0,limit) or not integer(v["byteLength"],1,limit) or not integer(a.get("byteOffset",0),0,limit):
+		return {}
+	var start := int(v.get("byteOffset",0))
+	var length := int(v["byteLength"])
+	var relative := int(a.get("byteOffset",0))
+	var stride := width
+	if v.has("byteStride"):
+		if target != 34962 or not integer(v["byteStride"],width,252) or int(v["byteStride"]) % 4 != 0:
+			return {}
+		stride = int(v["byteStride"])
+	var alignment := 4 if target == 34962 else width
+	if relative % alignment != 0 or (start+relative) % alignment != 0 or start+length > limit or relative+(count-1)*stride+width > length:
+		return {}
+	return {"start":start+relative,"stride":stride}
+
 func validate(bytes: PackedByteArray) -> Dictionary:
 	if bytes.size() < 28 or bytes.size() > MAX_BYTES or bytes.decode_u32(0) != 0x46546c67 or bytes.decode_u32(4) != 2 or bytes.decode_u32(8) != bytes.size():
 		return {}
@@ -55,105 +76,97 @@ func validate(bytes: PackedByteArray) -> Dictionary:
 	if not keys_are(mesh, ["primitives"], ["name"]) or not mesh["primitives"] is Array or mesh["primitives"].size() != 1:
 		return {}
 	var primitive: Variant = mesh["primitives"][0]
-	if not keys_are(primitive, ["attributes"], ["mode","indices"]) or primitive.get("mode",4) != 4 or not keys_are(primitive["attributes"], ["POSITION"], ["NORMAL","TEXCOORD_0"]) or primitive["attributes"]["POSITION"] != 0:
+	if not keys_are(primitive, ["attributes"], ["mode","indices"]) or primitive.get("mode",4) != 4 or not keys_are(primitive["attributes"], ["POSITION"], ["NORMAL","TEXCOORD_0"]):
 		return {}
 	var indexed: bool = primitive.has("indices")
 	var attributes: Dictionary = primitive["attributes"]
-	var attribute_count := attributes.size()
-	var total_accessors := attribute_count + (1 if indexed else 0)
-	if indexed and not integer(primitive["indices"], attribute_count, attribute_count):
+	var total := attributes.size() + (1 if indexed else 0)
+	if not doc["accessors"] is Array or doc["accessors"].size() != total or not doc["bufferViews"] is Array or doc["bufferViews"].is_empty() or doc["bufferViews"].size() > total:
 		return {}
-	for key in ["bufferViews","accessors"]:
-		if not doc[key] is Array or doc[key].size() != total_accessors:
+	var references: Array = attributes.values()
+	if indexed:
+		references.append(primitive["indices"])
+	var seen: Array = []
+	for ref in references:
+		if not integer(ref,0,total-1) or seen.has(int(ref)):
 			return {}
-	var accessor: Variant = doc["accessors"][0]
-	if not keys_are(accessor, ["bufferView","componentType","count","type"], ["byteOffset","min","max"]) or accessor["bufferView"] != 0 or accessor["componentType"] != 5126 or accessor["type"] != "VEC3" or accessor.get("byteOffset",0) != 0:
-		return {}
-	if not integer(accessor["count"], 3, MAX_VERTICES) or (not indexed and int(accessor["count"]) % 3 != 0):
-		return {}
-	var count := int(accessor["count"])
-	var expected := count * 12
+		seen.append(int(ref))
 	var buffer: Variant = doc["buffers"][0]
-	var view: Variant = doc["bufferViews"][0]
-	if not keys_are(buffer, ["byteLength"]) or not integer(buffer["byteLength"], expected, binary_size) or binary_size - int(buffer["byteLength"]) > 3 :
+	if not keys_are(buffer,["byteLength"]) or not integer(buffer["byteLength"],1,binary_size) or binary_size-int(buffer["byteLength"]) > 3:
 		return {}
-	if not keys_are(view, ["buffer","byteLength"], ["byteOffset","target"]) or view["buffer"] != 0 or view["byteLength"] != expected or view.get("byteOffset",0) != 0 or view.get("target",34962) != 34962:
+	var limit := int(buffer["byteLength"])
+	var pos_access: Variant = doc["accessors"][int(attributes["POSITION"])]
+	if not pos_access is Dictionary or not integer(pos_access.get("count"),3,MAX_VERTICES):
+		return {}
+	var count := int(pos_access["count"])
+	if not indexed and count % 3 != 0:
 		return {}
 	var vertices := PackedVector3Array()
-	vertices.resize(count)
-	for index in range(count):
-		var pos := offset + 8 + index * 12
-		var point := Vector3(bytes.decode_float(pos), bytes.decode_float(pos+4), bytes.decode_float(pos+8))
-		if not point.is_finite() or absf(point.x) > 100 or absf(point.y) > 100 or absf(point.z) > 100:
-			return {}
-		vertices[index] = point
 	var normals := PackedVector3Array()
 	var uvs := PackedVector2Array()
-	var next_accessor := 1
-	for semantic in ["NORMAL","TEXCOORD_0"]:
+	for semantic in ["POSITION","NORMAL","TEXCOORD_0"]:
 		if not attributes.has(semantic):
 			continue
-		if not integer(attributes[semantic], next_accessor, next_accessor):
+		var components := 2 if semantic == "TEXCOORD_0" else 3
+		var a: Variant = doc["accessors"][int(attributes[semantic])]
+		if not a is Dictionary or a.get("componentType") != 5126 or a.get("count") != count or a.get("type") != ("VEC2" if components == 2 else "VEC3"):
 			return {}
-		var components := 3 if semantic == "NORMAL" else 2
-		var length := count * components * 4
-		var aa: Variant = doc["accessors"][next_accessor]
-		var av: Variant = doc["bufferViews"][next_accessor]
-		if not keys_are(aa, ["bufferView","componentType","count","type"], ["byteOffset","min","max"]) or aa["bufferView"] != next_accessor or aa["componentType"] != 5126 or aa["count"] != count or aa["type"] != ("VEC3" if components == 3 else "VEC2") or aa.get("byteOffset",0) != 0:
-			return {}
-		if not keys_are(av, ["buffer","byteLength","byteOffset"], ["target"]) or av["buffer"] != 0 or av["byteLength"] != length or av["byteOffset"] != expected or av.get("target",34962) != 34962 or expected + length > int(buffer["byteLength"]):
+		var span := layout(doc,a,count,components*4,34962,limit)
+		if span.is_empty():
 			return {}
 		for i in range(count):
-			var at := offset + 8 + expected + i * components * 4
+			var at: int = offset+8+span["start"]+i*span["stride"]
 			var x := bytes.decode_float(at)
 			var y := bytes.decode_float(at+4)
 			if not is_finite(x) or not is_finite(y):
 				return {}
-			if components == 3:
-				var normal := Vector3(x,y,bytes.decode_float(at+8))
-				if not normal.is_finite() or absf(normal.length_squared()-1.0) > 0.02:
-					return {}
-				normals.append(normal.normalized())
-			else:
-				if absf(x) > 1000.0 or absf(y) > 1000.0:
+			if components == 2:
+				if absf(x)>1000.0 or absf(y)>1000.0:
 					return {}
 				uvs.append(Vector2(x,y))
-		expected += length
-		next_accessor += 1
+			else:
+				var point := Vector3(x,y,bytes.decode_float(at+8))
+				if not point.is_finite():
+					return {}
+				if semantic == "POSITION":
+					if absf(point.x)>100 or absf(point.y)>100 or absf(point.z)>100:
+						return {}
+					vertices.append(point)
+				else:
+					if absf(point.length_squared()-1.0)>0.02:
+						return {}
+					normals.append(point.normalized())
 	if indexed:
-		var ia: Variant = doc["accessors"][next_accessor]
-		if not keys_are(ia, ["bufferView","componentType","count","type"], ["byteOffset","min","max"]) or ia["bufferView"] != next_accessor or ia["type"] != "SCALAR" or ia.get("byteOffset",0) != 0:
+		var ia: Variant = doc["accessors"][int(primitive["indices"])]
+		if not ia is Dictionary or ia.get("type") != "SCALAR" or not integer(ia.get("count"),3,MAX_INDICES):
 			return {}
-		if not integer(ia["count"], 3, MAX_INDICES) or int(ia["count"]) % 3 != 0 or (ia["componentType"] != 5121 and ia["componentType"] != 5123 and ia["componentType"] != 5125):
+		var component: Variant = ia.get("componentType")
+		if component != 5121 and component != 5123 and component != 5125:
 			return {}
-		var width := 1 if ia["componentType"] == 5121 else (2 if ia["componentType"] == 5123 else 4)
+		var width := 1 if component == 5121 else (2 if component == 5123 else 4)
 		var index_count := int(ia["count"])
-		var index_bytes := index_count * width
-		var iv: Variant = doc["bufferViews"][next_accessor]
-		if not keys_are(iv, ["buffer","byteLength","byteOffset"], ["target"]) or iv["buffer"] != 0 or iv["byteLength"] != index_bytes or iv["byteOffset"] != expected or iv.get("target",34963) != 34963:
+		if index_count % 3 != 0:
 			return {}
-		if int(buffer["byteLength"]) != expected + index_bytes:
+		var span := layout(doc,ia,index_count,width,34963,limit)
+		if span.is_empty():
 			return {}
 		var expanded := PackedVector3Array()
 		var expanded_normals := PackedVector3Array()
 		var expanded_uvs := PackedVector2Array()
-		expanded.resize(index_count)
 		for i in range(index_count):
-			var at := offset + 8 + expected + i * width
-			var vertex_index: int = bytes[at] if width == 1 else (bytes.decode_u16(at) if width == 2 else bytes.decode_u32(at))
-			if vertex_index >= count:
+			var at: int = offset+8+span["start"]+i*span["stride"]
+			var idx: int = bytes[at] if width == 1 else (bytes.decode_u16(at) if width == 2 else bytes.decode_u32(at))
+			if idx >= count:
 				return {}
-			expanded[i] = vertices[vertex_index]
+			expanded.append(vertices[idx])
 			if not normals.is_empty():
-				expanded_normals.append(normals[vertex_index])
+				expanded_normals.append(normals[idx])
 			if not uvs.is_empty():
-				expanded_uvs.append(uvs[vertex_index])
+				expanded_uvs.append(uvs[idx])
 		vertices = expanded
 		normals = expanded_normals
 		uvs = expanded_uvs
 		count = index_count
-	elif int(buffer["byteLength"]) != expected:
-		return {}
 	for index in range(0, count, 3):
 		if (vertices[index+1]-vertices[index]).cross(vertices[index+2]-vertices[index]).length_squared() < 0.000000000001:
 			return {}
