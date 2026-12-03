@@ -13,7 +13,7 @@ func parse_bytes(bytes: PackedByteArray) -> Dictionary:
 		return {}
 	var scene: Variant = parser.data
 	var loader = Loader.new()
-	if not loader.validate(scene) or scene["scene_version"] != 2:
+	if not loader.validate(scene) or not scene["scene_version"] in [2,4]:
 		return {}
 	# Require a clear spawn and a supporting surface no more than 4 m below.
 	var spawn := loader.vec(scene["spawn"])
