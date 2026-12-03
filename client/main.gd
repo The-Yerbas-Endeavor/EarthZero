@@ -23,6 +23,7 @@ var world_id := ""
 var world_title: Label
 var creation_panel: AcceptDialog
 var library_panel: AcceptDialog
+var asset_panel: AcceptDialog
 var library = preload("res://local_library.gd").new()
 var preview_data: Dictionary = {}
 var local_world := false
@@ -70,7 +71,7 @@ func _ready() -> void:
 	camera.current = true
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	var label := Label.new()
-	label.text = "GENESIS | WASD move • Shift run • Space jump • Esc release mouse • E interact • F7 library"
+	label.text = "GENESIS | WASD move • Shift run • Space jump • Esc release mouse • E interact • F7 worlds • F8 assets"
 	if profile.load_or_create():
 		label.text += "\n%s | EZ-ID: %s" % [profile.data["display_name"], profile.data["player_id"]]
 	else:
@@ -99,12 +100,22 @@ func _ready() -> void:
 	library_panel.open_requested.connect(open_creation)
 	library_panel.package_import_requested.connect(import_package)
 	library_panel.package_export_requested.connect(export_package)
+	asset_panel = preload("res://asset_panel.gd").new()
+	ui.add_child(asset_panel)
+	asset_panel.profile = profile.data
+	asset_panel.visibility_changed.connect(restore_controller_capture)
 	menu = AcceptDialog.new()
 	menu.title = "Earth Zero — Menu"
 	menu.ok_button_text = "Resume"
 	var return_button := Button.new()
 	return_button.text = "Return to Earth Zero"
-	menu.add_child(return_button)
+	var menu_layout := VBoxContainer.new()
+	menu.add_child(menu_layout)
+	menu_layout.add_child(return_button)
+	var assets_button := Button.new()
+	assets_button.text = "Private asset library"
+	menu_layout.add_child(assets_button)
+	assets_button.pressed.connect(func(): menu.hide(); open_assets())
 	ui.add_child(menu)
 	return_button.pressed.connect(return_home)
 	menu.confirmed.connect(resume_play)
@@ -245,8 +256,14 @@ func gateway_travel(id: String) -> void:
 	else:
 		gateway_panel.status.text = "Destination unavailable. Your current world is unchanged."
 
+func open_assets() -> void:
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	asset_panel.refresh()
+	asset_panel.popup_centered()
+	asset_panel.items.grab_focus()
+
 func restore_controller_capture() -> void:
-	if gamepad_mode and not creation_panel.visible and not library_panel.visible and not menu.visible and not gateway_panel.visible:
+	if gamepad_mode and not creation_panel.visible and not library_panel.visible and not menu.visible and not gateway_panel.visible and not asset_panel.visible:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func resume_play() -> void:
@@ -264,7 +281,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		gamepad_mode = true
 	elif event is InputEventKey or event is InputEventMouseButton:
 		gamepad_mode = false
-	if creation_panel.visible or library_panel.visible or menu.visible or gateway_panel.visible:
+	if creation_panel.visible or library_panel.visible or menu.visible or gateway_panel.visible or asset_panel.visible:
+		return
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F8:
+		open_assets()
 		return
 	if event.is_action_pressed("ez_menu"):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -306,7 +326,7 @@ func _physics_process(delta: float) -> void:
 	if not is_instance_valid(player):
 		return
 	var direction := Vector3.ZERO
-	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and not menu.visible and not gateway_panel.visible and not library_panel.visible and not creation_panel.visible:
+	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and not menu.visible and not gateway_panel.visible and not library_panel.visible and not creation_panel.visible and not asset_panel.visible:
 		var movement := Input.get_vector("ez_left", "ez_right", "ez_forward", "ez_back")
 		direction = pivot.basis * Vector3(movement.x, 0, movement.y)
 		var look := Input.get_vector("ez_look_left", "ez_look_right", "ez_look_up", "ez_look_down")
@@ -318,7 +338,7 @@ func _physics_process(delta: float) -> void:
 	player.velocity.z = direction.z * speed
 	if not player.is_on_floor():
 		player.velocity.y -= 9.8 * delta
-	elif Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and Input.is_action_just_pressed("ez_jump") and not menu.visible and not gateway_panel.visible and not library_panel.visible and not creation_panel.visible:
+	elif Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and Input.is_action_just_pressed("ez_jump") and not menu.visible and not gateway_panel.visible and not library_panel.visible and not creation_panel.visible and not asset_panel.visible:
 		player.velocity.y = 5.0
 	player.move_and_slide()
 	avatar.animate_motion(delta, player.get_real_velocity(), player.is_on_floor())
