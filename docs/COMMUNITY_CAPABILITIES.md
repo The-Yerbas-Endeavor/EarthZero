@@ -15,3 +15,6 @@ Scene v5 extends v4 links to allow up to eight switches per local door. Door sta
 
 ## Community missions (scene v6)
 Scene v6 adds one mission with 1–16 objectives referencing distinct local switches or doors. Live progress is derived from device states; saved completion is latched in the same atomic device transaction, survives resets and restarts, and remains scoped to player, world and scene revision. Sandbox completion is temporary. The active-world HUD and journal show progress separately from historical completion. No trusted achievements or inventory grants. Exported AI mission example and regression suite passed CI 47220992839 at 996eadd. Desktop acceptance pending.
+
+## Community NPCs (scene v7)
+Scene v7 adds static procedural NPCs, 1–8 dialogue lines per branch (240 characters each), optional active/completed mission branches and a dedicated conversation dialog. Branch offsets are session-local and independent; historical mission completion selects completed dialogue even after puzzle resets. Characters cannot execute scripts or grant rewards. AI creation brief includes a validated NPC example. Interface and exported-example regressions passed CI 47224943908 at 2700106. Desktop visual and physical controller acceptance pending.
