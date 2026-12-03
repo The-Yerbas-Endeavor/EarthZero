@@ -1,24 +1,33 @@
 # Earth Zero — Genesis
 
-Working title; one evolving universe, no sequel. A community-built virtual universe with optional bring-your-own AI, portable worlds and persistent identity. No time travel in current scope.
+Working title; one evolving universe, no sequel. A community-built virtual universe with optional bring-your-own AI, portable worlds and persistent identity. Entertainment first. No time travel in current scope.
+
+## Start here — development continuity
+
+- [Living handoff](docs/HANDOFF.md): checkpoint, exact resume action and known limitations.
+- [Development rules](AGENTS.md) and [workflow](docs/DEVELOPMENT.md).
+- [Development history](docs/DEVELOPMENT_HISTORY.md): milestone evidence.
+- [Architecture](docs/ARCHITECTURE.md) and [founding specification](docs/FOUNDATION.md).
+- [Static GLB asset profile](docs/STATIC_ASSETS.md) and [world packages](docs/WORLD_PACKAGES.md).
+
+Always verify live GitHub state; documentation checkpoints may lag active branches.
 
 ## Development
-Install Godot 4 (standard edition) from https://godotengine.org/download/linux/ and Git. Clone this repository and run `godot --path client` (use the installed executable name). No paid API or server required.
+Install Godot 4 (standard edition) from https://godotengine.org/download/linux/ and Git. Clone this repository and run `godot --path client` (use installed executable name). CI pins Godot 4.4.1 stable. No paid API or server required.
+
+## Current Genesis functionality
+Playable local inhabitant with persistent UUID, founding and Frontier worlds, interactions, gateway travel, external AI creation briefs, validated JSON sandbox imports, persistent private world library, experimental portable .ezw packages, unified gateway, controller input and temporary procedural explorer avatar. Restricted GLB geometry, normals, UV and basic PBR material parsing/mesh construction are implemented but not exposed through an asset UI. Real Blender compatibility is an active development task. No multiplayer, globally authenticated identity or independent network hosting yet. No project license selected in the prior README; public visibility alone does not grant reuse rights.
 
 ## Controls
-WASD move, Shift run, Space jump, mouse orbit, Escape release mouse, click recapture.
-
-## Status
-Genesis starter is experimental. Local identity is not authenticated. Portable world loading, validation, AI creation and multiplayer are future milestones. No license selected yet; public visibility does not grant reuse rights.
-
-## Roadmap
-G0 repository and specifications; G1 playable inhabitant; G2 portable founding world; G3 gateways; G4 AI briefs and validated imports; G5 externally created playable world.
-
-## Controller (experimental)
-Godot standardized gamepad mapping: left stick movement, right stick camera, Cross/A jump, Square/X interact, L3 held sprint, Triangle/Y library, Options/Menu opens resume/return menu. Keyboard and mouse remain supported. Default stick deadzone 0.2. Physical DualSense/Xbox testing and complete controller-only dialog navigation remain pending. Text entry and file pickers may require keyboard/mouse.
+WASD / left stick movement; mouse / right stick camera; Space / Cross or A jump; Shift / held L3 sprint; E / Square or X interact; F7 / Triangle or Y library; Options/Menu game menu. Escape releases mouse; click recaptures. Default stick deadzone 0.2. PS5-style controller gameplay verified by owner; Xbox hardware and full controller-only dialog navigation remain unverified. Text entry and file pickers may require keyboard/mouse.
 
 ## Universal Gateway
-Approach a bundled gateway and interact (E or Square/X). The destination picker lists other bundled worlds and validated local library worlds. D-pad up/down selects, Cross/A travels, Circle/B cancels. Keyboard and mouse remain supported. Failed destinations preserve the current world. F6 or the controller return menu exits private worlds. PS5-style controller gameplay was reported working by the project owner on December 2, 2026; the new gateway dialog still needs hardware acceptance testing.
+Approach a bundled gateway and interact. Destination picker lists other bundled worlds and validated local library worlds. D-pad up/down selects, Cross/A travels, Circle/B cancels. Failed destinations preserve current world. F6 or controller return menu exits private worlds. Hardware acceptance of new gateway dialog remains pending.
 
 ## Genesis Avatar
-The original procedural low-poly explorer replaces the visual capsule without changing character collision, camera, identity or world travel. Idle, walk, run and airborne poses are driven by actual player motion. This is a temporary rigid-part humanoid, not a skinned skeletal model; imported character models, customization and animation retargeting remain future work. No third-party asset dependencies.
+Original procedural low-poly explorer replaces visual capsule without changing collision, camera, identity or travel. Idle, walk, run and airborne poses are motion-driven. Temporary rigid-part humanoid, not a skinned skeletal model. Desktop visual acceptance remains pending; imported characters, customization and retargeting are future work.
+
+## Roadmap
+Real Blender export compatibility, portable asset profile, Universal Asset Library, model placement, world asset references, small polished missions, AI-assisted creation and eventual multiplayer/independent hosting. See living handoff for the next actual task.
+
+One universe. No sequel. Build small. Design for infinity.
