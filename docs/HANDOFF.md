@@ -2,6 +2,12 @@
 
 Updated 2026-12-02 Pacific / 2026-12-03 UTC. This is a checkpoint, not a live GitHub status feed. Verify current refs, open PRs and CI before writing; later merges supersede this snapshot.
 
+## Current owner direction — read before visual work
+
+Hyperrealism is required from the beginning, including Genesis/Earth Zero and Frontier. Start with very small environments; prioritize fidelity over scope. The shipped skyline is a **temporary stylized prototype, not accepted target art**. Read [VISUAL_DIRECTION.md](VISUAL_DIRECTION.md). “Minimal frames” has not yet been clarified as scene scope versus a frame-rate constraint; do not invent an FPS requirement.
+
+Latest verified main before this direction update: [0010205](https://github.com/The-Yerbas-Endeavor/EarthZero/commit/0010205b43e48b30e41212a4a9b783ee3029fcee), Genesis CI [47055446289](https://github.com/The-Yerbas-Endeavor/EarthZero/actions/runs/47055446289) passed. This amendment changes documentation, not rendering or gameplay.
+
 ## Bundled background milestone (2026-12-02 Pacific)
 
 Original reusable sky/horizon art now integrates with Earth Zero and Frontier. See [WORLD_BACKGROUNDS.md](WORLD_BACKGROUNDS.md) for code paths, reuse, tests and desktop limitations. All 15 self-contained Godot 4.4.1 tests, launch smoke, asset-profile export, Python tests and manifests passed locally. Desktop gameplay captures inspected on 4.4.1 and 4.7.2; shader-cache/sky cleanup diagnostics remain documented, and physical playthrough/low-end performance are not verified. No gameplay JSON, import format or mission behavior changed. Delivered in [7166699](https://github.com/The-Yerbas-Endeavor/EarthZero/commit/716669970ab6c5b135d7ffced176e6f9b01ef5d3); Genesis CI [47055224791](https://github.com/The-Yerbas-Endeavor/EarthZero/actions/runs/47055224791) passed all stages, including background, gateway, Frontier mission and launch smoke.
@@ -12,7 +18,7 @@ Original reusable sky/horizon art now integrates with Earth Zero and Frontier. S
 - Previous verified main: 5f83ed8612b32175111dc3dd40b645819884dda6 (PR #26 Frontier Recovery merged; existing CI run 47051650181 passed, mission-specific test was not yet wired into CI).
 - Owner directive: beta development pushes directly to main, no new branches or PRs. Unified CI from PR #25 passed run 47050915564.
 - Owner verified both GLB regression suite and original Blender export at branch commit 3a4df433636363b12e8481651219c507b64efe6e, Godot 4.7.2. Original SHA-256 b1e33bcd3e0f7f213732e2661bbd09c8f7e03e0c35637794dadc9aabf090e7c5; Blender 5.0.1 / NumPy 2.3.5. See BLENDER_EXPORT_TEST.md. Visual acceptance pending.
-- Next action: desktop playthrough of both backgrounds and Frontier Recovery, investigate documented desktop renderer diagnostics, then and persistent mission progression/inventory. Asset panel regression and desktop acceptance remain outstanding. No licensing or world asset references yet.
+- Next action: implement a tiny realistic Genesis arrival slice and Frontier slice per VISUAL_DIRECTION.md; inspect actual gameplay views and measure frame time. Investigate documented desktop renderer diagnostics. Preserve travel/Frontier mission behavior. Physical playthrough, asset panel regression, persistent mission progression/inventory, licensing and world asset references remain outstanding.
 - Check for other open PRs, changes since checkpoint, failed CI and review findings. Do not duplicate PR #19 or restart completed work. Documentation may have advanced main without changing runtime.
 - PR #18 reported successful workflows 47045375710, 47045381337, 47045381371. Synthetic tests are not proof of real Blender compatibility.
 

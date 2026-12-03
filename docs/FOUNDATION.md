@@ -36,3 +36,6 @@ Desktop client, persistent local identity, playable 3D environment, movement and
 Time travel, butterfly effects, historical reconstruction, massive multiplayer, autonomous civilizations, cross-engine runtime, advanced economy and VR/AR.
 
 Build small. Design for infinity.
+
+## Owner visual-direction amendment — 2026-12-02 Pacific
+Hyperrealism is the visual target from the beginning, including the Genesis arrival space and Frontier. Begin with very small environments; prioritize fidelity over size. Earlier prototype geometry is not the accepted art direction. This amendment supplements the historical founding draft; see [VISUAL_DIRECTION.md](VISUAL_DIRECTION.md).

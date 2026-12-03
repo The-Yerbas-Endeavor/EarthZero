@@ -10,3 +10,6 @@ Make small tested changes, add regression tests, push actual code and documentat
 
 ## Beta delivery policy (owner directive, 2026-12-02 Pacific)
 Push directly to main in small coherent commits; do not create feature branches or pull requests unless the owner explicitly changes this policy. Check current main and unified Genesis CI before each milestone, preserve existing changes, and fix failed CI before advancing. Prefer atomic commits containing code, tests, and documentation. Existing branches are not to be deleted automatically. Do not force-push or bypass branch protection.
+
+## Visual direction (owner directive, 2026-12-02 Pacific)
+Hyperrealism is the visual target from the beginning, including Genesis/Earth Zero and Frontier. Start with very small environments; reduce scope before visual fidelity. Stylized/low-poly runtime assets are temporary prototypes, not accepted target art. Read docs/VISUAL_DIRECTION.md before visual work. Preserve local-first constraints and measure performance; do not equate passing CI with visual acceptance.

@@ -2,6 +2,10 @@
 
 Working title; one evolving universe, no sequel. A community-built virtual universe with optional bring-your-own AI, portable worlds and persistent identity. Entertainment first. No time travel in current scope.
 
+## Visual direction
+
+Hyperrealism is the target from the beginning, including Genesis/Earth Zero and Frontier. Start with very small environments and prioritize visual fidelity over area. Current box worlds, procedural skyline and explorer are temporary prototypes, not accepted target art. See [visual direction](docs/VISUAL_DIRECTION.md) for the next small realistic slice and acceptance requirements.
+
 ## Start here — development continuity
 
 - [Living handoff](docs/HANDOFF.md): checkpoint, exact resume action and known limitations.

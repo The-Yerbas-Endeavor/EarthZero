@@ -1,6 +1,10 @@
-# Bundled world test backgrounds
+# Bundled world test backgrounds — temporary stylized prototype
 
-`client/world_background.gd` is original procedural client art: a complete horizon of tapered ivory towers, garden terraces, three solar rings, and two layers of low-poly hills. Earth Zero uses a turquoise morning palette; Frontier uses a peach/lavender horizon and taller spires. Native ProceduralSkyMaterial, ordinary materials and restrained depth fog work with GL Compatibility. No downloaded art, textures, custom shaders, paid services or new dependencies are required. Source is covered by the repository license.
+`client/world_background.gd` is original procedural client art: a complete horizon of tapered ivory towers, garden terraces, three solar rings, and two layers of low-poly hills. Earth Zero uses a turquoise morning palette; Frontier uses a peach/lavender horizon and taller spires. Native ProceduralSkyMaterial, ordinary materials and restrained depth fog work with GL Compatibility. No downloaded art, textures, custom shaders, paid services or new dependencies are required. No repository-wide license has been selected; do not infer a redistribution license from public visibility. No third-party art was added.
+
+## Owner direction supersedes this prototype
+
+The owner requires hyperrealism from the beginning, with very small Genesis/Earth Zero and Frontier environments. This skyline is stylized and does not meet that target. It is retained as a functional testing prototype; its successful tests and captures are not final visual acceptance. Next work follows [VISUAL_DIRECTION.md](VISUAL_DIRECTION.md), prioritizing a small realistic slice over more decorative geometry.
 
 ## Integration and reuse
 

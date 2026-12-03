@@ -27,3 +27,6 @@ Godot 4 is the initial runtime, not a permanent requirement. Universal specifica
 
 ## Scope and sequence
 Target $20/month software/AI budget; free/open-source tools, no required paid APIs, compute rentals or purchases. Local-first small tested increments. Immediate work: real Blender exporter evidence, bounded compatibility profile, local asset identity/storage, preview and placement, portable references. Deliver small polished missions in parallel with foundations rather than indefinitely postponing entertainment. Later community creation, skeletal avatars and independent hosting. Time travel, butterfly effects, autonomous civilizations, massive multiplayer, advanced economies, VR/AR and cross-engine execution are deferred.
+
+## Rendering direction — owner amendment, 2026-12-02
+Hyperrealism is required as the initial visual target for Genesis/Earth Zero and Frontier. Deliver very small realistic slices before enlarging environments. The current GL Compatibility renderer, bounded box scenes and restricted untextured GLB profile describe implementation limits, not the final aesthetic. Evaluate realistic lighting/material needs without weakening portable-world security or introducing a giant pipeline. See [VISUAL_DIRECTION.md](VISUAL_DIRECTION.md).

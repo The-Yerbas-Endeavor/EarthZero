@@ -24,3 +24,6 @@ Untrusted worlds/assets: bound sizes, geometry, textures, offsets, indices, fini
 
 ## Unified CI
 Genesis CI is the single Actions workflow. It runs all Python unit tests, manifest validation, pinned Godot tests, asset checks and launch smoke checks sequentially in one job. Triggers: pushes to main, pull requests, and manual dispatch; superseded runs for the same PR/ref are canceled. Feature branch pushes without a PR do not automatically run CI. If branch protection still requires retired workflow checks, the repository administrator must update those requirements to the unified check after verification. Keep future CI stages in this workflow.
+
+## Visual milestone policy
+Follow [VISUAL_DIRECTION.md](VISUAL_DIRECTION.md): hyperrealism from Genesis onward, very small initial environments, scope reduced before fidelity. Existing stylized graphics are prototypes. Require actual in-engine visual evidence and measured performance; CI success alone does not approve art. No FPS target has been established.
