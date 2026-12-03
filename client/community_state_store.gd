@@ -11,6 +11,7 @@ var writable := false
 var error_message := ""
 var allowed: Dictionary = {}
 var states: Dictionary = {}
+var links: Dictionary = {}
 
 func load_for(profile: Dictionary, world_id: String, scene_hash: String, entries: Array, directory: String) -> bool:
 	owner = ""
@@ -21,6 +22,7 @@ func load_for(profile: Dictionary, world_id: String, scene_hash: String, entries
 	error_message = ""
 	allowed = {}
 	states = {}
+	links = {}
 	var pattern := RegEx.new()
 	pattern.compile("^[0-9a-f]{64}$")
 	if not Profile.new().valid(profile) or not Library.new().uuid_ok(world_id) or Catalog.WORLDS.has(world_id) or world_id == Catalog.SANDBOX or pattern.search(scene_hash) == null:
@@ -29,9 +31,18 @@ func load_for(profile: Dictionary, world_id: String, scene_hash: String, entries
 	owner = profile["player_id"]
 	world = world_id
 	revision = scene_hash
+	var objects := {}
 	for i in range(entries.size()):
 		if entries[i]["capability"] in ["interaction.switch","interaction.door"]:
+			if entries[i].has("object_id"):
+				objects[entries[i]["object_id"]] = i
 			allowed[key_for(i)] = entries[i]["initial_on"]
+	for i in range(entries.size()):
+		if entries[i].has("target_id"):
+			if not objects.has(entries[i]["target_id"]):
+				error_message = "Invalid community state link."
+				return false
+			links[key_for(i)] = key_for(objects[entries[i]["target_id"]])
 	path = directory.path_join("community-state-" + owner + "-" + world + "-" + revision + ".json")
 	if not FileAccess.file_exists(path):
 		writable = true
@@ -51,13 +62,17 @@ func load_for(profile: Dictionary, world_id: String, scene_hash: String, entries
 	return true
 
 func key_for(index: int) -> String:
-	return "switch." + str(index) # Historical key prefix retained for all boolean devices.
+	return "switch." + str(index) # Retain existing revision-local save keys.
 
 func valid(record: Variant) -> bool:
 	if not record is Dictionary or record.size() != 5 or record.get("version") != 1 or record.get("player_id") != owner or record.get("world_id") != world or record.get("scene_sha256") != revision or not record.get("states") is Dictionary:
 		return false
 	for key in record["states"]:
 		if not allowed.has(key) or not record["states"][key] is bool:
+			return false
+	for source in links:
+		var target: String = links[source]
+		if record["states"].get(source,allowed[source]) != record["states"].get(target,allowed[target]):
 			return false
 	return true
 
