@@ -6,7 +6,20 @@ func supports(id: Variant, version: Variant) -> bool:
 	return id is String and VERSIONS.has(id) and (version is int or version is float) and version == VERSIONS[id]
 
 func validate_interaction(entry: Variant, scene_version: int) -> bool:
-	if not entry is Dictionary or entry.size() != 5:
+	if not entry is Dictionary:
+		return false
+	if scene_version == 4 and entry.get("capability") in ["interaction.switch","interaction.door"]:
+		if not object_id_ok(entry.get("object_id")):
+			return false
+		var linked: bool = entry.has("target_id")
+		if linked and (entry["capability"] != "interaction.switch" or not object_id_ok(entry["target_id"])):
+			return false
+		if entry.size() != (7 if linked else 6):
+			return false
+		for field in ["capability","version","position","name","initial_on","object_id"]:
+			if not entry.has(field):
+				return false
+	elif entry.size() != 5:
 		return false
 	if not supports(entry.get("capability"), entry.get("version")):
 		return false
@@ -20,7 +33,7 @@ func validate_interaction(entry: Variant, scene_version: int) -> bool:
 		return scene_version >= 2 and entry.get("initial_on") is bool
 	if entry["capability"] == "interaction.switch":
 		return scene_version >= 2 and entry.get("initial_on") is bool
-	if scene_version < 3:
+	if scene_version != 3:
 		return false
 	var destination: Variant = entry.get("destination")
 	if not destination is String:
@@ -39,3 +52,10 @@ func nearest(entries: Array, position: Vector3, radius: float = 3.0) -> Dictiona
 			best = entry
 			distance = d
 	return best
+
+func object_id_ok(value: Variant) -> bool:
+	if not value is String or value.length() < 1 or value.length() > 32:
+		return false
+	var pattern := RegEx.new()
+	pattern.compile("^[a-z][a-z0-9_-]{0,31}$")
+	return pattern.search(value) != null
