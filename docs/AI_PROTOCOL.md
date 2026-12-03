@@ -1,2 +1,2 @@
 # AI protocol implementation status
-See [EZ-AI](EZ-AI.md) for the founding draft. Structured briefs and agent integration remain planned for G4. No agent permissions or executable imports are implemented.
+See [EZ-AI](EZ-AI.md) for the founding draft. G4.1 adds an interactive Creation Laboratory dialog and manual JSON brief export. The brief contains the objective, scene v2 example, limits and permitted message capability. No identity or credentials are exported. The laboratory UI is currently bound to the trusted Earth Zero landmark; a reusable terminal capability is future work. Import, Sandbox preview, attribution, assignment IDs and direct agent connections are not implemented yet. No paid API is required.
