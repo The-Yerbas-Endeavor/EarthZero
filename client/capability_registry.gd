@@ -8,7 +8,7 @@ func supports(id: Variant, version: Variant) -> bool:
 func validate_interaction(entry: Variant, scene_version: int) -> bool:
 	if not entry is Dictionary:
 		return false
-	if scene_version in [4,5,6,7] and entry.get("capability") in ["interaction.switch","interaction.door"]:
+	if scene_version in [4,5,6,7,8] and entry.get("capability") in ["interaction.switch","interaction.door"]:
 		if not object_id_ok(entry.get("object_id")):
 			return false
 		var linked: bool = entry.has("target_id")
@@ -19,8 +19,10 @@ func validate_interaction(entry: Variant, scene_version: int) -> bool:
 		for field in ["capability","version","position","name","initial_on","object_id"]:
 			if not entry.has(field):
 				return false
-	elif entry.get("capability") == "interaction.npc" and entry.has("mission_dialogue"):
-		if entry.size() != 6:
+	elif entry.get("capability") == "interaction.npc":
+		if entry.size() != 5 + int(entry.has("mission_dialogue")) + int(entry.has("choice")):
+			return false
+		if entry.has("choice") and scene_version != 8:
 			return false
 	elif entry.size() != 5:
 		return false
@@ -30,7 +32,7 @@ func validate_interaction(entry: Variant, scene_version: int) -> bool:
 	if not title is String or title.length() == 0 or title.length() > 64:
 		return false
 	if entry["capability"] == "interaction.npc":
-		if scene_version != 7:
+		if scene_version != 7 and scene_version != 8:
 			return false
 		if not dialogue_ok(entry.get("dialogue")):
 			return false
