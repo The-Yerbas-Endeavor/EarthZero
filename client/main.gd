@@ -374,7 +374,7 @@ func community_mission_progress() -> Dictionary:
 	for index in community_switches:
 		if interactions[index].has("object_id"):
 			states[interactions[index]["object_id"]] = community_switches[index].active
-	var result := CommunityMission.new().progress(community_mission,states)
+	var result := CommunityMission.new().progress(community_mission,states,community_state.decisions if community_state != null else preview_decisions)
 	result["ever_completed"] = community_state != null and community_state.mission_completed
 	return result
 
@@ -794,6 +794,7 @@ func choose_npc_option(definition: Dictionary, option_id: String) -> bool:
 		preview_decisions[id] = option_id
 	else:
 		return false
+	refresh_mission()
 	npc_panel_line.text = option["response"]
 	for button in npc_choice_buttons:
 		button.hide()
