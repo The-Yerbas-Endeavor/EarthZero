@@ -43,10 +43,21 @@ func validate(value: Variant) -> bool:
 				var choice_id: String = entry["choice"]["choice_id"]
 				if choice_ids.has(choice_id) or choice_ids.size() >= 16:
 					return false
-				choice_ids[choice_id] = true
+				choice_ids[choice_id] = entry["choice"]
 			if entry.has("mission_dialogue") and not value.has("mission"):
 				return false
-		if version == 4 or version == 5 or version == 6 or version == 7:
+		for entry in interactions:
+			if entry.has("decision_dialogue"):
+				if version != 8 or entry["capability"] != "interaction.npc":
+					return false
+				var branch: Dictionary = entry["decision_dialogue"]
+				var id: String = branch["choice_id"]
+				if not choice_ids.has(id):
+					return false
+				for option_id in branch["options"]:
+					if Choice.new().resolve(choice_ids[id],option_id).is_empty():
+						return false
+		if version == 4 or version == 5 or version == 6 or version == 7 or version == 8:
 			var objects := {}
 			var controlled := {}
 			for entry in interactions:
