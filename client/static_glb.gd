@@ -3,6 +3,7 @@ extends RefCounted
 ## Does not execute Godot's generic glTF importer or allocate GPU resources.
 const MAX_BYTES = 2097152
 const MAX_VERTICES = 30000
+const MAX_INDICES = 30000
 
 func integer(value: Variant, low: int, high: int) -> bool:
 	return (value is int or value is float) and is_finite(float(value)) and value >= low and value <= high and floor(float(value)) == float(value)
@@ -40,7 +41,7 @@ func validate(bytes: PackedByteArray) -> Dictionary:
 		return {}
 	if not keys_are(doc["asset"], ["version"], ["generator"]) or doc["asset"]["version"] != "2.0" or doc["scene"] != 0:
 		return {}
-	for key in ["scenes","nodes","meshes","buffers","bufferViews","accessors"]:
+	for key in ["scenes","nodes","meshes","buffers"]:
 		if not doc[key] is Array or doc[key].size() != 1:
 			return {}
 	if not keys_are(doc["scenes"][0], ["nodes"]):
@@ -54,18 +55,24 @@ func validate(bytes: PackedByteArray) -> Dictionary:
 	if not keys_are(mesh, ["primitives"], ["name"]) or not mesh["primitives"] is Array or mesh["primitives"].size() != 1:
 		return {}
 	var primitive: Variant = mesh["primitives"][0]
-	if not keys_are(primitive, ["attributes"], ["mode"]) or primitive.get("mode",4) != 4 or not keys_are(primitive["attributes"], ["POSITION"]) or primitive["attributes"]["POSITION"] != 0:
+	if not keys_are(primitive, ["attributes"], ["mode","indices"]) or primitive.get("mode",4) != 4 or not keys_are(primitive["attributes"], ["POSITION"]) or primitive["attributes"]["POSITION"] != 0:
 		return {}
+	var indexed: bool = primitive.has("indices")
+	if indexed and not integer(primitive["indices"], 1, 1):
+		return {}
+	for key in ["bufferViews","accessors"]:
+		if not doc[key] is Array or doc[key].size() != (2 if indexed else 1):
+			return {}
 	var accessor: Variant = doc["accessors"][0]
 	if not keys_are(accessor, ["bufferView","componentType","count","type"], ["byteOffset","min","max"]) or accessor["bufferView"] != 0 or accessor["componentType"] != 5126 or accessor["type"] != "VEC3" or accessor.get("byteOffset",0) != 0:
 		return {}
-	if not integer(accessor["count"], 3, MAX_VERTICES) or int(accessor["count"]) % 3 != 0:
+	if not integer(accessor["count"], 3, MAX_VERTICES) or (not indexed and int(accessor["count"]) % 3 != 0):
 		return {}
 	var count := int(accessor["count"])
 	var expected := count * 12
 	var buffer: Variant = doc["buffers"][0]
 	var view: Variant = doc["bufferViews"][0]
-	if not keys_are(buffer, ["byteLength"]) or buffer["byteLength"] != expected or binary_size != expected:
+	if not keys_are(buffer, ["byteLength"]) or not integer(buffer["byteLength"], expected, binary_size) or binary_size - int(buffer["byteLength"]) > 3 or (not indexed and binary_size != expected):
 		return {}
 	if not keys_are(view, ["buffer","byteLength"], ["byteOffset","target"]) or view["buffer"] != 0 or view["byteLength"] != expected or view.get("byteOffset",0) != 0 or view.get("target",34962) != 34962:
 		return {}
@@ -77,6 +84,30 @@ func validate(bytes: PackedByteArray) -> Dictionary:
 		if not point.is_finite() or absf(point.x) > 100 or absf(point.y) > 100 or absf(point.z) > 100:
 			return {}
 		vertices[index] = point
+	if indexed:
+		var ia: Variant = doc["accessors"][1]
+		if not keys_are(ia, ["bufferView","componentType","count","type"], ["byteOffset","min","max"]) or ia["bufferView"] != 1 or ia["type"] != "SCALAR" or ia.get("byteOffset",0) != 0:
+			return {}
+		if not integer(ia["count"], 3, MAX_INDICES) or int(ia["count"]) % 3 != 0 or (ia["componentType"] != 5121 and ia["componentType"] != 5123 and ia["componentType"] != 5125):
+			return {}
+		var width := 1 if ia["componentType"] == 5121 else (2 if ia["componentType"] == 5123 else 4)
+		var index_count := int(ia["count"])
+		var index_bytes := index_count * width
+		var iv: Variant = doc["bufferViews"][1]
+		if not keys_are(iv, ["buffer","byteLength","byteOffset"], ["target"]) or iv["buffer"] != 0 or iv["byteLength"] != index_bytes or iv["byteOffset"] != expected or iv.get("target",34963) != 34963:
+			return {}
+		if int(buffer["byteLength"]) != expected + index_bytes:
+			return {}
+		var expanded := PackedVector3Array()
+		expanded.resize(index_count)
+		for i in range(index_count):
+			var at := offset + 8 + expected + i * width
+			var vertex_index: int = bytes[at] if width == 1 else (bytes.decode_u16(at) if width == 2 else bytes.decode_u32(at))
+			if vertex_index >= count:
+				return {}
+			expanded[i] = vertices[vertex_index]
+		vertices = expanded
+		count = index_count
 	for index in range(0, count, 3):
 		if (vertices[index+1]-vertices[index]).cross(vertices[index+2]-vertices[index]).length_squared() < 0.000000000001:
 			return {}
