@@ -6,7 +6,8 @@ Updated 2026-12-02 Pacific / 2026-12-03 UTC. This is a checkpoint, not a live Gi
 - Repository: https://github.com/The-Yerbas-Endeavor/EarthZero
 - Main at checkpoint: 50a7d2a25d2cf5ce30b8b92892d726befbc16b14; PR #19 merged at df0d46d354ed40446f903f304dadb56081c4475e; permanent documentation now on main.
 - Corrective branch genesis/blender-scene-metadata: allows optional string scene name, with regression tests. Verify live PR and CI.
-- Next action: retest original Blender export at /tmp/tmp.udRJPv9vcs/triangle.glb on corrected code; SHA-256 b1e33bcd3e0f7f213732e2661bbd09c8f7e03e0c35637794dadc9aabf090e7c5. Blender 5.0.1 / NumPy 2.3.5 / Godot 4.7.2; export succeeded, original importer rejected named scene. See BLENDER_EXPORT_TEST.md. Visual acceptance pending.
+- Owner verified both GLB regression suite and original Blender export at branch commit 3a4df433636363b12e8481651219c507b64efe6e, Godot 4.7.2. Original SHA-256 b1e33bcd3e0f7f213732e2661bbd09c8f7e03e0c35637794dadc9aabf090e7c5; Blender 5.0.1 / NumPy 2.3.5. See BLENDER_EXPORT_TEST.md. Visual acceptance pending.
+- Next action: verify corrective PR CI, merge only after checks pass, then establish machine-readable restricted asset compatibility profile, followed by local asset storage. Preserve original asset bytes and all existing validation.
 - Check for other open PRs, changes since checkpoint, failed CI and review findings. Do not duplicate PR #19 or restart completed work. Documentation may have advanced main without changing runtime.
 - PR #18 reported successful workflows 47045375710, 47045381337, 47045381371. Synthetic tests are not proof of real Blender compatibility.
 
