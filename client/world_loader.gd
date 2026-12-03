@@ -26,8 +26,8 @@ func validate(value: Variant) -> bool:
 	if version == 1:
 		if value.size() != 3:
 			return false
-	elif version == 2 or version == 3 or version == 4 or version == 5 or version == 6:
-		if value.size() != (5 if version == 6 else 4):
+	elif version == 2 or version == 3 or version == 4 or version == 5 or version == 6 or version == 7:
+		if value.size() != (5 if version == 6 or (version == 7 and value.has("mission")) else 4):
 			return false
 		var interactions: Variant = value.get("interactions")
 		if not interactions is Array or interactions.size() > 64:
@@ -35,7 +35,7 @@ func validate(value: Variant) -> bool:
 		for entry in interactions:
 			if not registry.validate_interaction(entry, int(version)) or not vector_ok(entry.get("position"), -100.0, 100.0):
 				return false
-		if version == 4 or version == 5 or version == 6:
+		if version == 4 or version == 5 or version == 6 or version == 7:
 			var objects := {}
 			var controlled := {}
 			for entry in interactions:
@@ -61,7 +61,7 @@ func validate(value: Variant) -> bool:
 					all_on = all_on and initial
 				if objects[target]["initial_on"] != all_on:
 					return false
-			if version == 6 and not Mission.new().valid(value.get("mission"),objects):
+			if (version == 6 or (version == 7 and value.has("mission"))) and not Mission.new().valid(value.get("mission"),objects):
 				return false
 		# Never spawn or respawn inside either possible panel position or its sweep.
 		if not vector_ok(value.get("spawn"), -100.0, 100.0):
