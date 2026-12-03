@@ -48,6 +48,7 @@ func run() -> void:
 	ok = puzzle_test(directory) and ok
 	ok = mission_test(directory) and ok
 	ok = npc_test(directory) and ok
+	ok = npc_mission_test(directory) and ok
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(directory.path_join("library").path_join(id + ".json")))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(directory.path_join("library")))
@@ -294,4 +295,65 @@ func npc_test(directory: String) -> bool:
 	game.player.position = Vector3(-4,1,4)
 	ok = game.interact_community_npc() and game.message.text.contains("Welcome, traveler.") and ok
 	game.free()
+	return ok
+
+func npc_mission_test(directory: String) -> bool:
+	var scene: Dictionary = Brief.new().make("NPC mission")["mission_example"]
+	scene["scene_version"] = 7
+	scene["interactions"].append({"capability":"interaction.npc","version":1,"position":[-4,1,4],"name":"Research guide","dialogue":["Welcome.","Find the relays."],"mission_dialogue":{"active":["One relay online.","Keep going."],"completed":["Station restored.","Thank you."]}})
+	var importer = Importer.new()
+	if importer.parse_bytes(JSON.stringify(scene).to_utf8_buffer()).is_empty():
+		return false
+	for invalid in [{},{"unknown":["Invalid"]},{"active":[]},{"completed":[1]}]:
+		var bad := scene.duplicate(true)
+		bad["interactions"][-1]["mission_dialogue"] = invalid
+		if not importer.parse_bytes(JSON.stringify(bad).to_utf8_buffer()).is_empty():
+			return false
+	var bad := scene.duplicate(true)
+	bad.erase("mission")
+	if not importer.parse_bytes(JSON.stringify(bad).to_utf8_buffer()).is_empty():
+		return false
+	var game = load("res://main.tscn").instantiate()
+	game.progress_directory = directory
+	game.library.directory = directory.path_join("library")
+	root.add_child(game)
+	var id: String = game.library.save_world("NPC mission",scene,game.profile.data)
+	if id.is_empty() or not game.reopen_creation(id):
+		game.free()
+		return false
+	game.player.position = Vector3(-4,1,4)
+	var ok: bool = game.interact_community_npc() and game.message.text.contains("Welcome.")
+	game.player.position = Vector3(4,1,4)
+	ok = game.interact_community_switch() and ok
+	game.player.position = Vector3(-4,1,4)
+	ok = game.interact_community_npc() and game.message.text.contains("One relay online.") and ok
+	ok = game.interact_community_npc() and game.message.text.contains("Keep going.") and ok
+	game.player.position = Vector3(4,1,4)
+	ok = game.interact_community_switch() and ok
+	game.player.position = Vector3(-4,1,4)
+	ok = game.interact_community_npc() and game.message.text.contains("Find the relays.") and ok
+	game.player.position = Vector3(4,1,4)
+	ok = game.interact_community_switch() and ok
+	game.player.position = Vector3(4,1,-4)
+	ok = game.interact_community_switch() and game.community_mission_progress()["ever_completed"] and ok
+	game.player.position = Vector3(-4,1,4)
+	ok = game.interact_community_npc() and game.message.text.contains("Station restored.") and ok
+	game.player.position = Vector3(4,1,4)
+	ok = game.interact_community_switch() and not game.community_mission_progress()["complete"] and ok
+	game.player.position = Vector3(-4,1,4)
+	ok = game.interact_community_npc() and game.message.text.contains("Thank you.") and ok
+	var path: String = game.community_state.path
+	game.free()
+	var restarted = load("res://main.tscn").instantiate()
+	restarted.progress_directory = directory
+	restarted.library.directory = directory.path_join("library")
+	root.add_child(restarted)
+	if not restarted.reopen_creation(id):
+		restarted.free()
+		return false
+	restarted.player.position = Vector3(-4,1,4)
+	ok = restarted.interact_community_npc() and restarted.message.text.contains("Station restored.") and ok
+	restarted.free()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(directory.path_join("library").path_join(id + ".json")))
 	return ok
