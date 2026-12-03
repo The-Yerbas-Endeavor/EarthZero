@@ -23,5 +23,28 @@ func _initialize() -> void:
 	if loader.validate(bad):
 		quit(1)
 		return
-	print("Scene tests passed")
+	bad = scene.duplicate(true)
+	bad["interactions"][0]["capability"] = "execute.script"
+	if loader.validate(bad):
+		quit(1)
+		return
+	bad = scene.duplicate(true)
+	bad["interactions"][0]["version"] = 99
+	if loader.validate(bad):
+		quit(1)
+		return
+	var registry = preload("res://capability_registry.gd").new()
+	if registry.nearest(scene["interactions"], Vector3(0,1,-20)).get("name") != "Universal Gateway":
+		quit(1)
+		return
+	if not registry.nearest(scene["interactions"], Vector3(90,90,90)).is_empty():
+		quit(1)
+		return
+	bad = scene.duplicate(true)
+	bad.erase("interactions")
+	bad["scene_version"] = 1
+	if not loader.validate(bad):
+		quit(1)
+		return
+	print("Scene and capability tests passed")
 	quit(0)

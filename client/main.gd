@@ -5,6 +5,12 @@ var pivot: Node3D
 var arm: SpringArm3D
 var pitch := -0.25
 var spawn := Vector3(0,2,0)
+var interactions: Array = []
+var prompt: Label
+var message: Label
+var message_time := 0.0
+const Registry = preload("res://capability_registry.gd")
+var registry = Registry.new()
 const WorldLoader = preload("res://world_loader.gd")
 var profile = preload("res://player_profile.gd").new()
 
@@ -28,6 +34,15 @@ func _ready() -> void:
 		get_tree().quit(1)
 		return
 	spawn = loader.vec(scene["spawn"])
+	interactions = scene.get("interactions", [])
+	for entry in interactions:
+		var marker := Label3D.new()
+		marker.text = "[E] " + entry["name"]
+		marker.position = loader.vec(entry["position"]) + Vector3(0,1.5,0)
+		marker.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		marker.font_size = 48
+		marker.pixel_size = 0.01
+		add_child(marker)
 	player = CharacterBody3D.new()
 	add_child(player)
 	player.position = spawn
@@ -53,7 +68,7 @@ func _ready() -> void:
 	camera.current = true
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	var label := Label.new()
-	label.text = "GENESIS | WASD move • Shift run • Space jump • Esc release mouse"
+	label.text = "GENESIS | WASD move • Shift run • Space jump • Esc release mouse • E interact"
 	if profile.load_or_create():
 		label.text += "\n%s | EZ-ID: %s" % [profile.data["display_name"], profile.data["player_id"]]
 	else:
@@ -63,9 +78,22 @@ func _ready() -> void:
 	add_child(ui)
 	ui.add_child(label)
 	label.position = Vector2(16,16)
+	prompt = Label.new()
+	ui.add_child(prompt)
+	prompt.position = Vector2(16,72)
+	message = Label.new()
+	ui.add_child(message)
+	message.position = Vector2(16,102)
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
+	if not is_instance_valid(player):
+		return
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_E and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		var target := registry.nearest(interactions, player.position)
+		if not target.is_empty():
+			message.text = target["message"]
+			message_time = 6.0
+	elif event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	elif event is InputEventMouseButton and event.pressed:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -90,6 +118,11 @@ func _physics_process(delta: float) -> void:
 	elif Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and Input.is_physical_key_pressed(KEY_SPACE):
 		player.velocity.y = 5.0
 	player.move_and_slide()
+	var target := registry.nearest(interactions, player.position)
+	prompt.text = "" if target.is_empty() else "Press E — " + target["name"]
+	message_time = maxf(0.0, message_time - delta)
+	if message_time == 0.0:
+		message.text = ""
 	if player.position.y < -15:
 		player.position = spawn
 		player.velocity = Vector3.ZERO

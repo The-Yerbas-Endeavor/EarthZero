@@ -2,6 +2,8 @@ extends RefCounted
 ## Experimental bounded declarative scene subset. No external resources or scripts.
 const MAX_BYTES = 131072
 const MAX_BLOCKS = 256
+const Registry = preload("res://capability_registry.gd")
+var registry = Registry.new()
 
 func vector_ok(value: Variant, low: float, high: float) -> bool:
 	if not value is Array or value.size() != 3:
@@ -15,7 +17,24 @@ func vec(value: Array) -> Vector3:
 	return Vector3(float(value[0]), float(value[1]), float(value[2]))
 
 func validate(value: Variant) -> bool:
-	if not value is Dictionary or value.size() != 3 or value.get("scene_version") != 1:
+	if not value is Dictionary:
+		return false
+	var version: Variant = value.get("scene_version")
+	if not (version is int or version is float):
+		return false
+	if version == 1:
+		if value.size() != 3:
+			return false
+	elif version == 2:
+		if value.size() != 4:
+			return false
+		var interactions: Variant = value.get("interactions")
+		if not interactions is Array or interactions.size() > 64:
+			return false
+		for entry in interactions:
+			if not registry.validate_message(entry) or not vector_ok(entry.get("position"), -100.0, 100.0):
+				return false
+	else:
 		return false
 	if not vector_ok(value.get("spawn"), -100.0, 100.0):
 		return false

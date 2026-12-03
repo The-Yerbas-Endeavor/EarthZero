@@ -1,2 +1,2 @@
 # Capability implementation status
-See [EZ-CAP](EZ-CAP.md) for the founding draft. G0 requires an empty capabilities array; the planned Genesis capabilities are not yet implemented as a portable registry. Unknown capabilities fail closed.
+See [EZ-CAP](EZ-CAP.md) for the founding draft. The experimental G2 scene v2 runtime registry supports interaction.message v1: a bounded plain-text message triggered by a nearby player pressing E (3 m radius). Unknown capability IDs and versions fail closed. Registry code is trusted client code, never imported. No dynamic registration, permissions, dependency negotiation or arbitrary execution. G0 metadata manifest capability arrays still remain empty. Scene v1 remains supported.
