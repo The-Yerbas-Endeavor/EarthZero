@@ -20,9 +20,9 @@ func validate_interaction(entry: Variant, scene_version: int) -> bool:
 			if not entry.has(field):
 				return false
 	elif entry.get("capability") == "interaction.npc":
-		if entry.size() != 5 + int(entry.has("mission_dialogue")) + int(entry.has("choice")):
+		if entry.size() != 5 + int(entry.has("mission_dialogue")) + int(entry.has("choice")) + int(entry.has("decision_dialogue")):
 			return false
-		if entry.has("choice") and scene_version != 8:
+		if (entry.has("choice") or entry.has("decision_dialogue")) and scene_version != 8:
 			return false
 	elif entry.size() != 5:
 		return false
@@ -42,6 +42,18 @@ func validate_interaction(entry: Variant, scene_version: int) -> bool:
 				return false
 			for key in branches:
 				if not key in ["active","completed"] or not dialogue_ok(branches[key]):
+					return false
+		if entry.has("decision_dialogue"):
+			var branches_by_choice: Variant = entry["decision_dialogue"]
+			if not branches_by_choice is Dictionary or branches_by_choice.size() != 2:
+				return false
+			if not object_id_ok(branches_by_choice.get("choice_id")):
+				return false
+			var options: Variant = branches_by_choice.get("options")
+			if not options is Dictionary or options.is_empty() or options.size() > 4:
+				return false
+			for id in options:
+				if not object_id_ok(id) or not dialogue_ok(options[id]):
 					return false
 		return true
 	if entry["capability"] == "interaction.message":
