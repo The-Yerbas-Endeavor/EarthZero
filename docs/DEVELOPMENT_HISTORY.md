@@ -86,3 +86,6 @@ Baseline 5a60d81 / CI 47177727309 passed. Added local world-state record scoped 
 
 ## Frontier Power Restoration
 Baseline 7be4389 / CI 47178588314 passed. Added trusted linked-relay puzzle, durable partial progress and derived locked completion with beacon; backward-compatible door state and regression stage. New CI and desktop acceptance pending.
+
+## Frontier Recommissioning
+Baseline 8ab2730 / CI 47179379644 passed. Connected existing Recovery and power restoration through a final commissioning objective, durable completion and derived badge. Added regression stage. Direct main delivery, new CI and desktop acceptance pending.

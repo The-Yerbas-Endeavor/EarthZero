@@ -10,6 +10,7 @@ var vault = preload("res://genesis_vault.gd").new()
 var collectible_root: Node3D
 var shelter: Node3D
 var power_puzzle: Node3D
+var commissioning = preload("res://frontier_commissioning.gd").new()
 const PowerPuzzle = preload("res://frontier_power.gd")
 var environmental_state = preload("res://world_state_store.gd").new()
 const Shelter = preload("res://frontier_shelter.gd")
@@ -201,6 +202,7 @@ func activate_world(id: String, next: Dictionary) -> bool:
 		power_puzzle = PowerPuzzle.new()
 		world_root.add_child(power_puzzle)
 		power_puzzle.build(environmental_state)
+		commissioning.build(world_root)
 	refresh_mission()
 	if is_instance_valid(player):
 		player.position = spawn
@@ -218,7 +220,7 @@ func refresh_mission() -> void:
 			child.queue_free()
 		recovery.rebuild_markers(mission_markers, world_id)
 	if is_instance_valid(mission_label):
-		mission_label.text = recovery.objective(world_id)
+		mission_label.text = recovery.objective(world_id) + "\n" + commissioning.objective(recovery,environmental_state)
 
 func interact_mission() -> bool:
 	var before: Dictionary = progression.snapshot(recovery)
@@ -380,6 +382,16 @@ func interact_power() -> bool:
 	var result: String = power_puzzle.interact(world_id,player.position,environmental_state)
 	if result.is_empty():
 		return false
+	refresh_mission()
+	message.text = result
+	message_time = 6.0
+	return true
+
+func interact_commissioning() -> bool:
+	var result: String = commissioning.interact(world_id,player.position,recovery,progression,environmental_state)
+	if result.is_empty():
+		return false
+	refresh_mission()
 	message.text = result
 	message_time = 6.0
 	return true
@@ -387,6 +399,8 @@ func interact_power() -> bool:
 func inventory_items() -> Dictionary:
 	var result: Dictionary = Inventory.from_mission(recovery)
 	result.merge(item_store.items)
+	if environmental_state.commissioned():
+		result[Inventory.COMMISSION_BADGE] = 1
 	return result
 
 func open_inventory() -> void:
@@ -445,7 +459,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			message.text = "Returned to Earth Zero."
 			message_time = 6.0
 	elif event.is_action_pressed("ez_interact") and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		if interact_mission() or interact_collectible() or interact_vault() or interact_shelter() or interact_power():
+		if interact_mission() or interact_collectible() or interact_vault() or interact_shelter() or interact_power() or interact_commissioning():
 			return
 		var target := registry.nearest(interactions, player.position)
 		if not target.is_empty():
@@ -507,6 +521,10 @@ func _physics_process(delta: float) -> void:
 				var power_target: Dictionary = power_puzzle.nearby(world_id,player.position)
 				if not power_target.is_empty():
 					target = power_target
+				else:
+					var commission_target: Dictionary = commissioning.nearby(world_id,player.position)
+					if not commission_target.is_empty():
+						target = commission_target
 	prompt.text = "" if target.is_empty() else ("Press Square / X — " if gamepad_mode else "Press E — ") + target["name"]
 	message_time = maxf(0.0, message_time - delta)
 	if message_time == 0.0:

@@ -4,7 +4,9 @@ const CORE = "frontier.signal_core"
 const BADGE = "frontier.recovery_badge"
 const TOKEN = "genesis.discovery_token"
 const VAULT_PASS = "genesis.vault_pass"
+const COMMISSION_BADGE = "frontier.commissioning_badge"
 const ITEMS = {
+	COMMISSION_BADGE: {"name":"Frontier commissioning badge","description":"Recognition for completed recovery and auxiliary power restoration.","maximum":1},
 	VAULT_PASS: {"name":"Genesis Vault pass","description":"Permanent local authorization to access the Genesis Vault archive terminal.","maximum":1},
 	TOKEN: {"name":"Genesis discovery token","description":"Redeem at the Genesis Vault terminal for permanent archive access.","maximum":1},
 	CORE: {"name":"Signal core","description":"Quest item — return to the Frontier research terminal.","maximum":3},

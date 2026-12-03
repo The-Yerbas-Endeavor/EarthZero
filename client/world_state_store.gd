@@ -4,6 +4,7 @@ const Profile = preload("res://player_profile.gd")
 const FRONTIER = "00000000-0000-4000-8000-000000000003"
 const DOOR = "maintenance_shelter.door_open"
 const RELAYS = ["power.relay_a","power.relay_b","power.relay_c"]
+const COMMISSIONED = "station.recommissioned"
 const MAX_BYTES = 4096
 var path := ""
 var owner := ""
@@ -43,9 +44,23 @@ func valid(value: Variant) -> bool:
 	if not value is Dictionary or value.size() != 4 or value.get("version") != 1 or value.get("player_id") != owner or value.get("world_id") != FRONTIER or not value.get("states") is Dictionary:
 		return false
 	for key in value["states"]:
-		if (key != DOOR and not RELAYS.has(key)) or not value["states"][key] is bool:
+		if (key != DOOR and key != COMMISSIONED and not RELAYS.has(key)) or not value["states"][key] is bool:
 			return false
+	if value["states"].get(COMMISSIONED,false):
+		for key in RELAYS:
+			if not value["states"].get(key,false):
+				return false
 	return true
+
+func commissioned() -> bool:
+	return states.get(COMMISSIONED,false)
+
+func commission() -> bool:
+	if not writable or not power_online() or commissioned():
+		return false
+	var next := states.duplicate()
+	next[COMMISSIONED] = true
+	return commit_states(next)
 
 func door_open() -> bool:
 	return states.get(DOOR,false)

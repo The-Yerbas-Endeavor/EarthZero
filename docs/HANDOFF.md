@@ -112,3 +112,6 @@ Baseline 5a60d81 / Genesis CI 47177727309 passed; no open PRs. Added per-player/
 
 ## Power puzzle checkpoint
 Baseline 7be4389 / Genesis CI 47178588314 passed, no open PRs. Added persistent three-relay linked-switch puzzle and auxiliary beacon, compatible world-state extension and dedicated regression stage. New CI pending. Next: verify CI, then connect objectives through a multi-stage mission without invalidating existing completed saves. Desktop acceptance pending.
+
+## Multi-stage mission checkpoint
+Baseline 8ab2730 / Genesis CI 47179379644 passed, no open PRs. Added Frontier Recommissioning follow-up, existing Recovery and power prerequisites, final terminal, persistent completion and derived commissioning badge. Existing saves compatible. New CI pending. Next: verify CI, then mission journal with objective history. Desktop acceptance pending.

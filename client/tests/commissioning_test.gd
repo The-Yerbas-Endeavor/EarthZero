@@ -1,0 +1,60 @@
+extends SceneTree
+const Catalog = preload("res://world_catalog.gd")
+const Mission = preload("res://frontier_recovery.gd")
+const Commission = preload("res://frontier_commissioning.gd")
+const Puzzle = preload("res://frontier_power.gd")
+const Inventory = preload("res://player_inventory.gd")
+const State = preload("res://world_state_store.gd")
+
+func _initialize() -> void:
+	call_deferred("run")
+
+func run() -> void:
+	var directory := "user://commission-test-" + Crypto.new().generate_random_bytes(8).hex_encode()
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(directory))
+	var game = load("res://main.tscn").instantiate()
+	game.progress_directory = directory
+	root.add_child(game)
+	var ok: bool = not game.interact_commissioning()
+	ok = game.travel(Catalog.FRONTIER) and ok
+	game.player.position = Commission.TERMINAL
+	ok = game.interact_commissioning() and game.message.text.contains("Recovery") and not game.environmental_state.commissioned() and ok
+	game.player.position = Mission.TERMINAL
+	ok = game.interact_mission() and ok
+	for id in Mission.SAMPLES:
+		game.player.position = Mission.SAMPLES[id]
+		ok = game.interact_mission() and ok
+	game.player.position = Mission.TERMINAL
+	ok = game.interact_mission() and game.recovery.completed and ok
+	game.player.position = Commission.TERMINAL
+	ok = game.interact_commissioning() and game.message.text.contains("power") and ok
+	game.player.position = Puzzle.POSITIONS[2]
+	ok = game.interact_power() and ok
+	game.player.position = Puzzle.POSITIONS[0]
+	ok = game.interact_power() and game.environmental_state.power_online() and ok
+	var mission_path: String = game.progression.path
+	var state_path: String = game.environmental_state.path
+	game.free()
+	var restarted = load("res://main.tscn").instantiate()
+	restarted.progress_directory = directory
+	root.add_child(restarted)
+	ok = restarted.travel(Catalog.FRONTIER) and restarted.recovery.completed and restarted.environmental_state.power_online() and ok
+	restarted.player.position = Commission.TERMINAL
+	ok = restarted.interact_commissioning() and restarted.environmental_state.commissioned() and ok
+	ok = restarted.inventory_items().get(Inventory.COMMISSION_BADGE,0) == 1 and restarted.inventory_items().get(Inventory.BADGE,0) == 1 and ok
+	ok = restarted.interact_commissioning() and restarted.inventory_items().get(Inventory.COMMISSION_BADGE,0) == 1 and ok
+	restarted.free()
+	var restored = load("res://main.tscn").instantiate()
+	restored.progress_directory = directory
+	root.add_child(restored)
+	ok = restored.inventory_items().get(Inventory.COMMISSION_BADGE,0) == 1 and ok
+	ok = not restored.environmental_state.valid({"version":1,"player_id":restored.profile.data["player_id"],"world_id":Catalog.FRONTIER,"states":{State.COMMISSIONED:true}}) and ok
+	restored.free()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(mission_path))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(state_path))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(directory))
+	if ok:
+		print("Commissioning prerequisites, restart, completion and reward passed")
+	else:
+		printerr("Commissioning regression failed")
+	quit(0 if ok else 1)
