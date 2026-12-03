@@ -19,6 +19,35 @@ func keys_are(value: Variant, required: Array, optional: Array = []) -> bool:
 			return false
 	return true
 
+func unit_factor(value: Variant) -> bool:
+	return (value is int or value is float) and is_finite(float(value)) and value >= 0.0 and value <= 1.0
+
+func material_data(doc: Dictionary, primitive: Dictionary) -> Dictionary:
+	if not doc.has("materials"):
+		return {} if primitive.has("material") else {"present": false}
+	var materials: Variant = doc["materials"]
+	if not materials is Array or materials.size() != 1 or not integer(primitive.get("material"),0,0):
+		return {}
+	var entry: Variant = materials[0]
+	if not keys_are(entry, [], ["name","pbrMetallicRoughness"]):
+		return {}
+	if entry.has("name") and not entry["name"] is String:
+		return {}
+	var pbr: Variant = entry.get("pbrMetallicRoughness", {})
+	if not keys_are(pbr, [], ["baseColorFactor","metallicFactor","roughnessFactor"]):
+		return {}
+	var color: Variant = pbr.get("baseColorFactor",[1.0,1.0,1.0,1.0])
+	if not color is Array or color.size() != 4:
+		return {}
+	for channel in color:
+		if not unit_factor(channel):
+			return {}
+	var metallic: Variant = pbr.get("metallicFactor",1.0)
+	var roughness: Variant = pbr.get("roughnessFactor",1.0)
+	if not unit_factor(metallic) or not unit_factor(roughness):
+		return {}
+	return {"present":true,"color":Color(float(color[0]),float(color[1]),float(color[2]),float(color[3])),"metallic":float(metallic),"roughness":float(roughness)}
+
 func layout(doc: Dictionary, a: Dictionary, count: int, width: int, target: int, limit: int) -> Dictionary:
 	if not keys_are(a,["bufferView","componentType","count","type"],["byteOffset","min","max"]) or not integer(a["bufferView"],0,doc["bufferViews"].size()-1):
 		return {}
@@ -58,7 +87,7 @@ func validate(bytes: PackedByteArray) -> Dictionary:
 	if parser.parse(source) != OK:
 		return {}
 	var doc: Variant = parser.data
-	if not keys_are(doc, ["asset","scene","scenes","nodes","meshes","buffers","bufferViews","accessors"]):
+	if not keys_are(doc, ["asset","scene","scenes","nodes","meshes","buffers","bufferViews","accessors"], ["materials"]):
 		return {}
 	if not keys_are(doc["asset"], ["version"], ["generator"]) or doc["asset"]["version"] != "2.0" or doc["scene"] != 0:
 		return {}
@@ -76,7 +105,10 @@ func validate(bytes: PackedByteArray) -> Dictionary:
 	if not keys_are(mesh, ["primitives"], ["name"]) or not mesh["primitives"] is Array or mesh["primitives"].size() != 1:
 		return {}
 	var primitive: Variant = mesh["primitives"][0]
-	if not keys_are(primitive, ["attributes"], ["mode","indices"]) or primitive.get("mode",4) != 4 or not keys_are(primitive["attributes"], ["POSITION"], ["NORMAL","TEXCOORD_0"]):
+	if not keys_are(primitive, ["attributes"], ["mode","indices","material"]) or primitive.get("mode",4) != 4 or not keys_are(primitive["attributes"], ["POSITION"], ["NORMAL","TEXCOORD_0"]):
+		return {}
+	var material := material_data(doc, primitive)
+	if material.is_empty():
 		return {}
 	var indexed: bool = primitive.has("indices")
 	var attributes: Dictionary = primitive["attributes"]
@@ -173,7 +205,7 @@ func validate(bytes: PackedByteArray) -> Dictionary:
 	var context := HashingContext.new()
 	context.start(HashingContext.HASH_SHA256)
 	context.update(bytes)
-	return {"vertices": vertices, "normals": normals, "uvs": uvs, "sha256": context.finish().hex_encode(), "triangles": count / 3}
+	return {"vertices": vertices, "normals": normals, "uvs": uvs, "sha256": context.finish().hex_encode(), "triangles": count / 3, "material": material}
 
 func read(path: String) -> Dictionary:
 	var file := FileAccess.open(path, FileAccess.READ)
@@ -189,6 +221,15 @@ func build(validated: Dictionary) -> MeshInstance3D:
 		return null
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var data: Dictionary = validated.get("material", {})
+	if data.get("present", false):
+		var material := StandardMaterial3D.new()
+		var linear_color: Color = data["color"]
+		material.albedo_color = linear_color.linear_to_srgb()
+		material.metallic = data["metallic"]
+		material.roughness = data["roughness"]
+		# The supported glTF alpha mode is OPAQUE (default).
+		surface.set_material(material)
 	# glTF counterclockwise winding; Godot uses clockwise.
 	var normals: PackedVector3Array = validated.get("normals", PackedVector3Array())
 	var uvs: PackedVector2Array = validated.get("uvs", PackedVector2Array())
