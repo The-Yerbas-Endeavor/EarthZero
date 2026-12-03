@@ -68,3 +68,6 @@ All 16 Godot suites and smoke passed on both 4.4.1 and 4.7.2; seven Python tests
 
 ## Persistent Frontier progression
 Baseline e4ca8a0 / CI 47154292522 passed. Added per-EZ-ID local versioned mission saves, automatic save on state changes, restore at launch, corruption preservation and isolated restart tests. Direct main delivery; new CI pending. No desktop test or cloud persistence claimed.
+
+## First persistent inventory view
+Baseline c129f77 / CI 47170932008 passed, no open PRs. Added trusted mission-derived inventory, quest core quantities, one completion badge, F9/menu read-only view and regression tests. No independent inventory save or migration, no desktop acceptance; new CI pending.

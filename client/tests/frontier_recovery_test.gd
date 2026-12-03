@@ -1,6 +1,7 @@
 extends SceneTree
 const Catalog = preload("res://world_catalog.gd")
 const Mission = preload("res://frontier_recovery.gd")
+const Inventory = preload("res://player_inventory.gd")
 
 func _initialize() -> void:
 	call_deferred("run")
@@ -12,7 +13,7 @@ func run() -> void:
 	game.progress_directory = directory
 	root.add_child(game)
 	var identity: Dictionary = game.profile.data.duplicate(true)
-	var ok: bool = game.mission_markers.get_child_count() == 0
+	var ok: bool = game.mission_markers.get_child_count() == 0 and game.inventory_items().is_empty()
 	game.player.position = Mission.TERMINAL
 	ok = not game.interact_mission() and ok
 	ok = game.travel(Catalog.FRONTIER) and ok
@@ -26,14 +27,25 @@ func run() -> void:
 	game.player.position = Mission.SAMPLES["west"]
 	ok = game.interact_mission() and ok
 	ok = not game.interact_mission() and game.recovery.collected.size() == 1 and ok
+	ok = game.inventory_items().get(Inventory.CORE,0) == 1 and ok
+	var partial = Mission.new()
+	var reader = preload("res://mission_progress.gd").new()
+	ok = reader.configure(identity,directory) and reader.restore(partial) and ok
+	ok = Inventory.from_mission(partial).get(Inventory.CORE,0) == 1 and ok
+	game.open_inventory()
+	ok = game.inventory_panel.dialog_text.contains("Signal core") and ok
+	game.inventory_panel.hide()
+	game.resume_play()
 	ok = game.travel(Catalog.EARTH) and game.mission_markers.get_child_count() == 0 and ok
 	ok = game.travel(Catalog.FRONTIER) and game.mission_markers.get_child_count() == 3 and ok
 	for id in ["east","anomaly"]:
 		game.player.position = Mission.SAMPLES[id]
 		ok = game.interact_mission() and ok
 	ok = game.recovery.collected.size() == 3 and not game.recovery.completed and ok
+	ok = game.inventory_items().get(Inventory.CORE,0) == 3 and ok
 	game.player.position = Mission.TERMINAL
 	ok = game.interact_mission() and ok
+	ok = game.inventory_items().get(Inventory.BADGE,0) == 1 and not game.inventory_items().has(Inventory.CORE) and ok
 	ok = game.recovery.completed and game.mission_markers.get_child_count() == 0 and ok
 	ok = not game.interact_mission() and game.profile.data == identity and ok
 	var save_path: String = game.progression.path
@@ -42,6 +54,7 @@ func run() -> void:
 	restarted.progress_directory = directory
 	root.add_child(restarted)
 	ok = restarted.recovery.completed and restarted.recovery.collected.size() == 3 and restarted.profile.data == identity and ok
+	ok = restarted.inventory_items().get(Inventory.BADGE,0) == 1 and restarted.inventory_items().size() == 1 and ok
 	ok = restarted.travel(Catalog.FRONTIER) and restarted.mission_markers.get_child_count() == 0 and ok
 	restarted.free()
 	var file := FileAccess.open(save_path, FileAccess.WRITE)
@@ -62,7 +75,7 @@ func run() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(save_path))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(directory))
 	if ok:
-		print("Frontier mission activation, collection, travel and completion passed")
+		print("Frontier mission, inventory, restart and corruption tests passed")
 	else:
 		printerr("Frontier mission test failed")
 	quit(0 if ok else 1)

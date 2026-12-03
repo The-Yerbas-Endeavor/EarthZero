@@ -2,6 +2,8 @@ extends Node3D
 
 const Controls = preload("res://controls.gd")
 const Background = preload("res://world_background.gd")
+const Inventory = preload("res://player_inventory.gd")
+var inventory_panel: AcceptDialog
 var world_sun: DirectionalLight3D
 var world_environment: WorldEnvironment
 var gamepad_mode := false
@@ -76,7 +78,7 @@ func _ready() -> void:
 	camera.current = true
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	var label := Label.new()
-	label.text = "GENESIS | WASD move • Shift run • Space jump • Esc release mouse • E interact • F7 worlds • F8 assets"
+	label.text = "GENESIS | WASD move • Shift run • Space jump • Esc release mouse • E interact • F7 worlds • F8 assets • F9 inventory"
 	if profile.load_or_create():
 		label.text += "\n%s | EZ-ID: %s" % [profile.data["display_name"], profile.data["player_id"]]
 		if not progression.configure(profile.data, progress_directory) or not progression.restore(recovery):
@@ -115,6 +117,13 @@ func _ready() -> void:
 	ui.add_child(asset_panel)
 	asset_panel.profile = profile.data
 	asset_panel.visibility_changed.connect(restore_controller_capture)
+	inventory_panel = AcceptDialog.new()
+	inventory_panel.title = "Player inventory"
+	inventory_panel.ok_button_text = "Close"
+	ui.add_child(inventory_panel)
+	inventory_panel.confirmed.connect(resume_play)
+	inventory_panel.canceled.connect(resume_play)
+	inventory_panel.visibility_changed.connect(restore_controller_capture)
 	menu = AcceptDialog.new()
 	menu.title = "Earth Zero — Menu"
 	menu.ok_button_text = "Resume"
@@ -127,6 +136,10 @@ func _ready() -> void:
 	assets_button.text = "Private asset library"
 	menu_layout.add_child(assets_button)
 	assets_button.pressed.connect(func(): menu.hide(); open_assets())
+	var inventory_button := Button.new()
+	inventory_button.text = "Player inventory"
+	menu_layout.add_child(inventory_button)
+	inventory_button.pressed.connect(func(): menu.hide(); open_inventory())
 	ui.add_child(menu)
 	return_button.pressed.connect(return_home)
 	menu.confirmed.connect(resume_play)
@@ -188,6 +201,8 @@ func interact_mission() -> bool:
 		return false
 	refresh_mission()
 	message.text = result
+	if not before["completed"] and recovery.completed:
+		message.text += "\nAwarded: Frontier Recovery badge."
 	if before != progression.snapshot(recovery) and not progression.save(recovery):
 		message.text += "\nProgress not saved; session only."
 	message_time = 6.0
@@ -295,6 +310,17 @@ func gateway_travel(id: String) -> void:
 	else:
 		gateway_panel.status.text = "Destination unavailable. Your current world is unchanged."
 
+func inventory_items() -> Dictionary:
+	return Inventory.from_mission(recovery)
+
+func open_inventory() -> void:
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	inventory_panel.dialog_text = Inventory.describe(inventory_items())
+	if not progression.writable or not progression.error_message.is_empty():
+		inventory_panel.dialog_text += "\n\nProgress storage unavailable or unsaved."
+	inventory_panel.popup_centered()
+	inventory_panel.get_ok_button().grab_focus()
+
 func open_assets() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	asset_panel.refresh()
@@ -302,7 +328,7 @@ func open_assets() -> void:
 	asset_panel.items.grab_focus()
 
 func restore_controller_capture() -> void:
-	if gamepad_mode and not creation_panel.visible and not library_panel.visible and not menu.visible and not gateway_panel.visible and not asset_panel.visible:
+	if gamepad_mode and not creation_panel.visible and not library_panel.visible and not menu.visible and not gateway_panel.visible and not asset_panel.visible and not inventory_panel.visible:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func resume_play() -> void:
@@ -320,7 +346,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		gamepad_mode = true
 	elif event is InputEventKey or event is InputEventMouseButton:
 		gamepad_mode = false
-	if creation_panel.visible or library_panel.visible or menu.visible or gateway_panel.visible or asset_panel.visible:
+	if creation_panel.visible or library_panel.visible or menu.visible or gateway_panel.visible or asset_panel.visible or inventory_panel.visible:
+		return
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F9:
+		open_inventory()
 		return
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F8:
 		open_assets()
@@ -367,7 +396,7 @@ func _physics_process(delta: float) -> void:
 	if not is_instance_valid(player):
 		return
 	var direction := Vector3.ZERO
-	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and not menu.visible and not gateway_panel.visible and not library_panel.visible and not creation_panel.visible and not asset_panel.visible:
+	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and not menu.visible and not gateway_panel.visible and not library_panel.visible and not creation_panel.visible and not asset_panel.visible and not inventory_panel.visible:
 		var movement := Input.get_vector("ez_left", "ez_right", "ez_forward", "ez_back")
 		direction = pivot.basis * Vector3(movement.x, 0, movement.y)
 		var look := Input.get_vector("ez_look_left", "ez_look_right", "ez_look_up", "ez_look_down")
@@ -379,7 +408,7 @@ func _physics_process(delta: float) -> void:
 	player.velocity.z = direction.z * speed
 	if not player.is_on_floor():
 		player.velocity.y -= 9.8 * delta
-	elif Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and Input.is_action_just_pressed("ez_jump") and not menu.visible and not gateway_panel.visible and not library_panel.visible and not creation_panel.visible and not asset_panel.visible:
+	elif Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and Input.is_action_just_pressed("ez_jump") and not menu.visible and not gateway_panel.visible and not library_panel.visible and not creation_panel.visible and not asset_panel.visible and not inventory_panel.visible:
 		player.velocity.y = 5.0
 	player.move_and_slide()
 	avatar.animate_motion(delta, player.get_real_velocity(), player.is_on_floor())

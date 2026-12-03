@@ -94,3 +94,6 @@ Frontier Recovery: travel to Frontier, interact with research terminal, collect 
 
 ## Mission persistence checkpoint
 Baseline e4ca8a0, Genesis CI 47154292522 passed, no open PRs. Added versioned per-player mission save, atomic replacement, validation, automatic restore and restart/corruption regressions. New CI pending. Next: verify CI, then persistent inventory and collectibles. Avatar visual work deferred until owner has desktop access.
+
+## First player inventory checkpoint
+Persistent Frontier progress verified on c129f77 / Genesis CI 47170932008 (passed). First inventory uses stable mission item IDs derived from the same durable save; cores exchange for one badge at completion. F9/menu inventory and restart/partial-save regressions added. New CI and physical acceptance pending. See PLAYER_INVENTORY.md. Next: independent inventory records and transactional migration, then general collectible capabilities.
