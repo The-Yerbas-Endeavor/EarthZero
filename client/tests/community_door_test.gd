@@ -51,6 +51,7 @@ func run() -> void:
 	ok = npc_mission_test(directory) and ok
 	ok = npc_interface_test(directory) and ok
 	ok = story_choice_test(directory) and ok
+	ok = decision_mission_test(directory) and ok
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(directory.path_join("library").path_join(id + ".json")))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(directory.path_join("library")))
@@ -477,4 +478,58 @@ func story_choice_test(directory: String) -> bool:
 	restarted.free()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(directory.path_join("library").path_join(id + ".json")))
+	return ok
+
+func decision_mission_test(directory: String) -> bool:
+	var brief := Brief.new().make("Decision mission")
+	var scene: Dictionary = brief["mission_example"]
+	scene["scene_version"] = 8
+	var npc: Dictionary = brief["npc_example"]
+	npc["choice"] = {"choice_id":"priority","prompt":"Choose a facility.","options":[{"option_id":"medical","label":"Medical","response":"Medical selected."},{"option_id":"radio","label":"Radio","response":"Radio selected."},{"option_id":"decline","label":"Decline","response":"No priority selected."}]}
+	scene["interactions"].append(npc)
+	scene["mission"]["objectives"].append({"objective_id":"priority","name":"Choose a facility","choice_id":"priority","option_ids":["medical","radio"]})
+	var importer = Importer.new()
+	if importer.parse_bytes(JSON.stringify(scene).to_utf8_buffer()).is_empty():
+		return false
+	for invalid in [[],["medical"],["medical","medical"],["medical","unknown"],["medical",1]]:
+		var bad := scene.duplicate(true)
+		bad["mission"]["objectives"][-1]["option_ids"] = invalid
+		if not importer.parse_bytes(JSON.stringify(bad).to_utf8_buffer()).is_empty():
+			return false
+	var ok := true
+	for option_id in ["medical","radio","decline"]:
+		var game = load("res://main.tscn").instantiate()
+		game.progress_directory = directory
+		game.library.directory = directory.path_join("library")
+		root.add_child(game)
+		var id: String = game.library.save_world("Decision mission " + option_id,scene,game.profile.data)
+		if id.is_empty() or not game.reopen_creation(id):
+			game.free()
+			return false
+		var path: String = game.community_state.path
+		var accepted: bool = option_id != "decline"
+		game.player.position = Vector3(4,1,4)
+		ok = game.interact_community_switch() and ok
+		game.player.position = Vector3(4,1,-4)
+		ok = game.interact_community_switch() and game.community_mission_progress()["completed"] == 3 and not game.community_mission_progress()["ever_completed"] and ok
+		game.player.position = Vector3(-4,1,4)
+		ok = game.open_npc_conversation() and ok
+		game.community_state.writable = false
+		game.advance_npc_conversation(StringName("choice_" + str(["medical","radio","decline"].find(option_id))))
+		ok = game.story_decision("priority").is_empty() and not game.community_mission_progress()["ever_completed"] and ok
+		game.community_state.writable = true
+		game.advance_npc_conversation(StringName("choice_" + str(["medical","radio","decline"].find(option_id))))
+		ok = game.story_decision("priority") == option_id and game.community_mission_progress()["complete"] == accepted and game.community_mission_progress()["ever_completed"] == accepted and ok
+		game.free()
+		var restarted = load("res://main.tscn").instantiate()
+		restarted.progress_directory = directory
+		restarted.library.directory = directory.path_join("library")
+		root.add_child(restarted)
+		if not restarted.reopen_creation(id):
+			restarted.free()
+			return false
+		ok = restarted.story_decision("priority") == option_id and restarted.community_mission_progress()["ever_completed"] == accepted and ok
+		restarted.free()
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(directory.path_join("library").path_join(id + ".json")))
 	return ok
