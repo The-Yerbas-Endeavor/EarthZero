@@ -47,6 +47,7 @@ func run() -> void:
 	ok = linked_test(directory) and ok
 	ok = puzzle_test(directory) and ok
 	ok = mission_test(directory) and ok
+	ok = npc_test(directory) and ok
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(directory.path_join("library").path_join(id + ".json")))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(directory.path_join("library")))
@@ -251,4 +252,46 @@ func mission_test(directory: String) -> bool:
 	restarted.free()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(directory.path_join("library").path_join(id + ".json")))
+	return ok
+
+func npc_test(directory: String) -> bool:
+	var scene: Dictionary = Brief.new().make("NPC test")["mission_example"]
+	scene["scene_version"] = 7
+	scene["interactions"].append({"capability":"interaction.npc","version":1,"position":[-4,1,4],"name":"Research guide","dialogue":["Welcome, traveler.","Restore the two relays."]})
+	var importer = Importer.new()
+	if importer.parse_bytes(JSON.stringify(scene).to_utf8_buffer()).is_empty():
+		return false
+	for invalid in [[],[""],["   "],[1],["a".repeat(241)],["1","2","3","4","5","6","7","8","9"]]:
+		var bad := scene.duplicate(true)
+		bad["interactions"][-1]["dialogue"] = invalid
+		if not importer.parse_bytes(JSON.stringify(bad).to_utf8_buffer()).is_empty():
+			return false
+	var bad := scene.duplicate(true)
+	bad["scene_version"] = 6
+	if not importer.parse_bytes(JSON.stringify(bad).to_utf8_buffer()).is_empty():
+		return false
+	var game = load("res://main.tscn").instantiate()
+	game.progress_directory = directory
+	game.library.directory = directory.path_join("library")
+	root.add_child(game)
+	if not game.preview_scene(scene):
+		game.free()
+		return false
+	var npc_count := 0
+	for child in game.world_root.get_children():
+		if child.get_script() == preload("res://community_npc.gd"):
+			npc_count += 1
+	var ok: bool = npc_count == 1 and game.npc_dialogue_offsets.is_empty()
+	game.player.position = Vector3(-4,1,-4)
+	ok = not game.interact_community_npc() and ok
+	game.player.position = Vector3(-4,1,4)
+	ok = game.interact_community_npc() and game.message.text.contains("Welcome, traveler.") and ok
+	ok = game.interact_community_npc() and game.message.text.contains("Restore the two relays.") and ok
+	ok = game.interact_community_npc() and game.message.text.contains("Welcome, traveler.") and ok
+	ok = game.community_mission_progress()["completed"] == 0 and ok
+	ok = game.travel(Catalog.EARTH) and game.npc_dialogue_offsets.is_empty() and ok
+	ok = game.preview_scene(scene) and game.npc_dialogue_offsets.is_empty() and ok
+	game.player.position = Vector3(-4,1,4)
+	ok = game.interact_community_npc() and game.message.text.contains("Welcome, traveler.") and ok
+	game.free()
 	return ok
