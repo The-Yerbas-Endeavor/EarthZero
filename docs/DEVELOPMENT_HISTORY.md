@@ -27,4 +27,6 @@ Checkpoint 2026-12-02 Pacific. PR numbers link to https://github.com/The-Yerbas-
 
 Record subsequent milestones here with PR, commit, CI, failures/fixes, actual hardware acceptance, and remaining limitations. Historical entries are not claims of current compatibility or production security.
 
-- PR #22 (target): versioned restricted asset profile and offline JSON export, branch genesis/asset-profile; CI pending.
+- PR #22: merged 93085cc4725fe6aae47dd8632bbb9755dfa2c6a3. Fixed Godot 4.4.1 inference and semantic JSON round-trip test; CI 47049620668, 47049620666, 47049633203, 47049633243 passed.
+
+- PR #23 (target): local immutable asset blobs and separate UUID records, branch genesis/local-asset-store. CI pending; UI, licensing and revision updates deferred.
