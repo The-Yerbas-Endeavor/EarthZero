@@ -51,6 +51,10 @@ var community_mission: Dictionary = {}
 var npc_dialogue_offsets: Dictionary = {}
 var npc_panel: AcceptDialog
 var npc_panel_line: Label
+var npc_choice_buttons: Array[Button] = []
+var npc_next_button: Button
+var preview_decisions: Dictionary = {}
+const StoryChoice = preload("res://community_choice.gd")
 var npc_panel_world := ""
 var npc_panel_index := -1
 var prompt: Label
@@ -173,7 +177,11 @@ func _ready() -> void:
 	npc_panel_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	npc_panel_line.custom_minimum_size = Vector2(380,100)
 	npc_panel.add_child(npc_panel_line)
-	npc_panel.add_button("Continue",true,"next")
+	npc_next_button = npc_panel.add_button("Continue",true,"next")
+	for i in range(4):
+		var button := npc_panel.add_button("",false,"choice_" + str(i))
+		button.hide()
+		npc_choice_buttons.append(button)
 	npc_panel.custom_action.connect(advance_npc_conversation)
 	npc_panel.confirmed.connect(close_npc_conversation)
 	npc_panel.canceled.connect(close_npc_conversation)
@@ -312,6 +320,7 @@ func activate_world(id: String, next: Dictionary) -> bool:
 	spawn = next["spawn"]
 	interactions = next["interactions"]
 	npc_dialogue_offsets.clear()
+	preview_decisions.clear()
 	community_switches = next.get("switches",{})
 	community_state = next.get("community_state")
 	community_mission = next.get("mission",{})
@@ -427,7 +436,11 @@ func reopen_creation(id: String) -> bool:
 	var next := catalog.prepare_scene(record["scene"], record["name"])
 	if next.is_empty():
 		return false
-	if not next.get("switches",{}).is_empty():
+	var has_choices := false
+	for entry in next["interactions"]:
+		if entry.has("choice"):
+			has_choices = true
+	if not next.get("switches",{}).is_empty() or has_choices:
 		var state = CommunityState.new()
 		state.load_for(profile.data,id,record["record"]["scene_sha256"],next["interactions"],progress_directory,next.get("mission",{}))
 		next["community_state"] = state
@@ -716,22 +729,77 @@ func open_npc_conversation() -> bool:
 	npc_panel_line.text = message.text
 	message.text = ""
 	message_time = 0.0
+	refresh_npc_choices(target)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	npc_panel.popup_centered()
 	npc_panel.get_ok_button().grab_focus()
 	return true
 
 func advance_npc_conversation(action: StringName) -> void:
-	if action != &"next" or not npc_panel.visible:
+	if not npc_panel.visible:
 		return
 	var target := registry.nearest(interactions,player.position)
-	if npc_panel_world != world_id or target.is_empty() or interactions.find(target) != npc_panel_index or not interact_community_npc():
+	if npc_panel_world != world_id or target.is_empty() or interactions.find(target) != npc_panel_index:
 		npc_panel.hide()
 		close_npc_conversation()
+		return
+	if String(action).begins_with("choice_"):
+		var index := String(action).trim_prefix("choice_").to_int()
+		if index >= 0 and index < npc_choice_buttons.size() and npc_choice_buttons[index].visible and target.has("choice"):
+			var options: Array = target["choice"]["options"]
+			if index < options.size():
+				choose_npc_option(target["choice"],options[index]["option_id"])
+		return
+	if action != &"next" or not interact_community_npc():
 		return
 	npc_panel_line.text = message.text
 	message.text = ""
 	message_time = 0.0
+	refresh_npc_choices(target)
+
+func story_decision(id: String) -> String:
+	if community_state != null:
+		return community_state.decisions.get(id,"")
+	return preview_decisions.get(id,"")
+
+func refresh_npc_choices(target: Dictionary) -> void:
+	for button in npc_choice_buttons:
+		button.hide()
+	npc_next_button.show()
+	if not target.has("choice"):
+		return
+	var definition: Dictionary = target["choice"]
+	var selected := story_decision(definition["choice_id"])
+	if not selected.is_empty():
+		var option := StoryChoice.new().resolve(definition,selected)
+		if not option.is_empty():
+			npc_panel_line.text += "\n\nYour decision: " + option["label"] + "\n" + option["response"]
+		return
+	npc_panel_line.text += "\n\n" + definition["prompt"]
+	npc_next_button.hide()
+	for i in range(definition["options"].size()):
+		npc_choice_buttons[i].text = definition["options"][i]["label"]
+		npc_choice_buttons[i].show()
+
+func choose_npc_option(definition: Dictionary, option_id: String) -> bool:
+	var id: String = definition["choice_id"]
+	var option := StoryChoice.new().resolve(definition,option_id)
+	if option.is_empty() or not story_decision(id).is_empty():
+		return false
+	if community_state != null:
+		if not community_state.save_decision(id,option_id):
+			npc_panel_line.text = "Decision could not be saved. Please try again."
+			return false
+	elif world_id == Catalog.SANDBOX:
+		preview_decisions[id] = option_id
+	else:
+		return false
+	npc_panel_line.text = option["response"]
+	for button in npc_choice_buttons:
+		button.hide()
+	npc_next_button.show()
+	npc_next_button.grab_focus()
+	return true
 
 func close_npc_conversation() -> void:
 	npc_panel_world = ""
