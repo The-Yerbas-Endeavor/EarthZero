@@ -35,3 +35,5 @@ Record subsequent milestones here with PR, commit, CI, failures/fixes, actual ha
 
 - PR #25 merged bc5c725c1ddea255f661342b67fa68d4b8f62e73; unified CI run 47050915564 passed.
 - PR #26 merged 5f83ed8612b32175111dc3dd40b645819884dda6; existing CI 47051650181 passed, mission test not yet invoked. Owner changed beta workflow to direct main commits, no new branches or PRs. Dedicated mission CI added at next checkpoint; desktop acceptance pending.
+
+- 2026-12-02 Pacific: bundled background milestone adds original procedural skies, terraced spires, solar rings and layered hills to Earth Zero/Frontier; private worlds retain original presentation. Added background isolation/travel regression to Genesis CI. Local Godot 4.4.1: 15 self-contained test scripts, launch smoke, asset export passed; three Python tests and three manifests passed. Expected corrupt-profile parser diagnostic inspected. Desktop captures inspected on 4.4.1 and 4.7.2; cache/sky shutdown warnings and hardware acceptance limitations recorded in WORLD_BACKGROUNDS.md. Baseline 2372571 / CI 47051984583 verified green, no open PRs. Delivery commit and CI evidence recorded after push.

@@ -1,6 +1,9 @@
 extends Node3D
 
 const Controls = preload("res://controls.gd")
+const Background = preload("res://world_background.gd")
+var world_sun: DirectionalLight3D
+var world_environment: WorldEnvironment
 var gamepad_mode := false
 var menu: AcceptDialog
 var gateway_panel: AcceptDialog
@@ -37,17 +40,12 @@ var profile = preload("res://player_profile.gd").new()
 func _ready() -> void:
 	Controls.setup()
 	var sun := DirectionalLight3D.new()
+	world_sun = sun
 	sun.rotation_degrees = Vector3(-55, -30, 0)
 	sun.shadow_enabled = true
 	add_child(sun)
-	var env := WorldEnvironment.new()
-	env.environment = Environment.new()
-	env.environment.background_mode = Environment.BG_COLOR
-	env.environment.background_color = Color(0.42, 0.65, 0.85)
-	env.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.environment.ambient_light_color = Color.WHITE
-	env.environment.ambient_light_energy = 0.65
-	add_child(env)
+	world_environment = WorldEnvironment.new()
+	add_child(world_environment)
 	if not travel(Catalog.EARTH):
 		push_error("Founding scene invalid; refusing to load")
 		get_tree().quit(1)
@@ -147,6 +145,8 @@ func activate_world(id: String, next: Dictionary) -> bool:
 	if is_instance_valid(old_root):
 		remove_child(old_root)
 		old_root.queue_free()
+	world_environment.environment = Background.environment_for(id)
+	world_sun.light_energy = 0.55 if catalog.WORLDS.has(id) else 1.0
 	world_id = id
 	local_world = not catalog.WORLDS.has(id)
 	preview_data = {}

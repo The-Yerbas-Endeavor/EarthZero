@@ -7,6 +7,7 @@ const WORLDS = {
 const EARTH = "00000000-0000-4000-8000-000000000001"
 const SANDBOX = "00000000-0000-4000-8000-000000000002"
 const FRONTIER = "00000000-0000-4000-8000-000000000003"
+const Background = preload("res://world_background.gd")
 const Loader = preload("res://world_loader.gd")
 
 func prepare(id: String) -> Dictionary:
@@ -19,7 +20,12 @@ func prepare(id: String) -> Dictionary:
 	for entry in scene.get("interactions", []):
 		if entry["capability"] == "gateway.travel" and not WORLDS.has(entry["destination"]):
 			return {}
-	return prepare_scene(scene, WORLDS[id]["name"])
+	var prepared := prepare_scene(scene, WORLDS[id]["name"])
+	if not prepared.is_empty():
+		var backdrop := Background.new()
+		backdrop.build(id)
+		prepared["root"].add_child(backdrop)
+	return prepared
 
 func prepare_scene(scene: Dictionary, title: String) -> Dictionary:
 	var loader = Loader.new()
