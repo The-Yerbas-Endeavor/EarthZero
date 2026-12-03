@@ -128,3 +128,23 @@ func import_file(title: String, path: String, profile: Dictionary) -> String:
 	var bytes := file.get_buffer(GLB.MAX_BYTES + 1)
 	file.close()
 	return import_bytes(title, bytes, profile)
+
+# Metadata only; every listed asset has passed payload validation.
+func list_assets() -> Array:
+	var result: Array = []
+	var records := directory.path_join("records")
+	if not folder_ok(directory) or not folder_ok(records):
+		return result
+	var files := DirAccess.get_files_at(records)
+	files.sort()
+	var scanned := 0
+	for filename in files:
+		if scanned >= MAX_ASSETS:
+			break
+		scanned += 1
+		if not filename.ends_with(".json"):
+			continue
+		var entry := read_asset(filename.get_basename())
+		if not entry.is_empty():
+			result.append(entry["record"])
+	return result
