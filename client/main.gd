@@ -684,9 +684,15 @@ func interact_community_switch() -> bool:
 				break
 		if not community_switches.has(linked_index):
 			return false
-		changes[linked_index] = desired
+		var all_on: bool = desired
+		for i in range(interactions.size()):
+			if i != index and interactions[i].get("target_id", "") == target["target_id"]:
+				if not community_switches.has(i):
+					return false
+				all_on = all_on and community_switches[i].active
+		changes[linked_index] = all_on
 	for i in changes:
-		if interactions[i]["capability"] == "interaction.door" and community_switches[i].active != desired and not community_switches[i].can_toggle(player.position):
+		if interactions[i]["capability"] == "interaction.door" and community_switches[i].active != changes[i] and not community_switches[i].can_toggle(player.position):
 			message.text = "Doorway occupied. Move clear before operating."
 			message_time = 6.0
 			return true
@@ -697,7 +703,7 @@ func interact_community_switch() -> bool:
 	message.text = community_switches[index].toggle()
 	for i in changes:
 		if i != index:
-			community_switches[i].active = desired
+			community_switches[i].active = changes[i]
 			community_switches[i].refresh()
 	message_time = 6.0
 	return true
