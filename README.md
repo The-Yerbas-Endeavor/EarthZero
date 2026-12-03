@@ -4,7 +4,7 @@ Working title; one evolving universe, no sequel. A community-built virtual unive
 
 ## Visual direction
 
-Hyperrealism is the target from the beginning, including Genesis/Earth Zero and Frontier. Start with very small environments and prioritize visual fidelity over area. A small photographic-sky/material starting point is implemented for both worlds; the broad box-shaped environments and explorer remain prototypes, not accepted final art. See [visual direction](docs/VISUAL_DIRECTION.md) for the next small realistic slice and acceptance requirements.
+Hyperrealism is the target from the beginning, including Genesis/Earth Zero and Frontier. Start with very small environments and prioritize visual fidelity over area. A small photographic-sky/material starting point is implemented for both worlds; the broad box-shaped environments remain prototypes. A skinned human now replaces the block explorer, with further character refinement still needed. See [visual direction](docs/VISUAL_DIRECTION.md) for the next small realistic slice and acceptance requirements.
 
 ## Start here — development continuity
 
@@ -22,7 +22,7 @@ Install Godot 4 (standard edition) from https://godotengine.org/download/linux/ 
 See [bundled arrival presentation](docs/WORLD_BACKGROUNDS.md) for the local CC0 assets, visual evidence, measured frame times and remaining limits.
 
 ## Current Genesis functionality
-Playable local inhabitant with persistent UUID, founding and Frontier worlds, interactions, gateway travel, external AI creation briefs, validated JSON sandbox imports, persistent private world library, experimental portable .ezw packages, unified gateway, controller input and temporary procedural explorer avatar. Restricted GLB geometry, normals, UV and basic PBR material parsing/mesh construction are implemented but not exposed through an asset UI. Real Blender compatibility is an active development task. No multiplayer, globally authenticated identity or independent network hosting yet. No project license selected in the prior README; public visibility alone does not grant reuse rights.
+Playable local inhabitant with persistent UUID, founding and Frontier worlds, interactions, gateway travel, external AI creation briefs, validated JSON sandbox imports, persistent private world library, experimental portable .ezw packages, unified gateway, controller input and bundled skinned human explorer. Restricted GLB geometry, normals, UV and basic PBR material parsing/mesh construction are implemented but not exposed through an asset UI. Real Blender compatibility is an active development task. No multiplayer, globally authenticated identity or independent network hosting yet. No project license selected in the prior README; public visibility alone does not grant reuse rights.
 
 ## Controls
 WASD / left stick movement; mouse / right stick camera; Space / Cross or A jump; Shift / held L3 sprint; E / Square or X interact; F7 / Triangle or Y library; Options/Menu game menu. Escape releases mouse; click recaptures. Default stick deadzone 0.2. PS5-style controller gameplay verified by owner; Xbox hardware and full controller-only dialog navigation remain unverified. Text entry and file pickers may require keyboard/mouse.
@@ -31,7 +31,7 @@ WASD / left stick movement; mouse / right stick camera; Space / Cross or A jump;
 Approach a bundled gateway and interact. Destination picker lists other bundled worlds and validated local library worlds. D-pad up/down selects, Cross/A travels, Circle/B cancels. Failed destinations preserve current world. F6 or controller return menu exits private worlds. Hardware acceptance of new gateway dialog remains pending.
 
 ## Genesis Avatar
-Original procedural low-poly explorer replaces visual capsule without changing collision, camera, identity or travel. Idle, walk, run and airborne poses are motion-driven. Temporary rigid-part humanoid, not a skinned skeletal model. Desktop visual acceptance remains pending; imported characters, customization and retargeting are future work.
+A CC0 clothed human with a 55-joint skeleton replaces the rigid block explorer. Authored idle/walk animation and blended transitions preserve existing physics, camera, identity and travel. Sprint playback and airborne posing remain provisional; this is a human character foundation, not final AAA fidelity. See [human avatar](docs/HUMAN_AVATAR.md) for sources, tests, captures and remaining work.
 
 ## Roadmap
 Real Blender export compatibility, portable asset profile, Universal Asset Library, model placement, world asset references, small polished missions, AI-assisted creation and eventual multiplayer/independent hosting. See living handoff for the next actual task.

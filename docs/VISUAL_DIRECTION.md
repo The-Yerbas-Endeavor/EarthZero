@@ -4,9 +4,9 @@ Owner directive, 2026-12-02 Pacific: Earth Zero must target hyperrealism from th
 
 ## Target and current state
 
-Aim for believable real-world scale, physically plausible lighting, material response, surface detail, natural forms and atmospheric depth. The optimistic utopian/oasis mood and original futuristic architecture remain valid; they must be expressed realistically. Avoid copying recognizable copyrighted settings. A futuristic setting need not look cartoonish or low-poly.
+Aim for believable real-world scale, physically plausible lighting, material response, surface detail, natural forms and atmospheric depth. The optimistic utopian/oasis mood and original futuristic architecture remain valid; they must be expressed realistically. Avoid copying recognizable copyrighted settings. A futuristic setting need not look cartoonish or low-poly. The owner specifically cited GTA/Red Dead as fidelity references and rejected Minecraft-like block characters. Aim for human anatomy, believable clothing and natural motion while keeping the initial scene scope small.
 
-The current broad box-based gameplay worlds and rigid-part explorer remain prototypes. The stylized skyline delivered at 7166699 has been replaced by a small photographic sky/material pass with local CC0 assets, refined edges and facade detail (see WORLD_BACKGROUNDS.md). This is a realistic starting point, not a claim that the full game now meets the hyperrealistic target. Automated tests establish behavior, not artistic acceptance.
+The current broad box-based gameplay worlds remain prototypes. The rigid block explorer has been replaced by a clothed skinned human starter; dedicated locomotion clips and higher-fidelity character shading remain outstanding. The stylized skyline delivered at 7166699 has been replaced by a small photographic sky/material pass with local CC0 assets, refined edges and facade detail (see WORLD_BACKGROUNDS.md). This is a realistic starting point, not a claim that the full game now meets the hyperrealistic target. Automated tests establish behavior, not artistic acceptance.
 
 ## Small first milestone
 

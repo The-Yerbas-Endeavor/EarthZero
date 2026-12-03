@@ -1,0 +1,22 @@
+[
+  {
+    "file": "source-casual-walker-v1.glb.source",
+    "kind": "unmodified source",
+    "bytes": 1789516,
+    "sha256": "60f7fec2c35fc46b848d99da4c67f43213eea6d8464aa05ac683ffacf2a576d7",
+    "license": "CC0-1.0",
+    "author": "tevy",
+    "source": "https://tevy.dev/models/casual-walker",
+    "download": "https://tevy.dev/models/casual-walker/v1/lod0.glb"
+  },
+  {
+    "file": "explorer.glb",
+    "kind": "decoded Godot 4.4.1 derivative",
+    "bytes": 3374240,
+    "sha256": "fc517e2dab6f8c3b3319c4e43e8b229b8f6da4c0331c700129f0d073e31a74f4",
+    "license": "CC0-1.0",
+    "author": "tevy",
+    "source": "https://tevy.dev/models/casual-walker",
+    "download": "https://tevy.dev/models/casual-walker/v1/lod0.glb"
+  }
+]
