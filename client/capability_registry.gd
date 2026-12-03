@@ -19,6 +19,9 @@ func validate_interaction(entry: Variant, scene_version: int) -> bool:
 		for field in ["capability","version","position","name","initial_on","object_id"]:
 			if not entry.has(field):
 				return false
+	elif entry.get("capability") == "interaction.npc" and entry.has("mission_dialogue"):
+		if entry.size() != 6:
+			return false
 	elif entry.size() != 5:
 		return false
 	if not supports(entry.get("capability"), entry.get("version")):
@@ -29,12 +32,15 @@ func validate_interaction(entry: Variant, scene_version: int) -> bool:
 	if entry["capability"] == "interaction.npc":
 		if scene_version != 7:
 			return false
-		var dialogue: Variant = entry.get("dialogue")
-		if not dialogue is Array or dialogue.is_empty() or dialogue.size() > 8:
+		if not dialogue_ok(entry.get("dialogue")):
 			return false
-		for line in dialogue:
-			if not line is String or line.strip_edges().is_empty() or line.length() > 240:
+		if entry.has("mission_dialogue"):
+			var branches: Variant = entry["mission_dialogue"]
+			if not branches is Dictionary or branches.is_empty() or branches.size() > 2:
 				return false
+			for key in branches:
+				if not key in ["active","completed"] or not dialogue_ok(branches[key]):
+					return false
 		return true
 	if entry["capability"] == "interaction.message":
 		var message: Variant = entry.get("message")
@@ -51,6 +57,14 @@ func validate_interaction(entry: Variant, scene_version: int) -> bool:
 	var pattern := RegEx.new()
 	pattern.compile("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
 	return pattern.search(destination) != null
+
+func dialogue_ok(dialogue: Variant) -> bool:
+	if not dialogue is Array or dialogue.is_empty() or dialogue.size() > 8:
+		return false
+	for line in dialogue:
+		if not line is String or line.strip_edges().is_empty() or line.length() > 240:
+			return false
+	return true
 
 func nearest(entries: Array, position: Vector3, radius: float = 3.0) -> Dictionary:
 	var best := {}
