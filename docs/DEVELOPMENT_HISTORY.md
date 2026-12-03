@@ -1,0 +1,26 @@
+# Genesis development history
+Checkpoint 2026-12-02 Pacific. PR numbers link to https://github.com/The-Yerbas-Endeavor/EarthZero/pulls; use live GitHub to confirm current status.
+
+| PR | Milestone | Evidence / limitations |
+|---|---|---|
+| 1 | Repository and six founding specifications | Reconstructed v0.1.0 drafts |
+| 2 | Playable inhabitant and local EZ-ID | Owner verified walking, running, jumping, camera and identity across restart |
+| 3 | Declarative 3D world loader | Bounded scenes |
+| 4 | Capability registry | Predefined interactions |
+| 5 | World travel | Owner verified Frontier travel and interactions |
+| 6 | AI creation briefs | Provider-independent manual export |
+| 7 | Sandbox imports | Owner explored Aurora Outpost and interacted with crystal; identity unchanged |
+| 8 | Universal world library | Owner verified persistence across restart |
+| 9 | First-use library fix | Missing directory regression tests |
+| 10 | Portable .ezw world packages | Four CI workflows passed; experimental JSON envelope |
+| 11 | Native controller support | PS5-style controller physically verified; Xbox hardware unverified |
+| 12 | Universal Gateway | Unified destination selector; hardware dialog acceptance pending |
+| 13 | Genesis Avatar | Four CI workflows passed; visual acceptance pending |
+| 14 | Static GLB geometry | Numeric scene-index validation fixed |
+| 15 | Indexed GLB geometry | u8/u16/u32 indices; four CI workflows passed |
+| 16 | Normals and UV coordinates | Fixture allocation fix f7f7c6b707d4f670a565d4ed192fcb2209c23136 |
+| 17 | Flexible bounded GLB accessors | Main merge ea7ce8aefb423f86201402a38782c0863ab4590a; CI 47044225624, 47044225660, 47044232684, 47044232675 all passed |
+| 18 | Basic bounded PBR materials | Main merge b678d207d93b02419de6d1620b2eaf18c8502100; CI 47045375710, 47045381337, 47045381371 passed |
+| 19 | Reproducible Blender export test | Draft at c9772871e166da10350ac214d213d0f6492e4904; real export and validation not yet executed at checkpoint |
+
+Record subsequent milestones here with PR, commit, CI, failures/fixes, actual hardware acceptance, and remaining limitations. Historical entries are not claims of current compatibility or production security.
