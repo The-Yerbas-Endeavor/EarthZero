@@ -70,9 +70,12 @@ func valid(record: Variant) -> bool:
 	for key in record["states"]:
 		if not allowed.has(key) or not record["states"][key] is bool:
 			return false
+	var conditions := {}
 	for source in links:
 		var target: String = links[source]
-		if record["states"].get(source,allowed[source]) != record["states"].get(target,allowed[target]):
+		conditions[target] = conditions.get(target,true) and record["states"].get(source,allowed[source])
+	for target in conditions:
+		if conditions[target] != record["states"].get(target,allowed[target]):
 			return false
 	return true
 
