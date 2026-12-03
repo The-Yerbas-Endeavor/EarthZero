@@ -9,9 +9,9 @@
   },
   {
     "file": "base_body_anim.glb",
-    "kind": "dequantized blink-only runtime",
-    "bytes": 3380016,
-    "sha256": "5229b2798d82b99af66811ff0c6fa6e73e98a4135fcd19f0bd8cf8939feaecf3",
+    "kind": "dequantized dense blink-only runtime",
+    "bytes": 4363796,
+    "sha256": "e2d209a6601e1c9987a2a4bcc07e6fbc1cde2b4b9f11bb3d3a025be25cbf260f",
     "source": "https://github.com/kblood/CharacterCreator/blob/852e48f316b90a0937234886630e4fb4cdfd1f78/output/base_body_anim.glb",
     "license": "CC0-1.0"
   },
@@ -25,9 +25,9 @@
   },
   {
     "file": "clothing_tshirt.glb",
-    "kind": "dequantized blink-only runtime",
-    "bytes": 116684,
-    "sha256": "d699dc6d04cc29dc15ae70981d4566fe9ac34697e653f8d06c14c6e0f76bb101",
+    "kind": "dequantized dense blink-only runtime",
+    "bytes": 138556,
+    "sha256": "93995e27f6dd20dabd6804e2ad2f06020c17579429ba04dc16e7f87bbfe88d81",
     "source": "https://github.com/kblood/CharacterCreator/blob/852e48f316b90a0937234886630e4fb4cdfd1f78/output/clothing_tshirt.glb",
     "license": "CC0-1.0"
   },
@@ -41,9 +41,9 @@
   },
   {
     "file": "clothing_jeans.glb",
-    "kind": "dequantized blink-only runtime",
-    "bytes": 176976,
-    "sha256": "8be345adce7e5a785e011853e5a094f4b6081f334c57578ae5a580cceed81465",
+    "kind": "dequantized dense blink-only runtime",
+    "bytes": 200004,
+    "sha256": "a0aa884b2d0d6e6b4e473bcde27cf090c439f82ecb071cc19b33d0ecc23918ab",
     "source": "https://github.com/kblood/CharacterCreator/blob/852e48f316b90a0937234886630e4fb4cdfd1f78/output/clothing_jeans.glb",
     "license": "CC0-1.0"
   },
@@ -57,9 +57,9 @@
   },
   {
     "file": "clothing_shoes.glb",
-    "kind": "dequantized blink-only runtime",
-    "bytes": 405660,
-    "sha256": "bfee051905e16509e18b40d53bf478119641834d463d143b48758205d1d31677",
+    "kind": "dequantized dense blink-only runtime",
+    "bytes": 450192,
+    "sha256": "70ca2182c3869ff50a878081f1b2f043cbd469ad0c30783c79d0c81463227031",
     "source": "https://github.com/kblood/CharacterCreator/blob/852e48f316b90a0937234886630e4fb4cdfd1f78/output/clothing_shoes.glb",
     "license": "CC0-1.0"
   },
@@ -73,9 +73,9 @@
   },
   {
     "file": "hair_short02.glb",
-    "kind": "dequantized blink-only runtime",
-    "bytes": 825088,
-    "sha256": "0326e35c526620b18cf5c363f0b251ff21cd69b2be4a7d297166d5bdc0382804",
+    "kind": "dequantized dense blink-only runtime",
+    "bytes": 868368,
+    "sha256": "37a7afdabb5d4cb6d477860620b02726e0a6381db2689ed7c7541f04123e2534",
     "source": "https://github.com/kblood/CharacterCreator/blob/852e48f316b90a0937234886630e4fb4cdfd1f78/output/hair_short02.glb",
     "license": "CC0-1.0"
   }

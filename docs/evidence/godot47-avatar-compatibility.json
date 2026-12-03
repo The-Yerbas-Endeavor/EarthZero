@@ -1,0 +1,62 @@
+{
+  "captures_passed": true,
+  "godot": "4.7.2-stable (official)",
+  "gpu": "NVIDIA GeForce GTX 1080 Ti",
+  "renderer": "gl_compatibility",
+  "resolution": "1200x900",
+  "views": [
+    {
+      "blink": 0.0,
+      "draw_calls": 77.0,
+      "name": "genesis-face-front"
+    },
+    {
+      "blink": 0.0,
+      "draw_calls": 92.0,
+      "name": "genesis-face-three-quarter"
+    },
+    {
+      "blink": 0.0,
+      "draw_calls": 87.0,
+      "name": "genesis-face-profile"
+    },
+    {
+      "blink": 1.0,
+      "draw_calls": 77.0,
+      "name": "genesis-face-blink"
+    },
+    {
+      "blink": 0.0,
+      "draw_calls": 52.0,
+      "name": "frontier-face-front"
+    },
+    {
+      "blink": 0.0,
+      "draw_calls": 55.0,
+      "name": "frontier-face-three-quarter"
+    },
+    {
+      "blink": 0.0,
+      "draw_calls": 49.0,
+      "name": "frontier-face-profile"
+    },
+    {
+      "blink": 1.0,
+      "draw_calls": 52.0,
+      "name": "frontier-face-blink"
+    }
+  ],
+  "verification": {
+    "before_sparse_errors": 12,
+    "after_sparse_errors": 0,
+    "godot_4_4_1_suites_passed": 16,
+    "godot_4_7_2_suites_passed": 16,
+    "launch_smoke_both_versions": "passed",
+    "python_tests_passed": 7,
+    "manifests_passed": 3,
+    "decoded_accessor_values": "identical before/after in all five parts",
+    "dense_derivatives_reproduced": "five byte-for-byte",
+    "desktop_exit_code": 0,
+    "remaining_desktop_diagnostics": "HDR metadata warnings; two sky texture shutdown errors, 87380 bytes each"
+  }
+}

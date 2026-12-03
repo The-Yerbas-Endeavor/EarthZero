@@ -33,6 +33,10 @@ class HumanFoundationTest(unittest.TestCase):
             self.assertEqual(kind, 0x4E4F534A)
             gltf = json.loads(data[20:20 + length])
             self.assertFalse(gltf.get('extensionsRequired'))
+            # Native Godot 4.7 rejects the converter's shared sparse-index views.
+            # Keep shipped derivatives dense regardless of source encoding.
+            for accessor in gltf['accessors']:
+                self.assertNotIn('sparse', accessor)
             self.assertEqual(len(gltf['skins']), 1)
             self.assertEqual(len(gltf['skins'][0]['joints']), 53)
             for item in gltf.get('buffers', []) + gltf.get('images', []):
@@ -52,4 +56,4 @@ class HumanFoundationTest(unittest.TestCase):
                 self.assertEqual(len(names), 12)
         self.assertEqual(mesh_count, 10)
         self.assertLess(triangles, 60_000)
-        self.assertLess(runtime_bytes, 5_000_000)
+        self.assertLess(runtime_bytes, 7_000_000)

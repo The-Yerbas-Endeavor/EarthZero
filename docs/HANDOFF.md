@@ -2,6 +2,14 @@
 
 Updated 2026-12-03 Pacific. This is a checkpoint, not a live GitHub status feed. Verify current refs, open PRs and CI before writing; later merges supersede this snapshot.
 
+## Latest correction — Godot 4.7 avatar import errors
+
+Owner screenshot exposed 12 repeated sparse-index decode errors on Godot 4.7.2, missed by the 4.4.1-only CI runtime. Reproduced locally. The offline converter now emits dense accessors instead of shared sparse-index views. All five derived avatar parts were regenerated; decoded geometry/skinning/morph/animation arrays are identical, original upstream assets untouched. Runtime payload is now 6,020,916 bytes. The Python regression rejects sparse accessors in runtime derivatives.
+
+Verification: all 16 Godot suites and launch smoke passed on both 4.4.1 and installed 4.7.2, seven Python tests and three manifests passed, and all five derivatives reproduced byte-for-byte. Desktop 4.7.2 front/profile/blink captures exited 0 with no glTF errors. See HUMAN_AVATAR.md and `docs/evidence/godot47-avatar-compatibility.json`. Existing HDR and sky-texture shutdown diagnostics remain separate. Baseline verified: main `84530f25cb83fc2c3491089b56030fa1cddf3170`, CI 47141559579 successful, no open PRs. Publication/CI evidence follows after verification.
+
+Owner update: close the running game, run `git pull --ff-only` from the existing EarthZero checkout, then `godot --path client`. No profile deletion, cache reset or identity migration is needed. Resume avatar hair/skin/expression refinement after confirming the correction.
+
 ## Latest follow-up — face material correction
 
 Fixed a native-GLB texture issue: avatar maps lacked mipmaps even with mipmapped filtering enabled. The runtime now generates/cache-shares mip chains without modifying source assets, with normalized normal-map levels. Soft eyebrow/eyelash transparency reduces visible speckling; the source eyelash geometry remains visible and blinking still closes the lids. See [HUMAN_AVATAR.md](HUMAN_AVATAR.md) for implementation, costs and repeatable front/profile/blink captures.

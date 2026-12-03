@@ -22,6 +22,9 @@ for(const file of ['base_body_anim','clothing_tshirt','clothing_jeans','clothing
  for(const node of doc.getRoot().listNodes())if(node.getMesh())node.setWeights(node.getMesh().getWeights());
  for(const ext of doc.getRoot().listExtensionsUsed())if(ext.extensionName==='KHR_mesh_quantization')ext.dispose();
  await doc.transform(prune());
+ // Godot 4.7 rejects shared sparse-index buffer views emitted by this writer.
+ // Dense accessors preserve values and avoid that version-sensitive decode path.
+ for(const accessor of doc.getRoot().listAccessors())accessor.setSparse(false);
  await io.write(output+'/'+file+'.glb',doc);
  console.log(file,fs.statSync(output+'/'+file+'.glb').size);
 }
