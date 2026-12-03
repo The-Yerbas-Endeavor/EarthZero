@@ -66,11 +66,20 @@ func current(index: int) -> bool:
 	return states.get(key,allowed.get(key,false))
 
 func save_switch(index: int, active: bool) -> bool:
-	var key := key_for(index)
-	if not writable or not allowed.has(key):
+	return save_devices({index: active})
+
+## Validate all changes before replacing the durable record once.
+func save_devices(changes: Dictionary) -> bool:
+	if not writable or changes.is_empty() or changes.size() > allowed.size():
 		return false
 	var next := states.duplicate()
-	next[key] = active
+	for index in changes:
+		if not index is int or not changes[index] is bool:
+			return false
+		var key := key_for(index)
+		if not allowed.has(key):
+			return false
+		next[key] = changes[index]
 	var record := {"version":1,"player_id":owner,"world_id":world,"scene_sha256":revision,"states":next}
 	if not valid(record):
 		return false
