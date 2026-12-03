@@ -122,3 +122,6 @@ Direct main: f3a1886 schema, 853aa45 group validation, 1c4f6b5 persistence, a38b
 
 ## Community mission engine
 Main commits 80800e0 (definition/projection), 644bc95/fc51dce (v6 validation), 69aae4b/96e40a4/4f442aa (runtime, HUD, journal, import), 950cad8 (regression), 0f5f702/71984bf (atomic completion history), 5a7ac8d (completion regressions, CI 47220716677 passed), 93d1aa8/996eadd (AI brief and example test, CI 47220992839 passed). Desktop acceptance pending.
+
+## Community NPC milestone
+Main: 8f72c14/1e8c51e validation, dc3076c/70feeab/f84a0f0/6c0097a representation and runtime, 2d167b6 NPC regressions, a98e47b/92f87ff/f037b39 mission dialogue, 0c684ab branch regressions, 989cf51 conversation dialog, 2d02f21/2700106 AI example and interface regressions. Final CI [47224943908](https://github.com/The-Yerbas-Endeavor/EarthZero/actions/runs/47224943908) passed. Desktop acceptance pending.
