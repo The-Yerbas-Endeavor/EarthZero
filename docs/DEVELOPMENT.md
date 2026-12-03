@@ -11,7 +11,7 @@ Local-first, target $20/month software/AI subscription, no purchases or compute 
 6. When continuity degrades, provide a fresh-chat prompt pointing to repository docs. Never rely exclusively on conversational memory.
 
 ## Test environment
-Godot 4.4.1 stable pinned in .github/workflows/client.yml; keep compatibility unless intentionally upgraded. Desktop has previously reported 4.7.2. From repo root:
+Godot 4.4.1 stable pinned in .github/workflows/genesis.yml; keep compatibility unless intentionally upgraded. Desktop has previously reported 4.7.2. From repo root:
 ```sh
 godot --path client
 godot --headless --path client --script res://tests/glb_test.gd
@@ -21,3 +21,6 @@ Use actual installed executable. Run all relevant CI tests: profile, scene, capa
 
 ## Safety and acceptance
 Untrusted worlds/assets: bound sizes, geometry, textures, offsets, indices, finite values, references, spawn conditions, dependency hashes, licensing, paths and resource use. No arbitrary scripts, shaders, native code or automatic external fetch. Validate before state mutation, preserve original data and identities, reject unsupported required capabilities. Hashes are not authenticity or legal clearance. Future work includes strict duplicate-key JSON, filesystem and archive hardening, signatures, cumulative resource budgets and isolated processing.
+
+## Unified CI
+Genesis CI is the single Actions workflow. It runs all Python unit tests, manifest validation, pinned Godot tests, asset checks and launch smoke checks sequentially in one job. Triggers: pushes to main, pull requests, and manual dispatch; superseded runs for the same PR/ref are canceled. Feature branch pushes without a PR do not automatically run CI. If branch protection still requires retired workflow checks, the repository administrator must update those requirements to the unified check after verification. Keep future CI stages in this workflow.
