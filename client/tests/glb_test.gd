@@ -24,14 +24,21 @@ func fixture() -> PackedByteArray:
 	return bytes
 
 func _initialize() -> void:
+	call_deferred("run")
+
+func run() -> void:
 	var loader = GLB.new()
 	var bytes := fixture()
 	var result: Dictionary = loader.validate(bytes)
 	if result.is_empty() or result["vertices"].size() != 3 or result["sha256"].length() != 64:
+		printerr("Valid GLB fixture rejected or incorrect metadata: ", result)
 		quit(1)
 		return
 	var model = loader.build(result)
 	if model == null or model.mesh == null or model.mesh.get_surface_count() != 1:
+		printerr("Mesh construction failed")
+		if model != null:
+			model.free()
 		quit(1)
 		return
 	model.free()
@@ -47,4 +54,6 @@ func _initialize() -> void:
 	ok = ok and loader.validate(bytes.slice(0,bytes.size()-1)).is_empty()
 	if ok:
 		print("Static GLB validation and mesh construction passed")
+	else:
+		printerr("Malformed GLB rejection test failed")
 	quit(0 if ok else 1)

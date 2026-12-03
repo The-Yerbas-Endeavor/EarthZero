@@ -43,7 +43,10 @@ func validate(bytes: PackedByteArray) -> Dictionary:
 	for key in ["scenes","nodes","meshes","buffers","bufferViews","accessors"]:
 		if not doc[key] is Array or doc[key].size() != 1:
 			return {}
-	if not keys_are(doc["scenes"][0], ["nodes"]) or doc["scenes"][0]["nodes"] != [0]:
+	if not keys_are(doc["scenes"][0], ["nodes"]):
+		return {}
+	var scene_nodes: Variant = doc["scenes"][0]["nodes"]
+	if not scene_nodes is Array or scene_nodes.size() != 1 or not integer(scene_nodes[0], 0, 0):
 		return {}
 	if not keys_are(doc["nodes"][0], ["mesh"], ["name"]) or doc["nodes"][0]["mesh"] != 0:
 		return {}
