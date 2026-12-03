@@ -3,6 +3,7 @@ extends Node3D
 const Controls = preload("res://controls.gd")
 var gamepad_mode := false
 var menu: AcceptDialog
+var gateway_panel: AcceptDialog
 var player: CharacterBody3D
 var pivot: Node3D
 var arm: SpringArm3D
@@ -110,6 +111,10 @@ func _ready() -> void:
 	return_button.pressed.connect(return_home)
 	menu.confirmed.connect(resume_play)
 	menu.canceled.connect(resume_play)
+	gateway_panel = preload("res://gateway_panel.gd").new()
+	ui.add_child(gateway_panel)
+	gateway_panel.destination_requested.connect(gateway_travel)
+	gateway_panel.visibility_changed.connect(restore_controller_capture)
 	library_panel.visibility_changed.connect(restore_controller_capture)
 	creation_panel.visibility_changed.connect(restore_controller_capture)
 
@@ -207,8 +212,41 @@ func export_package(id: String, path: String, license_id: String) -> void:
 	file.close()
 	library_panel.status.text = "Package exported." if result == OK else "Export failed."
 
+func gateway_destinations() -> Array:
+	var result: Array = []
+	for id in [Catalog.EARTH, Catalog.FRONTIER]:
+		if id != world_id:
+			result.append({"world_id": id, "name": catalog.WORLDS[id]["name"], "source": "Founding world" if id == Catalog.EARTH else "Expedition world"})
+	for record in library.list_worlds():
+		var id: String = record["world_id"]
+		if id != world_id and id != Catalog.SANDBOX and not catalog.WORLDS.has(id):
+			result.append({"world_id": id, "name": record["name"], "source": "Private library"})
+	return result
+
+func open_gateway(preferred: String) -> void:
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	gateway_panel.refresh(gateway_destinations(), preferred)
+	gateway_panel.popup_centered()
+	gateway_panel.choices.grab_focus()
+
+func select_destination(id: String) -> bool:
+	if id == world_id or id == Catalog.SANDBOX:
+		return false
+	if catalog.WORLDS.has(id):
+		return travel(id)
+	return reopen_creation(id)
+
+func gateway_travel(id: String) -> void:
+	if select_destination(id):
+		gateway_panel.hide()
+		resume_play()
+		message.text = "Gateway travel complete."
+		message_time = 6.0
+	else:
+		gateway_panel.status.text = "Destination unavailable. Your current world is unchanged."
+
 func restore_controller_capture() -> void:
-	if gamepad_mode and not creation_panel.visible and not library_panel.visible and not menu.visible:
+	if gamepad_mode and not creation_panel.visible and not library_panel.visible and not menu.visible and not gateway_panel.visible:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func resume_play() -> void:
@@ -226,7 +264,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		gamepad_mode = true
 	elif event is InputEventKey or event is InputEventMouseButton:
 		gamepad_mode = false
-	if creation_panel.visible or library_panel.visible or menu.visible:
+	if creation_panel.visible or library_panel.visible or menu.visible or gateway_panel.visible:
 		return
 	if event.is_action_pressed("ez_menu"):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -251,10 +289,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				if gamepad_mode:
 					creation_panel.get_ok_button().grab_focus()
 			elif target["capability"] == "gateway.travel":
-				if travel(target["destination"]):
-					message.text = "Arrived: " + catalog.WORLDS[world_id]["name"]
-				else:
-					message.text = "Travel failed. Your current world is unchanged."
+				open_gateway(target["destination"])
 			else:
 				message.text = target["message"]
 			message_time = 6.0
@@ -271,7 +306,7 @@ func _physics_process(delta: float) -> void:
 	if not is_instance_valid(player):
 		return
 	var direction := Vector3.ZERO
-	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and not menu.visible and not library_panel.visible and not creation_panel.visible:
+	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and not menu.visible and not gateway_panel.visible and not library_panel.visible and not creation_panel.visible:
 		var movement := Input.get_vector("ez_left", "ez_right", "ez_forward", "ez_back")
 		direction = pivot.basis * Vector3(movement.x, 0, movement.y)
 		var look := Input.get_vector("ez_look_left", "ez_look_right", "ez_look_up", "ez_look_down")
@@ -283,7 +318,7 @@ func _physics_process(delta: float) -> void:
 	player.velocity.z = direction.z * speed
 	if not player.is_on_floor():
 		player.velocity.y -= 9.8 * delta
-	elif Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and Input.is_action_just_pressed("ez_jump") and not menu.visible and not library_panel.visible and not creation_panel.visible:
+	elif Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and Input.is_action_just_pressed("ez_jump") and not menu.visible and not gateway_panel.visible and not library_panel.visible and not creation_panel.visible:
 		player.velocity.y = 5.0
 	player.move_and_slide()
 	var target := registry.nearest(interactions, player.position)
