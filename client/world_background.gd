@@ -34,8 +34,9 @@ static func environment_for(id: String) -> Environment:
 	env.sky = sky
 	env.background_energy_multiplier = 0.4
 	env.ambient_light_color = Color("d4e0eb")
-	env.ambient_light_energy = 0.25
-	env.ambient_light_sky_contribution = 0.0
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	env.ambient_light_energy = 0.7
+	env.ambient_light_sky_contribution = 0.8
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.fog_enabled = true
 	env.fog_light_color = Color("c0c5bc")

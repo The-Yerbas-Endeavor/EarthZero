@@ -1,0 +1,27 @@
+{
+	"godot": "4.4.1-stable (official)",
+	"gpu": "NVIDIA GeForce GTX 1080 Ti",
+	"movement_passed": true,
+	"resolution": "1440x900",
+	"vsync": 1,
+	"worlds": [
+		{
+			"jump_height_m": 1.31826484203339,
+			"landed": true,
+			"median_frame_ms": 16.646,
+			"p95_frame_ms": 16.973,
+			"samples": 180,
+			"walked_m": 7.93333148956299,
+			"world": "genesis"
+		},
+		{
+			"jump_height_m": 1.31817269325256,
+			"landed": true,
+			"median_frame_ms": 16.677,
+			"p95_frame_ms": 18.633,
+			"samples": 180,
+			"walked_m": 7.93332672119141,
+			"world": "frontier"
+		}
+	]
+}

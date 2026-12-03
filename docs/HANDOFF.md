@@ -2,6 +2,14 @@
 
 Updated 2026-12-03 Pacific. This is a checkpoint, not a live GitHub status feed. Verify current refs, open PRs and CI before writing; later merges supersede this snapshot.
 
+## Latest milestone — modular human foundation
+
+The avatar is now the primary visual focus: one realistic human first, with appearance and personality variety growing later. Ready Player One is a material/performance reference, not source character art. Five CC0 human/clothing/hair parts replace the previous default, with 53-bone synchronized rigs, dedicated run/jump/landing, blinking and bounded sole alignment. See [HUMAN_AVATAR.md](HUMAN_AVATAR.md) for exact source/license, asset budgets, tests, desktop evidence and limits. Existing identity, controls, physics and public import boundaries remain intact. No VR work or personality/customization UI is included.
+
+Baseline verified before this milestone: main `e46f6beb00ae8fb83373e4f896d1c1d60ac50f8d`, [Genesis CI 47064755747](https://github.com/The-Yerbas-Endeavor/EarthZero/actions/runs/47064755747) successful; no open PRs. Local verification: 16 Godot suites + smoke, seven Python tests, three manifests; all five converted assets reproduced byte-for-byte. Actual desktop views and successful movement measurements are recorded in `docs/evidence/human-foundation-*.json`; final movement capture exited 0 (an earlier run was terminated during shutdown after writing success). New publication/CI evidence will be appended after verification.
+
+Next action: refine eyelash/eye artifacts, hair and facial expression in close-up, then foot contact/clothing fit. Current art remains visibly synthetic and does not yet meet the hyperrealistic target. Do not expand worlds or claim infinite personalities. GL Compatibility remains default after unstable Forward+ experiments; existing sky shutdown diagnostics remain.
+
 ## Current owner direction — read before visual work
 
 Hyperrealism is required from the beginning, including Genesis/Earth Zero and Frontier. Start with very small environments; prioritize fidelity over scope. The repeated stylized skyline has now been replaced by a small photographed-sky/material starting point. A skinned human now replaces the block avatar; full hyperrealistic environment/character acceptance remains outstanding. Read [VISUAL_DIRECTION.md](VISUAL_DIRECTION.md). Owner clarification: “minimal frames” means a basic visual starting point, not a full-fledged video rendering. Build a small in-engine presentation; no cinematic production or FPS requirement is implied.
@@ -42,7 +50,7 @@ Playable inhabitant with movement, sprint, jump, mouse camera and persistent loc
 
 ## Code map
 - client/main.gd orchestration: player, camera, physics, world activation, travel, UI and avatar. Separate responsibilities incrementally.
-- player_profile.gd local UUID; controls.gd shared InputMap; genesis_avatar.gd trusted bundled skinned human with 55-joint rig; HUMAN_AVATAR.md records sources, animation behavior and limits.
+- player_profile.gd local UUID; controls.gd shared InputMap; genesis_avatar.gd trusted bundled modular human with 53-joint rig; HUMAN_AVATAR.md records sources, animation behavior and limits.
 - world_loader.gd, world_catalog.gd, capability_registry.gd: bounded scene construction, trusted catalog and reviewed capabilities.
 - scene_importer.gd: external scene and spawn validation; creation_brief.gd and creation_panel.gd: external AI instructions.
 - local_library.gd, library_panel.gd, world_package.gd: persistence and portable package handling; gateway_panel.gd: destination UI.

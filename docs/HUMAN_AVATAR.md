@@ -1,31 +1,42 @@
-# Human explorer — small character foundation
+# Human avatar — anatomy and motion foundation
 
-The owner identified the block avatar as incompatible with the desired GTA/Red Dead level of naturalism. `client/genesis_avatar.gd` now displays a clothed, human-proportioned skinned model instead of rigid boxes. This is a concrete starting improvement, not a claim of AAA character fidelity or final visual acceptance. Facial detail, skin/hair shading, clothing detail and locomotion still need refinement.
+Updated 2026-12-03 Pacific. The avatar is the owner's primary visual focus. Start with one convincing human, then grow appearance and personality options. Hyperrealism remains the target; this starter does not yet achieve film or AAA character fidelity. VR is deferred.
 
-## Asset and runtime
+## Current asset
 
-Casual Walker v1 by tevy, CC0-1.0: hoodie, jeans and trainers; 27,997 triangles; 55-joint skeleton; embedded skin/clothing albedo, normal and roughness maps. The source includes idle, walk, wave and look-around clips. Original compressed bytes are retained alongside the offline-decoded Godot 4.4.1 derivative, totaling 5,163,756 bytes. See [attribution and reproduction](../client/art/avatar/ATTRIBUTION.md) and [hash manifest](../client/art/avatar/sources.json).
+The fixed trusted avatar uses five CC0 generated CharacterCreator/MakeHuman parts: body/face, T-shirt, jeans, shoes and short hair. Ten meshes total 46,828 triangles, with a 53-joint body rig and four matching follower rigs. Skin, eyebrows, eyelashes, sclera, iris, cornea, teeth and tongue have separate materials; source maps include skin pore normals. Hair/alpha edges use anisotropic mipmapped filtering and alpha-to-coverage under the existing 4x MSAA renderer.
 
-The source requires meshopt/quantization/Basis extensions unavailable in the pinned runtime. The optional, lockfile-pinned `tools/avatar-conversion` helper decodes them offline into ordinary GLB geometry and PNG maps, retaining the rig and animations. No conversion dependency, network, paid service or account is needed during play. No proprietary game character assets were used.
+Runtime GLBs total 4,904,424 bytes. Original and derived GLBs together total 15,884,360 bytes. Original source bytes, license notes, pinned upstream commit and SHA-256 records are preserved. See [attribution and reproducible offline conversion](../client/art/human/ATTRIBUTION.md). All five derivatives were reproduced byte-for-byte using the existing lockfile-pinned tools. No upstream GPL application code, paid API, account, network fetch or new runtime dependency is included.
 
-The runtime uses Godot's native GLTFDocument only for the fixed trusted `res://art/avatar/explorer.glb` path. It does not route imported user GLBs through the native loader or expand the restricted public asset profile. Python checks enforce exact hashes, a 6 MB source-plus-derivative budget, no external buffers/images or required extensions in the derivative, embedded PNG maps, expected skeleton and triangle count.
+The previous tevy Casual Walker source and derivative remain preserved in `client/art/avatar`; they are no longer loaded by the default avatar. Its custom explorer shader is also retained as legacy work. The new model uses native source PBR materials. A trial AI texture atlas did not meet the anatomical/UV fidelity target and is not shipped.
 
-The model's feet-origin is offset -1 m under the existing player capsule center and rotated from +Z to the controller's -Z forward convention. Capsule dimensions, camera, controls, movement speed, player identity and travel remain unchanged. The same avatar instance survives travel.
+## Runtime behavior
 
-## Current material and motion refinement — 2026-12-03 Pacific
+`genesis_avatar.gd` loads only five fixed bundled paths via GLTFDocument. This does not broaden the restricted public GLB import profile. Matching bone names and rest transforms are checked before copying body poses to clothing and hair.
 
-The portal milestone adds a source-map-preserving shader with asset-specific skin/knit/denim response and derivative-filtered microdetail. Authored look-around now interrupts long idle; additive sprint arm/spine, airborne limb flexion and landing response are evaluated without bone-pose accumulation. The original -1 m feet offset and player physics remain unchanged. See [LANDING_PORTAL.md](LANDING_PORTAL.md) for implementation, regression evidence and limitations. This improves presentation without replacing the source face/hair/geometry or claiming photorealistic completion.
+The source provides 12 procedural animation clips, including dedicated walk, run, jump, fall, land, breathing and look-around. Locomotion transitions blend over 0.16 seconds. Run is no longer accelerated walking. Speed-scaled playback preserves existing controller speeds. Breathing and look-around vary long idle; independent left/right blink morphs provide brief automatic blinks. This is not performance capture, conversational expression or a personality system.
 
-## Previous animation baseline (superseded by refinement above)
+The avatar is rotated into the existing controller's forward direction. A calibrated rest offset and a bounded correction based on skinned shoe sole vertices align idle/walking feet with the unchanged capsule floor. Running and airborne clips retain their vertical motion. This is whole-model sole alignment, **not foot IK**: foot sliding, uneven-ground placement and body/clothing intersections still need work. A real two-foot contact solver should precede complex terrain.
 
-An AnimationPlayer evaluates authored idle/walk skeletal animation manually in the movement update, with 0.18 s transitions and movement-direction turning. Sprint currently uses faster walk playback; it is not a dedicated running capture, and foot sliding is possible at the existing 4/8 m/s controller speeds. Airborne motion holds the launch pose until landing rather than pretending a proper jump animation exists. Travel resets bones and returns to idle. No foot IK, root-motion locomotion, facial animation, cloth simulation or customization UI was added.
+Player physics, 2 m capsule, camera, keyboard/controller mappings, EZ-ID and travel remain unchanged. The same avatar instance survives travel and resets its pose. Appearance and behavioral presentation must remain separate from the persistent identity.
 
-Dedicated jog/run/jump/landing clips, gait speed matching and grounded feet are the next character work. Preserve existing movement behavior until intentional gameplay changes are tested. Do not call the current character hyperrealistic or equivalent to GTA/Red Dead production assets.
+## Evidence and limits
 
-## Verification — 2026-12-02 Pacific
+Local pinned Godot 4.4.1: all 16 self-contained Godot suites, launch smoke, seven Python tests and three world manifests passed. Avatar checks cover skeleton/part synchronization, actual thigh motion, dedicated locomotion states, blink channels, sole alignment, travel/reset, identity and capsule preservation. Portal tests cover deterministic bounded gravel and private-world isolation. Python tests cover provenance, exact hashes, payload budgets and embedded extension-free runtime data.
 
-Pinned Godot 4.4.1: avatar regression checks skin/normal textures, a live 55-bone rig, actual thigh rotation under animation, idle/walk/run/airborne transitions, reset after travel, the unchanged 2 m capsule and preserved player/EZ-ID. All 15 self-contained Godot suites plus launch smoke passed; five Python tests passed. Existing scene, import, library, asset, package, gateway and Frontier mission tests remain active.
+Actual desktop captures on NVIDIA GTX 1080 Ti, GL Compatibility, 1440x900 were inspected for face/body materials, shoes, portal and movement in both worlds. The scripted probe walked 7.93 m, jumped 1.32 m and landed in each world. VSync-on median frame-loop intervals were 16.646 / 16.677 ms; p95 16.973 / 18.633 ms. See [movement report](evidence/human-foundation-movement.json). The final probe completed with exit 0. An earlier run wrote success but was terminated during shutdown (exit 143); the repeat resolved the process-exit uncertainty, not the existing renderer diagnostics.
 
-Actual in-engine front close-up and both worlds' gameplay captures were inspected: human head/hands/body proportions, clothing, skinned silhouette, feet placement and material visibility. The desktop probe walked ~7.93 m, jumped ~1.32 m and landed in each world. On GTX 1080 Ti / GL Compatibility / 1440×900, VSync-on median frame times were 16.662 ms (Genesis) and 16.668 ms (Frontier), with p95 16.995 / 19.909 ms over 180 samples each. See [recorded report](evidence/human-avatar-verification.json). This is short scripted desktop evidence, not physical controller acceptance or an uncapped/low-end benchmark.
+Five additional portal/character views sampled 180 uncapped frame-loop intervals each: median 0.823–1.407 ms and p95 2.366–3.388 ms, 72–167 draw calls. See [view report](evidence/human-foundation-views.json). These are short frame-loop measurements, not isolated GPU timings or a low-end performance guarantee. Hardware/controller acceptance and owner visual acceptance remain outstanding.
 
-The existing HDR metadata warnings and two sky-texture renderer-shutdown warnings remain as documented in WORLD_BACKGROUNDS.md. They are not hidden by the avatar change.
+Existing HDR metadata warnings and two 87,380-byte sky-texture shutdown diagnostics remain. A Forward+ experiment produced Vulkan device-loss/driver crashes on this machine; the shipped default remains GL Compatibility. No SSAO/SSIL/SSS claim is made.
+
+## Next fidelity gates
+
+1. Refine face close-ups first: eyelid/eyelash edges, corneal depth, hairline/silhouette, skin roughness and subtle expressions. The present eyes/hair are visibly synthetic; this is the largest remaining gap.
+2. Improve clothing folds and dedicated foot contact. Inspect front, profile, movement, and lighting in both worlds before expanding the scene.
+3. Restore a small reviewed subset of source appearance morphs with clothing-fit tests and bounded local profiles. Originals retain 92 morphs; runtime currently retains only the two blink channels. No customization UI exists yet.
+4. Add independent expression/gesture/posture preferences before optional conversational behavior. Do not derive personality from appearance or change EZ-ID when presentation changes. Broad personality variety is the long-term goal, not a claim of implemented infinite behavior.
+
+## Reference direction
+
+The owner requested Ready Player One avatar research. ILM's [production interview](https://www.fxguide.com/fxfeatured/ready-player-one-inside-the-oasis/) emphasizes distinct character identity and preserving performance. Use Parzival for recognizable humanity and personal styling, Art3mis for expressive facial readability, and Aech for future silhouette/material variety. Earth Zero's initial anatomy should remain naturally human; adopt believable material response and acting rather than copying the film's characters. Film imagery is not bundled in the repository.

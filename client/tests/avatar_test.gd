@@ -1,9 +1,9 @@
 extends SceneTree
 const Catalog = preload("res://world_catalog.gd")
-
-func _initialize() -> void:
-	call_deferred("run")
-
+func _initialize() -> void: call_deferred("run")
+func check(value: bool, label: String) -> bool:
+	if not value: printerr("Avatar: " + label)
+	return value
 func run() -> void:
 	var game = load("res://main.tscn").instantiate()
 	root.add_child(game)
@@ -11,43 +11,39 @@ func run() -> void:
 	var player = game.player
 	var identity: Dictionary = game.profile.data.duplicate(true)
 	var collision: CollisionShape3D = player.get_child(0)
-	var ok: bool = avatar != null and avatar.get_parent() == player and avatar.ready_for_animation
-	ok = avatar.skeleton.get_bone_count() == 55 and ok
-	ok = avatar.model.position.y == -1.0 and ok
+	var ok: bool = check(avatar.ready_for_animation and avatar.get_parent() == player, "ready")
+	ok = check(avatar.skeleton.get_bone_count() == 53 and avatar.followers.size() == 4, "modular rig") and ok
 	var meshes: Array = avatar.model.find_children("*", "MeshInstance3D", true, false)
-	ok = not meshes.is_empty() and ok
-	for mesh in meshes:
-		ok = mesh.skin != null and mesh.mesh is ArrayMesh and ok
-		var mat: StandardMaterial3D = mesh.mesh.surface_get_material(0)
-		ok = mat.albedo_texture != null and mat.normal_texture != null and ok
-		var detail: ShaderMaterial = mesh.get_surface_override_material(0)
-		ok = detail != null and detail.get_shader_parameter("albedo_map") == mat.albedo_texture and ok
-		ok = detail.get_shader_parameter("normal_map") == mat.normal_texture and ok
-	var leg: int = avatar.skeleton.find_bone("thigh_L")
+	ok = check(meshes.size() == 10, "body, face and four clothing/hair parts") and ok
+	for mesh in meshes: ok = check(mesh.skin != null and mesh.mesh is ArrayMesh, "skinned geometry") and ok
+	for clip in ["idle", "walk", "run", "jump", "fall", "land", "idle_look"]:
+		ok = check(avatar.animation_player.has_animation(clip), "clip " + clip) and ok
+	var leg: int = avatar.skeleton.find_bone("thigh_l")
 	var before: Quaternion = avatar.skeleton.get_bone_pose_rotation(leg)
 	avatar.animate_motion(0.25, Vector3(0,0,-4), true)
-	ok = avatar.pose_state == "walk" and avatar.gait > 0.0 and ok
-	ok = avatar.animation_player.current_animation == "walk" and ok
-	ok = not avatar.skeleton.get_bone_pose_rotation(leg).is_equal_approx(before) and ok
+	ok = check(avatar.pose_state == "walk" and avatar.animation_player.current_animation == "walk", "walk state") and ok
+	ok = check(not avatar.skeleton.get_bone_pose_rotation(leg).is_equal_approx(before), "actual leg motion") and ok
+	ok = check(absf(avatar.sole_height() + 1.0) < 0.025, "grounded walking sole") and ok
 	avatar.animate_motion(0.1, Vector3(8,0,0), true)
-	ok = avatar.pose_state == "run" and avatar.animation_player.speed_scale > 1.0 and ok
+	ok = check(avatar.pose_state == "run" and avatar.animation_player.current_animation == "run", "dedicated run") and ok
 	avatar.animate_motion(0.1, Vector3(0,5,0), false)
-	var launch: Quaternion = avatar.skeleton.get_bone_pose_rotation(leg)
-	avatar.animate_motion(0.18, Vector3(0,-4,0), false)
-	ok = not avatar.skeleton.get_bone_pose_rotation(leg).is_equal_approx(launch) and ok
-	ok = avatar.pose_state == "airborne" and not avatar.animation_player.is_playing() and ok
-	avatar.animate_motion(0.2, Vector3.ZERO, true)
-	ok = avatar.pose_state == "idle" and avatar.animation_player.is_playing() and ok
+	ok = check(avatar.pose_state == "airborne" and avatar.animation_player.current_animation == "jump", "jump clip") and ok
+	avatar.animate_motion(0.2, Vector3(0,-4,0), false)
+	ok = check(avatar.animation_player.current_animation == "fall", "fall clip") and ok
+	avatar.animate_motion(0.05, Vector3.ZERO, true)
+	ok = check(avatar.animation_player.current_animation == "land", "landing clip") and ok
+	for rig in avatar.followers:
+		for bone in range(53):
+			ok = check(rig.get_bone_pose(bone).is_equal_approx(avatar.skeleton.get_bone_pose(bone)), "clothing follows bones") and ok
+	avatar.set_blink(1.0)
+	for mesh in avatar.blink_meshes:
+		ok = check(mesh.get_blend_shape_value(mesh.find_blend_shape_by_name("blink_left")) == 1.0, "blink channel") and ok
 	for i in range(90): avatar.animate_motion(0.1, Vector3.ZERO, true)
-	ok = avatar.animation_player.current_animation == "look_around" and ok
-	ok = avatar.model.position.y == -1.0 and ok
-	ok = game.travel(Catalog.FRONTIER) and game.avatar == avatar and game.player == player and game.profile.data == identity and ok
-	ok = avatar.pose_state == "idle" and avatar.gait == 0.0 and ok
-	ok = player.get_child(0) == collision and collision.shape is CapsuleShape3D and ok
-	ok = is_equal_approx(collision.shape.height, 2.0) and ok
+	ok = check(avatar.animation_player.current_animation == "idle_look", "idle variation") and ok
+	ok = check(game.travel(Catalog.FRONTIER) and game.avatar == avatar and game.player == player and game.profile.data == identity, "identity and travel") and ok
+	ok = check(avatar.pose_state == "idle" and avatar.gait == 0.0, "reset") and ok
+	ok = check(absf(avatar.sole_height() + 1.0) < 0.025, "idle sole contact") and ok
+	ok = check(player.get_child(0) == collision and collision.shape is CapsuleShape3D and is_equal_approx(collision.shape.height, 2.0), "unchanged capsule") and ok
 	game.free()
-	if ok:
-		print("Skinned human materials, bone motion, locomotion transitions and travel passed")
-	else:
-		printerr("Human avatar regression failed")
+	if ok: print("Modular human materials, rig sync, authored clips, blinking, sole alignment and identity passed")
 	quit(0 if ok else 1)

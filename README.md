@@ -31,7 +31,7 @@ WASD / left stick movement; mouse / right stick camera; Space / Cross or A jump;
 Approach a bundled gateway and interact. Destination picker lists other bundled worlds and validated local library worlds. D-pad up/down selects, Cross/A travels, Circle/B cancels. Failed destinations preserve current world. F6 or controller return menu exits private worlds. Hardware acceptance of new gateway dialog remains pending.
 
 ## Genesis Avatar
-A CC0 clothed human with a 55-joint skeleton replaces the rigid block explorer. Authored idle/walk animation and blended transitions preserve existing physics, camera, identity and travel. Sprint playback and airborne posing remain provisional; this is a human character foundation, not final AAA fidelity. See [human avatar](docs/HUMAN_AVATAR.md) for sources, tests, captures and remaining work.
+The avatar is the main visual focus. A modular CC0 human now provides separate face/eye/skin materials, fitted clothing, a 53-joint rig, dedicated running/jumping/landing clips, breathing, look-around and blinking. Appearance and personality diversity will grow from this small foundation; customization and conversational personality are not implemented. See [human avatar](docs/HUMAN_AVATAR.md) for sources, verification and remaining fidelity gaps. Physics, identity and travel remain unchanged.
 
 ## Roadmap
 Real Blender export compatibility, portable asset profile, Universal Asset Library, model placement, world asset references, small polished missions, AI-assisted creation and eventual multiplayer/independent hosting. See living handoff for the next actual task.

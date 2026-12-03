@@ -43,6 +43,7 @@ func _ready() -> void:
 	world_sun = sun
 	sun.rotation_degrees = Vector3(-55, -30, 0)
 	sun.shadow_enabled = true
+	sun.directional_shadow_max_distance = 70.0
 	add_child(sun)
 	world_environment = WorldEnvironment.new()
 	add_child(world_environment)

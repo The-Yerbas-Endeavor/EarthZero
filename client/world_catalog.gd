@@ -29,6 +29,9 @@ func prepare(id: String) -> Dictionary:
 		var portal = preload("res://landing_portal.gd").new()
 		portal.build(id == FRONTIER)
 		prepared["root"].add_child(portal)
+		var ground = preload("res://arrival_ground.gd").new()
+		ground.build(id == FRONTIER)
+		prepared["root"].add_child(ground)
 	return prepared
 
 func prepare_scene(scene: Dictionary, title: String) -> Dictionary:

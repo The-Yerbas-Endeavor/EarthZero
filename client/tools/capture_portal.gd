@@ -24,9 +24,10 @@ func run() -> void:
 		["landing-portal", game.Catalog.EARTH, Vector3(1.6, 2, -18.3), Vector3(7.7, 2.7, -10.0), Vector3(0, 2.5, -23)],
 		["portal-detail", game.Catalog.EARTH, Vector3(1.6, 2, -18.3), Vector3(4.8, 2.0, -19.6), Vector3(3, 2.4, -23)],
 		["explorer-materials", game.Catalog.EARTH, Vector3(0, 2, -20.3), Vector3(1.1, 1.65, -23.5), Vector3(0, 1.2, -20.3)],
+		["explorer-face", game.Catalog.EARTH, Vector3(0, 2, -20.3), Vector3(0.38, 1.8, -21.4), Vector3(0, 1.72, -20.3)],
 		["frontier-portal", game.Catalog.FRONTIER, Vector3(1, 2, 3), Vector3(-5.5, 1.8, -2.5), Vector3(0, 1.8, 6)]
 	]
-	var report := {"godot": Engine.get_version_info()["string"], "gpu": RenderingServer.get_video_adapter_name(), "resolution": "1440x900", "msaa": root.msaa_3d, "views": []}
+	var report := {"godot": Engine.get_version_info()["string"], "gpu": RenderingServer.get_video_adapter_name(), "resolution": "1440x900", "msaa": root.msaa_3d, "renderer": RenderingServer.get_current_rendering_method(), "views": []}
 	for view in views:
 		game.travel(view[1])
 		game.player.position = view[2]
