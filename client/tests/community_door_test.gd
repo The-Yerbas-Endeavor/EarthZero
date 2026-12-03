@@ -178,9 +178,7 @@ func puzzle_test(directory: String) -> bool:
 	return ok
 
 func mission_test(directory: String) -> bool:
-	var scene: Dictionary = Brief.new().make("Research mission")["puzzle_example"]
-	scene["scene_version"] = 6
-	scene["mission"] = {"mission_id":"research","name":"Restore research station","description":"Restore both relays and open the door.","objectives":[{"objective_id":"relay_a","object_id":"relay_a","name":"Activate relay A","required_on":true},{"objective_id":"relay_b","object_id":"relay_b","name":"Activate relay B","required_on":true},{"objective_id":"access","object_id":"access","name":"Open access door","required_on":true}]}
+	var scene: Dictionary = Brief.new().make("Research mission")["mission_example"]
 	var importer = Importer.new()
 	if importer.parse_bytes(JSON.stringify(scene).to_utf8_buffer()).is_empty():
 		return false
@@ -189,7 +187,7 @@ func mission_test(directory: String) -> bool:
 	if not importer.parse_bytes(JSON.stringify(bad).to_utf8_buffer()).is_empty():
 		return false
 	bad = scene.duplicate(true)
-	bad["mission"]["objectives"][1]["objective_id"] = "relay_a"
+	bad["mission"]["objectives"][1]["objective_id"] = "power_a"
 	if not importer.parse_bytes(JSON.stringify(bad).to_utf8_buffer()).is_empty():
 		return false
 	bad = scene.duplicate(true)
