@@ -14,6 +14,7 @@ var states: Dictionary = {}
 var links: Dictionary = {}
 var mission: Dictionary = {}
 var mission_targets: Dictionary = {}
+var mission_decisions: Dictionary = {}
 var mission_completed := false
 const Choice = preload("res://community_choice.gd")
 var choice_definitions: Dictionary = {}
@@ -31,6 +32,7 @@ func load_for(profile: Dictionary, world_id: String, scene_hash: String, entries
 	links = {}
 	mission = definition.duplicate(true)
 	mission_targets = {}
+	mission_decisions = {}
 	mission_completed = false
 	choice_definitions = {}
 	decisions = {}
@@ -61,6 +63,13 @@ func load_for(profile: Dictionary, world_id: String, scene_hash: String, entries
 				return false
 			links[key_for(i)] = key_for(objects[entries[i]["target_id"]])
 	for objective in mission.get("objectives",[]):
+		if objective.has("choice_id"):
+			var id: String = objective["choice_id"]
+			if not choice_definitions.has(id) or Choice.new().resolve(choice_definitions[id],objective["option_id"]).is_empty():
+				error_message = "Invalid community mission decision."
+				return false
+			mission_decisions[id] = objective["option_id"]
+			continue
 		if not objects.has(objective["object_id"]):
 			error_message = "Invalid community mission target."
 			return false
@@ -113,11 +122,14 @@ func valid(record: Variant) -> bool:
 			return false
 	return true
 
-func mission_conditions_met(values: Dictionary) -> bool:
-	if mission_targets.is_empty():
+func mission_conditions_met(values: Dictionary, selected: Dictionary = {}) -> bool:
+	if mission_targets.is_empty() and mission_decisions.is_empty():
 		return false
 	for key in mission_targets:
 		if values.get(key,allowed[key]) != mission_targets[key]:
+			return false
+	for id in mission_decisions:
+		if selected.get(id,"") != mission_decisions[id]:
 			return false
 	return true
 
@@ -154,7 +166,7 @@ func commit_state(next: Dictionary, next_decisions: Dictionary) -> bool:
 	if not choice_definitions.is_empty():
 		record["decisions"] = next_decisions
 	if not mission.is_empty():
-		record["mission_completed"] = mission_completed or mission_conditions_met(states) or mission_conditions_met(next)
+		record["mission_completed"] = mission_completed or mission_conditions_met(states,decisions) or mission_conditions_met(next,next_decisions)
 	if not valid(record):
 		return false
 	var temp := path + "." + Crypto.new().generate_random_bytes(16).hex_encode() + ".tmp"
