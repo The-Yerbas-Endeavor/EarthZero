@@ -9,6 +9,8 @@ var skeleton: Skeleton3D
 var animation_player: AnimationPlayer
 var followers: Array[Skeleton3D] = []
 var surface_cache := {}
+var shirt_materials: Array[StandardMaterial3D] = []
+var shirt_originals: Array[Color] = []
 var blink_meshes: Array[MeshInstance3D] = []
 var ready_for_animation := false
 var gait := 0.0
@@ -66,6 +68,11 @@ func _ready() -> void:
 			for surface in range(instance.mesh.get_surface_count()):
 				var material: StandardMaterial3D = instance.mesh.surface_get_material(surface)
 				Surface.configure(material, surface_cache)
+				if part == "clothing_tshirt":
+					var local: StandardMaterial3D = material.duplicate()
+					instance.set_surface_override_material(surface,local)
+					shirt_materials.append(local)
+					shirt_originals.append(material.albedo_color)
 				if material.resource_name in ["Eyebrow", "Eyelash"]:
 					# Fine alpha cards should not cast coarse shadow-map dots onto the eyes.
 					instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -78,6 +85,10 @@ func _ready() -> void:
 		animation_player.get_animation(clip).loop_mode = Animation.LOOP_LINEAR if clip in LOOPS else Animation.LOOP_NONE
 	ready_for_animation = true
 	reset_pose()
+
+func set_shirt_tint(tint: Color) -> void:
+	for i in range(shirt_materials.size()):
+		shirt_materials[i].albedo_color = shirt_originals[i] * tint
 
 func matching_rig(rig: Skeleton3D) -> bool:
 	if rig.get_bone_count() != skeleton.get_bone_count(): return false

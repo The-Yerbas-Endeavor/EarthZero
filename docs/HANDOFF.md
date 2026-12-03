@@ -124,3 +124,6 @@ Baseline f1cdf34 / Genesis CI 47181303489 passed, no open PRs. Added five stable
 
 ## Equipment checkpoint
 Baseline 5024e7b / Genesis CI 47182349190 passed, no open PRs. Added persistent preferred insignia slot, ownership and world policy, game-menu selection/clear and expanded regression tests. No visual attachment or stat changes. New CI pending. Next: verify CI, then avatar appearance preferences without changing current accepted model. Desktop acceptance pending.
+
+## Character appearance checkpoint
+Baseline 23efc08 / Genesis CI 47183312183 passed, no open PRs. Added persistent bounded shirt palette, isolated material overrides, world restrictions and menu selection, expanded avatar tests. Original human assets and default unchanged. New CI pending. Next: verify CI and implement world-specific progression or defer further visual customization until desktop acceptance.

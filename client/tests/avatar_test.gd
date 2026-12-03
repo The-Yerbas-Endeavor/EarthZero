@@ -1,11 +1,15 @@
 extends SceneTree
 const Catalog = preload("res://world_catalog.gd")
+const Appearance = preload("res://player_appearance.gd")
 func _initialize() -> void: call_deferred("run")
 func check(value: bool, label: String) -> bool:
 	if not value: printerr("Avatar: " + label)
 	return value
 func run() -> void:
 	var game = load("res://main.tscn").instantiate()
+	var directory := "user://appearance-test-" + Crypto.new().generate_random_bytes(8).hex_encode()
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(directory))
+	game.progress_directory = directory
 	root.add_child(game)
 	var avatar = game.avatar
 	var player = game.player
@@ -71,6 +75,21 @@ func run() -> void:
 	ok = check(avatar.pose_state == "idle" and avatar.gait == 0.0, "reset") and ok
 	ok = check(absf(avatar.sole_height() + 1.0) < 0.025, "idle sole contact") and ok
 	ok = check(player.get_child(0) == collision and collision.shape is CapsuleShape3D and is_equal_approx(collision.shape.height, 2.0), "unchanged capsule") and ok
+	ok = check(not avatar.shirt_materials.is_empty(),"shirt materials") and ok
+	ok = check(game.appearance.select("forest",Catalog.FRONTIER),"save palette") and ok
+	game.apply_appearance()
+	for i in range(avatar.shirt_materials.size()):
+		ok = check(avatar.shirt_materials[i].albedo_color.is_equal_approx(avatar.shirt_originals[i] * Appearance.COLORS["forest"]),"shirt tint") and ok
+	ok = check(game.appearance.effective(Catalog.SANDBOX) == "original" and not game.appearance.select("sand",Catalog.SANDBOX),"world restrictions") and ok
+	ok = check(not game.appearance.select("unknown",Catalog.FRONTIER),"reject unknown palette") and ok
+	var reader = Appearance.new()
+	ok = check(reader.load_for(identity,directory) and reader.selected == "forest","restore palette") and ok
+	avatar.set_shirt_tint(Color.WHITE)
+	for i in range(avatar.shirt_materials.size()):
+		ok = check(avatar.shirt_materials[i].albedo_color.is_equal_approx(avatar.shirt_originals[i]),"original tint restored") and ok
+	var path: String = game.appearance.path
 	game.free()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(directory))
 	if ok: print("Modular human materials, rig sync, authored clips, blinking, sole alignment and identity passed")
 	quit(0 if ok else 1)

@@ -98,3 +98,6 @@ Baseline f1cdf34 / CI 47181303489 passed. Added five stable private local accomp
 
 ## Equipment and loadouts
 Baseline 5024e7b / CI 47182349190 passed. Added local versioned preferred insignia, durable ownership checks, world-specific effective selection, atomic equip/unequip and regression coverage. Direct main delivery; new CI and physical acceptance pending. No visual attachment or stat changes.
+
+## Character appearance
+Baseline 23efc08 / CI 47183312183 passed. Added per-player versioned shirt tint preference and per-instance material overrides, world fallback and regression coverage. No model replacement, rig changes or visual acceptance. Direct main delivery; new CI pending.
