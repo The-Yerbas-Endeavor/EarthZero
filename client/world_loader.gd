@@ -83,7 +83,7 @@ func validate(value: Variant) -> bool:
 					all_on = all_on and initial
 				if objects[target]["initial_on"] != all_on:
 					return false
-			if (version == 6 or ((version == 7 or version == 8) and value.has("mission"))) and not Mission.new().valid(value.get("mission"),objects):
+			if (version == 6 or ((version == 7 or version == 8) and value.has("mission"))) and not Mission.new().valid(value.get("mission"),objects,choice_ids):
 				return false
 		# Never spawn or respawn inside either possible panel position or its sweep.
 		if not vector_ok(value.get("spawn"), -100.0, 100.0):
