@@ -109,3 +109,6 @@ Baseline e0d8678 / Genesis CI 47177250659 passed, no open PRs. Added trusted Fro
 
 ## Persistent environment checkpoint
 Baseline 5a60d81 / Genesis CI 47177727309 passed; no open PRs. Added per-player/per-Frontier versioned world-object store, save-before-toggle, restart restoration and fail-closed corruption behavior. Existing shelter test expanded. New CI pending. Next: verify CI, then a small multi-switch puzzle using bounded trusted state. Desktop visuals/traversal remain unverified.
+
+## Power puzzle checkpoint
+Baseline 7be4389 / Genesis CI 47178588314 passed, no open PRs. Added persistent three-relay linked-switch puzzle and auxiliary beacon, compatible world-state extension and dedicated regression stage. New CI pending. Next: verify CI, then connect objectives through a multi-stage mission without invalidating existing completed saves. Desktop acceptance pending.

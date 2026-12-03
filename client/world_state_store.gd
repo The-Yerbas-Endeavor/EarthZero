@@ -3,6 +3,7 @@ extends RefCounted
 const Profile = preload("res://player_profile.gd")
 const FRONTIER = "00000000-0000-4000-8000-000000000003"
 const DOOR = "maintenance_shelter.door_open"
+const RELAYS = ["power.relay_a","power.relay_b","power.relay_c"]
 const MAX_BYTES = 4096
 var path := ""
 var owner := ""
@@ -42,7 +43,7 @@ func valid(value: Variant) -> bool:
 	if not value is Dictionary or value.size() != 4 or value.get("version") != 1 or value.get("player_id") != owner or value.get("world_id") != FRONTIER or not value.get("states") is Dictionary:
 		return false
 	for key in value["states"]:
-		if key != DOOR or not value["states"][key] is bool:
+		if (key != DOOR and not RELAYS.has(key)) or not value["states"][key] is bool:
 			return false
 	return true
 
@@ -54,6 +55,27 @@ func save_door(opened: bool) -> bool:
 		return false
 	var next := states.duplicate()
 	next[DOOR] = opened
+	return commit_states(next)
+
+func relay_on(index: int) -> bool:
+	return index >= 0 and index < RELAYS.size() and states.get(RELAYS[index],false)
+
+func power_online() -> bool:
+	return relay_on(0) and relay_on(1) and relay_on(2)
+
+func toggle_relay(index: int) -> bool:
+	if not writable or index < 0 or index >= RELAYS.size() or power_online():
+		return false
+	var next := states.duplicate()
+	# A is independent; B toggles A/B; C toggles B/C.
+	var affected: Array = [0] if index == 0 else ([0,1] if index == 1 else [1,2])
+	for i in affected:
+		next[RELAYS[i]] = not relay_on(i)
+	return commit_states(next)
+
+func commit_states(next: Dictionary) -> bool:
+	if not writable:
+		return false
 	var record := {"version":1,"player_id":owner,"world_id":FRONTIER,"states":next}
 	if not valid(record):
 		return false

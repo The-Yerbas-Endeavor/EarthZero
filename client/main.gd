@@ -9,6 +9,8 @@ var collectibles = preload("res://genesis_collectible.gd").new()
 var vault = preload("res://genesis_vault.gd").new()
 var collectible_root: Node3D
 var shelter: Node3D
+var power_puzzle: Node3D
+const PowerPuzzle = preload("res://frontier_power.gd")
 var environmental_state = preload("res://world_state_store.gd").new()
 const Shelter = preload("res://frontier_shelter.gd")
 var world_sun: DirectionalLight3D
@@ -191,10 +193,14 @@ func activate_world(id: String, next: Dictionary) -> bool:
 	world_root.add_child(collectible_root)
 	refresh_collectibles()
 	shelter = null
+	power_puzzle = null
 	if id == Catalog.FRONTIER:
 		shelter = Shelter.new()
 		world_root.add_child(shelter)
 		shelter.build(environmental_state.door_open())
+		power_puzzle = PowerPuzzle.new()
+		world_root.add_child(power_puzzle)
+		power_puzzle.build(environmental_state)
 	refresh_mission()
 	if is_instance_valid(player):
 		player.position = spawn
@@ -368,6 +374,16 @@ func interact_shelter() -> bool:
 	message_time = 6.0
 	return true
 
+func interact_power() -> bool:
+	if not is_instance_valid(power_puzzle):
+		return false
+	var result: String = power_puzzle.interact(world_id,player.position,environmental_state)
+	if result.is_empty():
+		return false
+	message.text = result
+	message_time = 6.0
+	return true
+
 func inventory_items() -> Dictionary:
 	var result: Dictionary = Inventory.from_mission(recovery)
 	result.merge(item_store.items)
@@ -429,7 +445,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			message.text = "Returned to Earth Zero."
 			message_time = 6.0
 	elif event.is_action_pressed("ez_interact") and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		if interact_mission() or interact_collectible() or interact_vault() or interact_shelter():
+		if interact_mission() or interact_collectible() or interact_vault() or interact_shelter() or interact_power():
 			return
 		var target := registry.nearest(interactions, player.position)
 		if not target.is_empty():
@@ -487,6 +503,10 @@ func _physics_process(delta: float) -> void:
 			var shelter_target: Dictionary = shelter.nearby(world_id,player.position)
 			if not shelter_target.is_empty():
 				target = shelter_target
+			elif is_instance_valid(power_puzzle):
+				var power_target: Dictionary = power_puzzle.nearby(world_id,player.position)
+				if not power_target.is_empty():
+					target = power_target
 	prompt.text = "" if target.is_empty() else ("Press Square / X — " if gamepad_mode else "Press E — ") + target["name"]
 	message_time = maxf(0.0, message_time - delta)
 	if message_time == 0.0:

@@ -95,6 +95,11 @@ jobs:
           set -o pipefail
           Godot_v4.4.1-stable_linux.x86_64 --headless --path client --script res://tests/shelter_test.gd 2>&1 | tee /tmp/shelter.log
           ! grep -E 'SCRIPT ERROR|ERROR:' /tmp/shelter.log
+      - name: Frontier power puzzle tests
+        run: |
+          set -o pipefail
+          Godot_v4.4.1-stable_linux.x86_64 --headless --path client --script res://tests/power_test.gd 2>&1 | tee /tmp/power.log
+          ! grep -E 'SCRIPT ERROR|ERROR:' /tmp/power.log
       - name: Background presentation tests
         run: |
           set -o pipefail

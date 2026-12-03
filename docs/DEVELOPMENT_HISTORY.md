@@ -83,3 +83,6 @@ Baseline e0d8678 / CI 47177250659 passed. Added bundled Frontier shelter, reusab
 
 ## Persistent environment
 Baseline 5a60d81 / CI 47177727309 passed. Added local world-state record scoped to EZ-ID and Frontier UUID, atomic save-before-door-change and restart/corruption regressions. Direct main delivery; new CI pending. No multiplayer or desktop acceptance.
+
+## Frontier Power Restoration
+Baseline 7be4389 / CI 47178588314 passed. Added trusted linked-relay puzzle, durable partial progress and derived locked completion with beacon; backward-compatible door state and regression stage. New CI and desktop acceptance pending.
