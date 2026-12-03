@@ -4,6 +4,7 @@ var player: CharacterBody3D
 var pivot: Node3D
 var arm: SpringArm3D
 var pitch := -0.25
+var profile = preload("res://player_profile.gd").new()
 
 func _ready() -> void:
 	var sun := DirectionalLight3D.new()
@@ -47,6 +48,11 @@ func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	var label := Label.new()
 	label.text = "GENESIS | WASD move • Shift run • Space jump • Esc release mouse"
+	if profile.load_or_create():
+		label.text += "\n%s | EZ-ID: %s" % [profile.data["display_name"], profile.data["player_id"]]
+	else:
+		label.text += "\nProfile unavailable: " + profile.error_message
+		push_error(profile.error_message)
 	var ui := CanvasLayer.new()
 	add_child(ui)
 	ui.add_child(label)
