@@ -6,6 +6,9 @@ const Profile = preload("res://player_profile.gd")
 func _initialize() -> void:
 	var library = Library.new()
 	library.directory = "user://library-test-" + Crypto.new().generate_random_bytes(16).hex_encode()
+	if not library.list_worlds().is_empty() or not library.read_world("aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa").is_empty():
+		quit(1)
+		return
 	var scene: Dictionary = Brief.new().make("Garden")["example"]
 	var profile = {"version":1,"player_id":"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa","display_name":"Tester"}
 	var id: String = library.save_world("Garden", scene, profile)
@@ -22,6 +25,8 @@ func _initialize() -> void:
 			file.store_string(JSON.stringify(raw))
 			file.close()
 			ok = ok and reopened.read_world(id).is_empty()
+		else:
+			ok = false
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(library.directory))
 	if ok:

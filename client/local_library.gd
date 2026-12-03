@@ -66,6 +66,8 @@ func read_world(id: String) -> Dictionary:
 	if not uuid_ok(id):
 		return {}
 	var path := directory.path_join(id + ".json")
+	if not DirAccess.dir_exists_absolute(ProjectSettings.globalize_path(directory)):
+		return {}
 	var folder := DirAccess.open(directory)
 	if folder == null or folder.is_link(id + ".json"):
 		return {}
@@ -92,6 +94,9 @@ func read_world(id: String) -> Dictionary:
 
 func list_worlds() -> Array:
 	var worlds: Array = []
+	# A fresh installation has no library until the first save.
+	if not DirAccess.dir_exists_absolute(ProjectSettings.globalize_path(directory)):
+		return worlds
 	var files := DirAccess.get_files_at(directory)
 	for filename in files:
 		if worlds.size() >= MAX_WORLDS:
