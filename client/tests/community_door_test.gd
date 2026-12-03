@@ -44,6 +44,7 @@ func run() -> void:
 	ok = restored.interact_community_switch() and not restored.community_switches[2].active and ok
 	ok = restored.community_switches[2].mechanism.panel.position == restored.community_switches[2].mechanism.closed_position and ok
 	restored.free()
+	ok = linked_test(directory) and ok
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(directory.path_join("library").path_join(id + ".json")))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(directory.path_join("library")))
@@ -53,3 +54,54 @@ func run() -> void:
 	else:
 		printerr("Community door regression failed")
 	quit(0 if ok else 1)
+
+func linked_test(directory: String) -> bool:
+	var brief := Brief.new().make("Linked door test")
+	var scene: Dictionary = brief["example"]
+	scene["scene_version"] = 4
+	scene["interactions"][1]["object_id"] = "control"
+	scene["interactions"][1]["target_id"] = "access"
+	scene["interactions"][1]["position"] = [6.5,1,4]
+	var door: Dictionary = brief["door_example"]
+	door["object_id"] = "access"
+	scene["interactions"].append(door)
+	var importer = Importer.new()
+	if importer.parse_bytes(JSON.stringify(scene).to_utf8_buffer()).is_empty():
+		return false
+	for invalid in ["missing","control"]:
+		var bad := scene.duplicate(true)
+		bad["interactions"][1]["target_id"] = invalid
+		if not importer.parse_bytes(JSON.stringify(bad).to_utf8_buffer()).is_empty():
+			return false
+	var bad := scene.duplicate(true)
+	bad["interactions"][2]["object_id"] = "control"
+	if not importer.parse_bytes(JSON.stringify(bad).to_utf8_buffer()).is_empty():
+		return false
+	var game = load("res://main.tscn").instantiate()
+	game.progress_directory = directory
+	game.library.directory = directory.path_join("library")
+	root.add_child(game)
+	var id: String = game.library.save_world("Linked test",scene,game.profile.data)
+	if id.is_empty() or not game.reopen_creation(id):
+		game.free()
+		return false
+	game.player.position = Vector3(6.5,1,4)
+	var ok: bool = game.interact_community_switch() and not game.community_switches[1].active and not game.community_switches[2].active
+	game.player.position = Vector3(5.5,1,4)
+	ok = game.interact_community_switch() and game.community_switches[1].active and game.community_switches[2].active and ok
+	var path: String = game.community_state.path
+	ok = not game.community_state.save_devices({1:false,99:true}) and game.community_state.current(1) and game.community_state.current(2) and ok
+	game.player.position = Vector3(8,1,6)
+	ok = game.interact_community_switch() and game.community_switches[2].active and ok
+	game.free()
+	var restarted = load("res://main.tscn").instantiate()
+	restarted.progress_directory = directory
+	restarted.library.directory = directory.path_join("library")
+	root.add_child(restarted)
+	ok = restarted.reopen_creation(id) and restarted.community_switches[1].active and restarted.community_switches[2].active and ok
+	restarted.player.position = Vector3(5.5,1,4)
+	ok = restarted.interact_community_switch() and not restarted.community_switches[1].active and not restarted.community_switches[2].active and ok
+	restarted.free()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(directory.path_join("library").path_join(id + ".json")))
+	return ok
