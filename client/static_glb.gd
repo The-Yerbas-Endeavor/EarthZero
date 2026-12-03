@@ -5,6 +5,55 @@ const MAX_BYTES = 2097152
 const MAX_VERTICES = 30000
 const MAX_INDICES = 30000
 
+## Public, engine-independent description of the implemented restricted profile.
+## This describes compatibility, not a security certification or a full glTF schema.
+func compatibility_profile() -> Dictionary:
+	return {
+		"profile_id": "ez.asset.glb.static",
+		"profile_version": 1,
+		"format": "GLB",
+		"format_version": 2,
+		"limits": {
+			"file_bytes": MAX_BYTES,
+			"source_vertices": MAX_VERTICES,
+			"expanded_vertices": MAX_INDICES,
+			"triangles": int(MAX_INDICES / 3.0),
+			"scenes": 1, "nodes": 1, "meshes": 1, "primitives": 1,
+			"buffers": 1, "materials": 1,
+			"position_abs_meters": 100,
+			"uv_abs": 1000,
+			"normal_squared_length_tolerance": 0.02
+		},
+		"geometry": {
+			"primitive_mode": 4,
+			"required_attributes": {"POSITION": {"component_type": 5126, "type": "VEC3"}},
+			"optional_attributes": {
+				"NORMAL": {"component_type": 5126, "type": "VEC3"},
+				"TEXCOORD_0": {"component_type": 5126, "type": "VEC2"}
+			},
+			"optional_indices": {"component_types": [5121,5123,5125], "type": "SCALAR"},
+			"buffer_layout": "bounded embedded buffer views; independent accessor order; aligned offsets and vertex strides",
+			"vertex_stride_bytes_max": 252,
+			"degenerate_triangles": "rejected"
+		},
+		"materials": {
+			"optional": true,
+			"reference_index": 0,
+			"model": "pbrMetallicRoughness",
+			"baseColorFactor": {"count": 4, "range": [0,1], "default": [1,1,1,1], "rgb_space": "linear"},
+			"metallicFactor": {"range": [0,1], "default": 1},
+			"roughnessFactor": {"range": [0,1], "default": 1},
+			"rendering": "opaque only; alpha does not enable transparency",
+			"explicit_alpha_mode": false
+		},
+		"metadata": {"scene_name": "optional string", "node_name": "optional", "mesh_name": "optional", "material_name": "optional string", "asset_generator": "optional"},
+		"unsupported": ["external_uris","textures","extensions","transforms","multiple_primitives","multiple_nodes","multiple_meshes","multiple_materials","skinning","morph_targets","animations","custom_shaders","scripts","explicit_alpha_modes","double_sided"],
+		"source_integrity": {"algorithm": "SHA-256", "preserve_original_bytes": true},
+		"validation_required": true,
+		"world_asset_references_supported": false,
+		"compatibility_scope": "restricted static profile; not general Blender or glTF compatibility"
+	}
+
 func integer(value: Variant, low: int, high: int) -> bool:
 	return (value is int or value is float) and is_finite(float(value)) and value >= low and value <= high and floor(float(value)) == float(value)
 
