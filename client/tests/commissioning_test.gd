@@ -6,6 +6,8 @@ const Puzzle = preload("res://frontier_power.gd")
 const Inventory = preload("res://player_inventory.gd")
 const State = preload("res://world_state_store.gd")
 const Loadout = preload("res://player_loadout.gd")
+const Skills = preload("res://world_skills.gd")
+const Diagnostics = preload("res://frontier_diagnostics.gd")
 
 func _initialize() -> void:
 	call_deferred("run")
@@ -18,6 +20,7 @@ func run() -> void:
 	root.add_child(game)
 	var ok: bool = not game.interact_commissioning()
 	var initial: Array = game.journal_entries()
+	ok = game.skill_entries().is_empty() and not game.has_world_skill(Skills.OPERATOR) and ok
 	ok = not game.loadout.select(Inventory.BADGE,Catalog.EARTH,game.equipment_owned()) and ok
 	ok = game.effective_insignia().is_empty() and ok
 	var awards: Array = game.achievement_entries()
@@ -32,6 +35,9 @@ func run() -> void:
 	game.journal_panel.hide()
 	game.resume_play()
 	ok = game.travel(Catalog.FRONTIER) and ok
+	ok = game.skill_entries().size() == 3 and not game.has_world_skill(Skills.OPERATOR) and ok
+	game.player.position = Diagnostics.POSITION
+	ok = game.interact_diagnostics() and game.message.text.contains("locked") and ok
 	game.player.position = Commission.TERMINAL
 	ok = game.interact_commissioning() and game.message.text.contains("Recovery") and not game.environmental_state.commissioned() and ok
 	game.player.position = Mission.TERMINAL
@@ -49,6 +55,7 @@ func run() -> void:
 	game.player.position = Puzzle.POSITIONS[0]
 	ok = game.interact_power() and game.environmental_state.power_online() and ok
 	ok = game.journal_entries()[0]["status"] == "Completed" and game.journal_entries()[1]["status"] == "Completed" and game.journal_entries()[2]["status"] == "Available" and ok
+	ok = game.has_world_skill(Skills.RECOVERY) and game.has_world_skill(Skills.ENGINEERING) and not game.has_world_skill(Skills.OPERATOR) and ok
 	var mission_path: String = game.progression.path
 	var state_path: String = game.environmental_state.path
 	game.free()
@@ -77,6 +84,15 @@ func run() -> void:
 	ok = final_awards[4]["id"] == "frontier.station_recommissioned" and final_awards[4]["issuer"] == "earthzero.genesis" and ok
 	ok = not restored.environmental_state.valid({"version":1,"player_id":restored.profile.data["player_id"],"world_id":Catalog.FRONTIER,"states":{State.COMMISSIONED:true}}) and ok
 	ok = restored.effective_insignia() == Inventory.COMMISSION_BADGE and ok
+	ok = restored.skill_entries().is_empty() and not restored.has_world_skill(Skills.OPERATOR) and ok
+	ok = restored.travel(Catalog.FRONTIER) and restored.has_world_skill(Skills.OPERATOR) and ok
+	restored.player.position = Diagnostics.POSITION
+	ok = restored.interact_diagnostics() and restored.message.text.contains("ONLINE") and ok
+	restored.open_skills()
+	ok = restored.skills_panel.dialog_text.contains("Station operator [Unlocked]") and ok
+	restored.skills_panel.hide()
+	restored.resume_play()
+	ok = restored.travel(Catalog.EARTH) and not restored.has_world_skill(Skills.OPERATOR) and ok
 	restored.open_equipment()
 	ok = restored.equipment_choices.item_count == 3 and restored.equipment_status.text.contains("commissioning badge") and ok
 	restored.equipment_panel.hide()

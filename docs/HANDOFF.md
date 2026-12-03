@@ -127,3 +127,6 @@ Baseline 5024e7b / Genesis CI 47182349190 passed, no open PRs. Added persistent 
 
 ## Character appearance checkpoint
 Baseline 23efc08 / Genesis CI 47183312183 passed, no open PRs. Added persistent bounded shirt palette, isolated material overrides, world restrictions and menu selection, expanded avatar tests. Original human assets and default unchanged. New CI pending. Next: verify CI and implement world-specific progression or defer further visual customization until desktop acceptance.
+
+## World qualifications checkpoint
+Baseline 2016031 / Genesis CI 47186007495 passed; no open PRs. Added local Frontier qualification projection, game-menu view, operator-gated diagnostics and expanded commissioning test. No new saves, global XP, stat boosts or imported authority. New CI pending. Next: verify CI then implement first bounded reusable imported-world gameplay capability, keeping local state isolated. Desktop acceptance remains outstanding.

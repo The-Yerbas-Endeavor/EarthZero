@@ -101,3 +101,6 @@ Baseline 5024e7b / CI 47182349190 passed. Added local versioned preferred insign
 
 ## Character appearance
 Baseline 23efc08 / CI 47183312183 passed. Added per-player versioned shirt tint preference and per-instance material overrides, world fallback and regression coverage. No model replacement, rig changes or visual acceptance. Direct main delivery; new CI pending.
+
+## World-specific qualifications
+Baseline 2016031 / CI 47186007495 passed. Added three Frontier qualifications derived from saved accomplishments, local-only authorization and operator-gated diagnostic console, menu and regression coverage. Direct main delivery, new CI pending. Provisional visuals; no authenticated permissions or universal levels.

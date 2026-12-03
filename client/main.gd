@@ -8,6 +8,9 @@ var journal_panel: AcceptDialog
 var achievement_panel: AcceptDialog
 var equipment_panel: AcceptDialog
 var appearance_panel: AcceptDialog
+var skills_panel: AcceptDialog
+const Skills = preload("res://world_skills.gd")
+var diagnostics = preload("res://frontier_diagnostics.gd").new()
 var appearance_choices: OptionButton
 var appearance_status: Label
 const Appearance = preload("res://player_appearance.gd")
@@ -206,6 +209,13 @@ func _ready() -> void:
 	appearance_panel.confirmed.connect(resume_play)
 	appearance_panel.canceled.connect(resume_play)
 	appearance_panel.visibility_changed.connect(restore_controller_capture)
+	skills_panel = AcceptDialog.new()
+	skills_panel.title = "World qualifications"
+	skills_panel.ok_button_text = "Close"
+	ui.add_child(skills_panel)
+	skills_panel.confirmed.connect(resume_play)
+	skills_panel.canceled.connect(resume_play)
+	skills_panel.visibility_changed.connect(restore_controller_capture)
 	menu = AcceptDialog.new()
 	menu.title = "Earth Zero — Menu"
 	menu.ok_button_text = "Resume"
@@ -238,6 +248,10 @@ func _ready() -> void:
 	appearance_button.text = "Character appearance"
 	menu_layout.add_child(appearance_button)
 	appearance_button.pressed.connect(func(): menu.hide(); open_appearance())
+	var skills_button := Button.new()
+	skills_button.text = "World qualifications"
+	menu_layout.add_child(skills_button)
+	skills_button.pressed.connect(func(): menu.hide(); open_skills())
 	ui.add_child(menu)
 	return_button.pressed.connect(return_home)
 	menu.confirmed.connect(resume_play)
@@ -286,6 +300,7 @@ func activate_world(id: String, next: Dictionary) -> bool:
 		world_root.add_child(power_puzzle)
 		power_puzzle.build(environmental_state)
 		commissioning.build(world_root)
+		diagnostics.build(world_root)
 	refresh_mission()
 	if is_instance_valid(player):
 		player.position = spawn
@@ -522,6 +537,28 @@ func save_appearance() -> void:
 	else:
 		appearance_status.text = "Selection not permitted or could not be saved."
 
+func skill_entries() -> Array:
+	return Skills.entries(world_id,recovery,progression,environmental_state)
+
+func has_world_skill(id: String) -> bool:
+	return Skills.has_skill(id,world_id,recovery,progression,environmental_state)
+
+func open_skills() -> void:
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	skills_panel.dialog_text = Skills.describe(world_id,skill_entries())
+	if not progression.writable or not progression.error_message.is_empty() or not environmental_state.writable:
+		skills_panel.dialog_text += "\n\nSome saved qualifications are unavailable or unsaved."
+	skills_panel.popup_centered()
+	skills_panel.get_ok_button().grab_focus()
+
+func interact_diagnostics() -> bool:
+	var result: String = diagnostics.interact(world_id,player.position,has_world_skill(Skills.OPERATOR),environmental_state)
+	if result.is_empty():
+		return false
+	message.text = result
+	message_time = 6.0
+	return true
+
 func equipment_owned() -> Dictionary:
 	# Do not equip unsaved recovery rewards or rewards from invalid stores.
 	var result := {}
@@ -597,7 +634,7 @@ func open_assets() -> void:
 	asset_panel.items.grab_focus()
 
 func restore_controller_capture() -> void:
-	if gamepad_mode and not creation_panel.visible and not library_panel.visible and not menu.visible and not gateway_panel.visible and not asset_panel.visible and not inventory_panel.visible and not journal_panel.visible and not achievement_panel.visible and not equipment_panel.visible and not appearance_panel.visible:
+	if gamepad_mode and not creation_panel.visible and not library_panel.visible and not menu.visible and not gateway_panel.visible and not asset_panel.visible and not inventory_panel.visible and not journal_panel.visible and not achievement_panel.visible and not equipment_panel.visible and not appearance_panel.visible and not skills_panel.visible:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func resume_play() -> void:
@@ -615,7 +652,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		gamepad_mode = true
 	elif event is InputEventKey or event is InputEventMouseButton:
 		gamepad_mode = false
-	if creation_panel.visible or library_panel.visible or menu.visible or gateway_panel.visible or asset_panel.visible or inventory_panel.visible or journal_panel.visible or achievement_panel.visible or equipment_panel.visible or appearance_panel.visible:
+	if creation_panel.visible or library_panel.visible or menu.visible or gateway_panel.visible or asset_panel.visible or inventory_panel.visible or journal_panel.visible or achievement_panel.visible or equipment_panel.visible or appearance_panel.visible or skills_panel.visible:
 		return
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F10:
 		open_journal()
@@ -641,7 +678,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			message.text = "Returned to Earth Zero."
 			message_time = 6.0
 	elif event.is_action_pressed("ez_interact") and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		if interact_mission() or interact_collectible() or interact_vault() or interact_shelter() or interact_power() or interact_commissioning():
+		if interact_mission() or interact_collectible() or interact_vault() or interact_shelter() or interact_power() or interact_commissioning() or interact_diagnostics():
 			return
 		var target := registry.nearest(interactions, player.position)
 		if not target.is_empty():
@@ -668,7 +705,7 @@ func _physics_process(delta: float) -> void:
 	if not is_instance_valid(player):
 		return
 	var direction := Vector3.ZERO
-	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and not menu.visible and not gateway_panel.visible and not library_panel.visible and not creation_panel.visible and not asset_panel.visible and not inventory_panel.visible and not journal_panel.visible and not achievement_panel.visible and not equipment_panel.visible and not appearance_panel.visible:
+	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and not menu.visible and not gateway_panel.visible and not library_panel.visible and not creation_panel.visible and not asset_panel.visible and not inventory_panel.visible and not journal_panel.visible and not achievement_panel.visible and not equipment_panel.visible and not appearance_panel.visible and not skills_panel.visible:
 		var movement := Input.get_vector("ez_left", "ez_right", "ez_forward", "ez_back")
 		direction = pivot.basis * Vector3(movement.x, 0, movement.y)
 		var look := Input.get_vector("ez_look_left", "ez_look_right", "ez_look_up", "ez_look_down")
@@ -680,7 +717,7 @@ func _physics_process(delta: float) -> void:
 	player.velocity.z = direction.z * speed
 	if not player.is_on_floor():
 		player.velocity.y -= 9.8 * delta
-	elif Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and Input.is_action_just_pressed("ez_jump") and not menu.visible and not gateway_panel.visible and not library_panel.visible and not creation_panel.visible and not asset_panel.visible and not inventory_panel.visible and not journal_panel.visible and not achievement_panel.visible and not equipment_panel.visible and not appearance_panel.visible:
+	elif Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and Input.is_action_just_pressed("ez_jump") and not menu.visible and not gateway_panel.visible and not library_panel.visible and not creation_panel.visible and not asset_panel.visible and not inventory_panel.visible and not journal_panel.visible and not achievement_panel.visible and not equipment_panel.visible and not appearance_panel.visible and not skills_panel.visible:
 		player.velocity.y = 5.0
 	player.move_and_slide()
 	avatar.animate_motion(delta, player.get_real_velocity(), player.is_on_floor())
@@ -707,6 +744,10 @@ func _physics_process(delta: float) -> void:
 					var commission_target: Dictionary = commissioning.nearby(world_id,player.position)
 					if not commission_target.is_empty():
 						target = commission_target
+					else:
+						var diagnostics_target: Dictionary = diagnostics.nearby(world_id,player.position)
+						if not diagnostics_target.is_empty():
+							target = diagnostics_target
 	prompt.text = "" if target.is_empty() else ("Press Square / X — " if gamepad_mode else "Press E — ") + target["name"]
 	message_time = maxf(0.0, message_time - delta)
 	if message_time == 0.0:
