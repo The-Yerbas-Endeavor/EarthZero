@@ -1,6 +1,6 @@
 extends RefCounted
 ## Trusted runtime capability allowlist. Scene data cannot register code.
-const VERSIONS = {"interaction.message": 1, "gateway.travel": 1, "interaction.switch": 1, "interaction.door": 1, "interaction.npc": 1}
+const VERSIONS = {"interaction.message": 1, "gateway.travel": 1, "interaction.switch": 1, "interaction.door": 1, "interaction.npc": 1, "interaction.collectible": 1}
 
 func supports(id: Variant, version: Variant) -> bool:
 	return id is String and VERSIONS.has(id) and (version is int or version is float) and version == VERSIONS[id]
@@ -8,7 +8,7 @@ func supports(id: Variant, version: Variant) -> bool:
 func validate_interaction(entry: Variant, scene_version: int) -> bool:
 	if not entry is Dictionary:
 		return false
-	if scene_version in [4,5,6,7,8] and entry.get("capability") in ["interaction.switch","interaction.door"]:
+	if scene_version in [4,5,6,7,8,9] and entry.get("capability") in ["interaction.switch","interaction.door"]:
 		if not object_id_ok(entry.get("object_id")):
 			return false
 		var linked: bool = entry.has("target_id")
@@ -22,7 +22,10 @@ func validate_interaction(entry: Variant, scene_version: int) -> bool:
 	elif entry.get("capability") == "interaction.npc":
 		if entry.size() != 5 + int(entry.has("mission_dialogue")) + int(entry.has("choice")) + int(entry.has("decision_dialogue")):
 			return false
-		if (entry.has("choice") or entry.has("decision_dialogue")) and scene_version != 8:
+		if (entry.has("choice") or entry.has("decision_dialogue")) and scene_version != 8 and scene_version != 9:
+			return false
+	elif entry.get("capability") == "interaction.collectible":
+		if scene_version != 9 or entry.size() != 6 or not object_id_ok(entry.get("object_id")) or not entry.has("position"):
 			return false
 	elif entry.size() != 5:
 		return false
@@ -56,6 +59,9 @@ func validate_interaction(entry: Variant, scene_version: int) -> bool:
 				if not object_id_ok(id) or not dialogue_ok(options[id]):
 					return false
 		return true
+	if entry["capability"] == "interaction.collectible":
+		var description: Variant = entry.get("description")
+		return description is String and not description.strip_edges().is_empty() and description.length() <= 240 and not title.strip_edges().is_empty()
 	if entry["capability"] == "interaction.message":
 		var message: Variant = entry.get("message")
 		return message is String and message.length() > 0 and message.length() <= 240
