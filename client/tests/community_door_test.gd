@@ -53,6 +53,7 @@ func run() -> void:
 	ok = story_choice_test(directory) and ok
 	ok = decision_mission_test(directory) and ok
 	ok = branching_mission_test(directory) and ok
+	ok = exported_story_test(directory) and ok
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(directory.path_join("library").path_join(id + ".json")))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(directory.path_join("library")))
@@ -600,4 +601,35 @@ func branching_mission_test(directory: String) -> bool:
 		restored.free()
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(directory.path_join("library").path_join(id + ".json")))
+	return ok
+
+func exported_story_test(directory: String) -> bool:
+	var path := directory.path_join("story-brief.json")
+	if not Brief.new().export_brief("Restore a facility",path):
+		return false
+	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	if not data is Dictionary or not data.has("story_example") or not data.has("story_scene_instructions"):
+		return false
+	var scene := Importer.new().parse_bytes(JSON.stringify(data["story_example"]).to_utf8_buffer())
+	if scene.is_empty():
+		return false
+	var game = load("res://main.tscn").instantiate()
+	game.progress_directory = directory
+	game.library.directory = directory.path_join("library")
+	root.add_child(game)
+	var ok := true
+	for branch in range(2):
+		ok = game.preview_scene(scene) and ok
+		game.player.position = Vector3(-4,1,4)
+		ok = game.open_npc_conversation() and ok
+		game.advance_npc_conversation(StringName("choice_" + str(branch)))
+		ok = game.story_decision("priority") == ["medical","radio"][branch] and ok
+		game.npc_panel.hide()
+		game.close_npc_conversation()
+		game.player.position = Vector3(-8,1,-4)
+		ok = game.interact_community_npc() and game.message.text.contains(["medical relay","radio relay"][branch]) and ok
+		game.player.position = Vector3(4,1,4 if branch == 0 else -4)
+		ok = game.interact_community_switch() and game.community_mission_progress()["complete"] and game.community_state == null and ok
+	game.free()
 	return ok
