@@ -35,6 +35,7 @@ var world_sun: DirectionalLight3D
 var world_environment: WorldEnvironment
 var gamepad_mode := false
 var menu: AcceptDialog
+var menu_first_button: Button
 var gateway_panel: AcceptDialog
 var player: CharacterBody3D
 var avatar: Node3D
@@ -255,6 +256,7 @@ func _ready() -> void:
 	var menu_layout := VBoxContainer.new()
 	menu.add_child(menu_layout)
 	menu_layout.add_child(return_button)
+	menu_first_button = return_button
 	var assets_button := Button.new()
 	assets_button.text = "Private asset library"
 	menu_layout.add_child(assets_button)
@@ -284,6 +286,15 @@ func _ready() -> void:
 	menu_layout.add_child(skills_button)
 	skills_button.pressed.connect(func(): menu.hide(); open_skills())
 	ui.add_child(menu)
+	var menu_buttons: Array[Control] = []
+	for child in menu_layout.get_children():
+		if child is Button:
+			menu_buttons.append(child)
+	menu_buttons.append(menu.get_ok_button())
+	for i in range(menu_buttons.size()):
+		var current := menu_buttons[i]
+		current.focus_neighbor_top = current.get_path_to(menu_buttons[posmod(i-1,menu_buttons.size())])
+		current.focus_neighbor_bottom = current.get_path_to(menu_buttons[(i+1)%menu_buttons.size()])
 	return_button.pressed.connect(return_home)
 	menu.confirmed.connect(resume_play)
 	menu.canceled.connect(resume_play)
@@ -910,6 +921,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ez_menu"):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		menu.popup_centered()
+		menu_first_button.grab_focus()
 		return
 	if event.is_action_pressed("ez_library"):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
