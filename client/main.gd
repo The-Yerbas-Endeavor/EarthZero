@@ -1046,7 +1046,7 @@ func _physics_process(delta: float) -> void:
 						if not diagnostics_target.is_empty():
 							target = diagnostics_target
 	prompt.text = "" if target.is_empty() else ("Press Square / X — " if gamepad_mode else "Press E — ") + target["name"]
-	if target.get("capability","") == "gateway.travel":
+	if target.get("capability","") == "gateway.travel" and world_root.has_node("LandingPortal/Ring"):
 		prompt.text = "Jump through the ring to travel  |  E / Square / X: destination directory"
 	message_time = maxf(0.0, message_time - delta)
 	if message_time == 0.0:
