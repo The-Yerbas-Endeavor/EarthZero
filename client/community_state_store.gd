@@ -21,6 +21,9 @@ const Choice = preload("res://community_choice.gd")
 const Mission = preload("res://community_mission.gd")
 var choice_definitions: Dictionary = {}
 var decisions: Dictionary = {}
+const Collectible = preload("res://community_collectible.gd")
+var item_definitions: Dictionary = {}
+var items: Array = []
 
 func load_for(profile: Dictionary, world_id: String, scene_hash: String, entries: Array, directory: String, definition: Dictionary = {}) -> bool:
 	owner = ""
@@ -39,6 +42,8 @@ func load_for(profile: Dictionary, world_id: String, scene_hash: String, entries
 	mission_completed = false
 	choice_definitions = {}
 	decisions = {}
+	items = []
+	item_definitions = {}
 	var pattern := RegEx.new()
 	pattern.compile("^[0-9a-f]{64}$")
 	if not Profile.new().valid(profile) or not Library.new().uuid_ok(world_id) or Catalog.WORLDS.has(world_id) or world_id == Catalog.SANDBOX or pattern.search(scene_hash) == null:
@@ -49,6 +54,12 @@ func load_for(profile: Dictionary, world_id: String, scene_hash: String, entries
 	revision = scene_hash
 	var objects := {}
 	for i in range(entries.size()):
+		if entries[i]["capability"] == "interaction.collectible":
+			var item: Dictionary = entries[i]
+			if not Collectible.new().valid(item) or item_definitions.has(item["object_id"]) or item_definitions.size() >= Collectible.MAX_ITEMS:
+				error_message = "Invalid community collectible."
+				return false
+			item_definitions[item["object_id"]] = item.duplicate(true)
 		if entries[i].has("choice"):
 			var definition_entry: Dictionary = entries[i]["choice"]
 			if not Choice.new().valid(definition_entry) or choice_definitions.has(definition_entry["choice_id"]) or choice_definitions.size() >= 16:
@@ -102,6 +113,7 @@ func load_for(profile: Dictionary, world_id: String, scene_hash: String, entries
 	states = parser.data["states"].duplicate()
 	mission_completed = parser.data.get("mission_completed",false)
 	decisions = parser.data.get("decisions",{}).duplicate()
+	items = parser.data.get("items",[]).duplicate()
 	writable = true
 	return true
 
@@ -111,9 +123,11 @@ func key_for(index: int) -> String:
 func valid(record: Variant) -> bool:
 	if not record is Dictionary or record.get("version") != 1 or record.get("player_id") != owner or record.get("world_id") != world or record.get("scene_sha256") != revision or not record.get("states") is Dictionary:
 		return false
-	if record.size() != 5 + int(record.has("mission_completed")) + int(record.has("decisions")):
+	if record.size() != 5 + int(record.has("mission_completed")) + int(record.has("decisions")) + int(record.has("items")):
 		return false
 	if record.has("mission_completed") and (mission.is_empty() or not record["mission_completed"] is bool):
+		return false
+	if record.has("items") and (item_definitions.is_empty() or not Collectible.new().valid_inventory(record["items"],item_definitions)):
 		return false
 	if record.has("decisions"):
 		if choice_definitions.is_empty() or not record["decisions"] is Dictionary or record["decisions"].size() > choice_definitions.size():
@@ -165,19 +179,31 @@ func save_devices(changes: Dictionary) -> bool:
 		if not allowed.has(key):
 			return false
 		next[key] = changes[index]
-	return commit_state(next,decisions)
+	return commit_state(next,decisions,items)
 
 func save_decision(choice_id: String, option_id: String) -> bool:
 	if not writable or not choice_definitions.has(choice_id) or decisions.has(choice_id) or Choice.new().resolve(choice_definitions[choice_id],option_id).is_empty():
 		return false
 	var next := decisions.duplicate()
 	next[choice_id] = option_id
-	return commit_state(states,next)
+	return commit_state(states,next,items)
 
-func commit_state(next: Dictionary, next_decisions: Dictionary) -> bool:
+func save_collection(id: String) -> bool:
+	if not writable:
+		return false
+	var result := Collectible.new().collect(items,item_definitions,id)
+	if not result["ok"]:
+		return false
+	return commit_state(states,decisions,result["items"])
+
+func commit_state(next: Dictionary, next_decisions: Dictionary, next_items: Array) -> bool:
+	if not writable:
+		return false
 	var record := {"version":1,"player_id":owner,"world_id":world,"scene_sha256":revision,"states":next}
 	if not choice_definitions.is_empty():
 		record["decisions"] = next_decisions
+	if not item_definitions.is_empty():
+		record["items"] = next_items
 	if not mission.is_empty():
 		record["mission_completed"] = mission_completed or mission_conditions_met(states,decisions) or mission_conditions_met(next,next_decisions)
 	if not valid(record):
@@ -199,6 +225,7 @@ func commit_state(next: Dictionary, next_decisions: Dictionary) -> bool:
 		return false
 	states = next.duplicate()
 	decisions = next_decisions.duplicate()
+	items = next_items.duplicate()
 	mission_completed = record.get("mission_completed",false)
 	error_message = ""
 	return true
