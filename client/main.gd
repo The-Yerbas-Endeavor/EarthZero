@@ -43,6 +43,7 @@ var pivot: Node3D
 var arm: SpringArm3D
 var pitch := -0.25
 var spawn := Vector3(0,2,0)
+var station_interactions: Array = []
 var interactions: Array = []
 var community_switches: Dictionary = {}
 const CommunityState = preload("res://community_state_store.gd")
@@ -330,6 +331,7 @@ func activate_world(id: String, next: Dictionary) -> bool:
 	preview_data = {}
 	spawn = next["spawn"]
 	interactions = next["interactions"]
+	refresh_station()
 	npc_dialogue_offsets.clear()
 	preview_decisions.clear()
 	community_switches = next.get("switches",{})
@@ -461,6 +463,7 @@ func import_package(path: String) -> void:
 	var package := WorldPackage.new().read(path)
 	var id: String = "" if package.is_empty() else library.import_package(package)
 	library_panel.refresh(library.list_worlds(), world_id == Catalog.SANDBOX and not preview_data.is_empty())
+	refresh_station()
 	library_panel.status.text = "Import rejected: invalid, duplicate ID or library unavailable." if id.is_empty() else "Imported privately: " + id
 
 func export_package(id: String, path: String, license_id: String) -> void:
@@ -481,6 +484,11 @@ func export_package(id: String, path: String, license_id: String) -> void:
 	var result := file.get_error()
 	file.close()
 	library_panel.status.text = "Package exported." if result == OK else "Export failed."
+
+func refresh_station() -> void:
+	station_interactions.clear()
+	if world_id == Catalog.EARTH and is_instance_valid(world_root) and world_root.has_node("GenesisStation"):
+		station_interactions = world_root.get_node("GenesisStation").bind_worlds(gateway_destinations())
 
 func gateway_destinations() -> Array:
 	var result: Array = []
@@ -936,7 +944,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("ez_interact") and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		if interact_mission() or interact_collectible() or interact_vault() or interact_shelter() or interact_power() or interact_commissioning() or interact_diagnostics():
 			return
-		var target := registry.nearest(interactions, player.position)
+		var target := registry.nearest(interactions + station_interactions, player.position)
 		if not target.is_empty():
 			if world_id == Catalog.EARTH and target["name"] == "Creation Laboratory" and target["capability"] == "interaction.message":
 				Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -982,7 +990,7 @@ func _physics_process(delta: float) -> void:
 		player.velocity.y = 5.0
 	player.move_and_slide()
 	avatar.animate_motion(delta, player.get_real_velocity(), player.is_on_floor())
-	var target := registry.nearest(interactions, player.position)
+	var target := registry.nearest(interactions + station_interactions, player.position)
 	var mission_target: Dictionary = recovery.nearby(world_id, player.position)
 	var collectible_target: Dictionary = collectibles.nearby(world_id,player.position,item_store)
 	if not mission_target.is_empty():

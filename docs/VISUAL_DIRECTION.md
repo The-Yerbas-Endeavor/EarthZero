@@ -33,3 +33,7 @@ The owner requested the initial landing portal and avatar together, then explici
 ## Avatar-first direction — 2026-12-03 Pacific
 
 The owner identifies the avatar as the primary user focus and wants a realistic basic human that can grow into broad appearance and personality variety. Prioritize face/eyes/hair, expressive movement and natural clothing before world size. Ready Player One is a reference for believable digital materials and distinctive identity, not a request to copy its characters or exaggerate the initial human anatomy. See [HUMAN_AVATAR.md](HUMAN_AVATAR.md) for the implemented modular foundation and staged fidelity gates. Personality remains separate from appearance and permanent EZ-ID; no infinite behavior system is claimed.
+
+## Genesis station direction — 2026-12-03 Pacific
+
+The owner wants Genesis Plaza to become a grand central station for travel between worlds. Build a monumental but bounded arrival hall with recognizable station wayfinding, a central clock, a departure board and distinct portal bays. Deliver real connections to existing destinations and clearly mark unassigned bays. Preserve the avatar realism priority and the small-scope approach. The initial implementation is documented in [GENESIS_STATION.md](GENESIS_STATION.md).

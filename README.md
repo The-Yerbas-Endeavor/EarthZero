@@ -33,6 +33,9 @@ Approach a bundled gateway and interact. Destination picker lists other bundled 
 ## Genesis Avatar
 The avatar is the main visual focus. A modular CC0 human now provides separate face/eye/skin materials, fitted clothing, a 53-joint rig, dedicated running/jumping/landing clips, breathing, look-around and blinking. Runtime mipmaps and soft eyelash/brow materials reduce fine-feature speckling. Appearance and personality diversity will grow from this small foundation; customization and conversational personality are not implemented. See [human avatar](docs/HUMAN_AVATAR.md) for sources, verification and remaining fidelity gaps. Physics, identity and travel remain unchanged.
 
+## Genesis Central station
+Genesis Plaza now has a vaulted interworld concourse, stone piers, bronze trim, a central clock and departure signage. Frontier remains the main gate; four side bays link saved private worlds, while empty bays are clearly unassigned. All destinations remain available through the gateway picker. See [Genesis station](docs/GENESIS_STATION.md) for behavior, verification and remaining art work.
+
 ## Roadmap
 Real Blender export compatibility, portable asset profile, Universal Asset Library, model placement, world asset references, small polished missions, AI-assisted creation and eventual multiplayer/independent hosting. See living handoff for the next actual task.
 

@@ -2,6 +2,12 @@
 
 Updated 2026-12-03 Pacific. This is a checkpoint, not a live GitHub status feed. Verify current refs, open PRs and CI before writing; later merges supersede this snapshot.
 
+## Latest owner direction — Genesis as a central station
+
+Owner requested a grand central station-like Genesis Plaza with portals to other worlds. Implemented a vaulted hall, stone piers, bronze ribs/inlays, clock, departure board and four private-world portal bays. Frontier retains the central gate. Private bays bind to actual validated library worlds; empty bays are visibly unassigned. Existing directory, travel validation, identity, missions, inventory and controller/menu changes are preserved. See [GENESIS_STATION.md](GENESIS_STATION.md).
+
+Verified and pulled newer main before work: `6b3a7cc96baf732a496544af160a7a4e589c71b5`, successful CI 47247739595, no open PRs. This includes intervening community/persistence/controller work; do not regress it. All 23 local Godot suites, smoke, seven Python tests and three manifests passed. Station views on 4.4.1 and walking/jumping/landing on 4.7.2 were inspected; exact reports and limits are in the station document. Publication evidence follows after exact-commit CI verification. Next: owner review of hall scale/wayfinding, then material/lighting/service-facade refinement; keep avatar hair/skin/expression priorities.
+
 ## Latest correction — Godot 4.7 avatar import errors
 
 Owner screenshot exposed 12 repeated sparse-index decode errors on Godot 4.7.2, missed by the 4.4.1-only CI runtime. Reproduced locally. The offline converter now emits dense accessors instead of shared sparse-index views. All five derived avatar parts were regenerated; decoded geometry/skinning/morph/animation arrays are identical, original upstream assets untouched. Runtime payload is now 6,020,916 bytes. The Python regression rejects sparse accessors in runtime derivatives.

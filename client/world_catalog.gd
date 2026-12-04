@@ -32,6 +32,10 @@ func prepare(id: String) -> Dictionary:
 		var ground = preload("res://arrival_ground.gd").new()
 		ground.build(id == FRONTIER)
 		prepared["root"].add_child(ground)
+		if id == EARTH:
+			var station = preload("res://genesis_station.gd").new()
+			station.build_station()
+			prepared["root"].add_child(station)
 	return prepared
 
 func prepare_scene(scene: Dictionary, title: String) -> Dictionary:

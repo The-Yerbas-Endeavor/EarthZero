@@ -1,0 +1,36 @@
+{
+	"godot": "4.4.1-stable (official)",
+	"gpu": "NVIDIA GeForce GTX 1080 Ti",
+	"renderer": "gl_compatibility",
+	"resolution": "1440x900",
+	"views": [
+		{
+			"draw_calls": 240.0,
+			"median_ms": 1.8,
+			"name": "concourse",
+			"p95_ms": 2.962,
+			"samples": 180
+		},
+		{
+			"draw_calls": 238.0,
+			"median_ms": 1.438,
+			"name": "vault",
+			"p95_ms": 2.505,
+			"samples": 180
+		},
+		{
+			"draw_calls": 152.0,
+			"median_ms": 1.398,
+			"name": "portal-bays",
+			"p95_ms": 2.401,
+			"samples": 180
+		},
+		{
+			"draw_calls": 113.0,
+			"median_ms": 1.228,
+			"name": "clock",
+			"p95_ms": 2.24,
+			"samples": 180
+		}
+	]
+}

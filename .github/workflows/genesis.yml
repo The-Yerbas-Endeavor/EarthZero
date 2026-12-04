@@ -125,6 +125,11 @@ jobs:
           set -o pipefail
           Godot_v4.4.1-stable_linux.x86_64 --headless --path client --script res://tests/portal_test.gd 2>&1 | tee /tmp/portal.log
           ! grep -E 'SCRIPT ERROR|ERROR:' /tmp/portal.log
+      - name: Genesis station tests
+        run: |
+          set -o pipefail
+          Godot_v4.4.1-stable_linux.x86_64 --headless --path client --script res://tests/station_test.gd 2>&1 | tee /tmp/station.log
+          ! grep -E 'SCRIPT ERROR|ERROR:' /tmp/station.log
       - name: Launch smoke test
         run: |
           set -o pipefail
