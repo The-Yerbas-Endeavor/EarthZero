@@ -55,6 +55,7 @@ func run() -> void:
 	ok = branching_mission_test(directory) and ok
 	ok = exported_story_test(directory) and ok
 	ok = collectible_definition_test() and ok
+	ok = collectible_representation_test() and ok
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(directory.path_join("library").path_join(id + ".json")))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(directory.path_join("library")))
@@ -679,3 +680,30 @@ func collectible_definition_test() -> bool:
 	if not result["ok"] or result["items"] != ["access_key"]:
 		return false
 	return not collectible.collect(result["items"],allowed,"access_key")["ok"] and not collectible.collect([],allowed,"unknown")["ok"] and not collectible.valid_inventory(["access_key","access_key"],allowed) and not collectible.valid_inventory(["unknown"],allowed)
+
+func collectible_representation_test() -> bool:
+	var scene: Dictionary = Brief.new().make("Pickup representation")["story_example"]
+	scene["scene_version"] = 9
+	scene["interactions"].append({"capability":"interaction.collectible","version":1,"object_id":"access_key","name":"Access key","description":"A local key.","position":[2,1,0]})
+	var first: Dictionary = Catalog.new().prepare_scene(scene,"First world")
+	var second: Dictionary = Catalog.new().prepare_scene(scene,"Second world")
+	if first.is_empty() or second.is_empty():
+		if not first.is_empty():
+			first["root"].free()
+		if not second.is_empty():
+			second["root"].free()
+		return false
+	var ok: bool = first["collectibles"].size() == 1 and second["collectibles"].size() == 1 and first["switches"].size() == 2
+	if ok:
+		var pickup = first["collectibles"]["access_key"]
+		var other = second["collectibles"]["access_key"]
+		ok = pickup != other and pickup.position == Vector3(2,1,0) and pickup.object_id == "access_key" and pickup.visible and not pickup.collected and pickup.get_parent() == first["root"]
+		ok = pickup.get_child_count() == 2 and pickup.get_child(0) is MeshInstance3D and pickup.get_child(1) is Label3D and ok
+		ok = pickup.get_child(1).text == "Access key" and ok
+		pickup.set_collected(true)
+		ok = pickup.collected and not pickup.visible and not other.collected and other.visible and ok
+		pickup.set_collected(false)
+		ok = not pickup.collected and pickup.visible and ok
+	first["root"].free()
+	second["root"].free()
+	return ok
