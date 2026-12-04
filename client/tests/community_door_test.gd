@@ -54,6 +54,7 @@ func run() -> void:
 	ok = decision_mission_test(directory) and ok
 	ok = branching_mission_test(directory) and ok
 	ok = exported_story_test(directory) and ok
+	ok = collectible_definition_test() and ok
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(directory.path_join("library").path_join(id + ".json")))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(directory.path_join("library")))
@@ -633,3 +634,48 @@ func exported_story_test(directory: String) -> bool:
 		ok = game.interact_community_switch() and game.community_mission_progress()["complete"] and game.community_state == null and ok
 	game.free()
 	return ok
+
+func collectible_definition_test() -> bool:
+	var loader = preload("res://world_loader.gd").new()
+	var collectible = preload("res://community_collectible.gd").new()
+	var scene: Dictionary = Brief.new().make("Collectible validation")["story_example"]
+	scene["scene_version"] = 9
+	var item := {"capability":"interaction.collectible","version":1,"object_id":"access_key","name":"Access key","description":"A local station key.","position":[2,1,0]}
+	scene["interactions"].append(item)
+	if not loader.validate(scene):
+		return false
+	var bad := scene.duplicate(true)
+	bad["scene_version"] = 8
+	if loader.validate(bad):
+		return false
+	bad = scene.duplicate(true)
+	bad["interactions"].append(item.duplicate(true))
+	if loader.validate(bad):
+		return false
+	bad = scene.duplicate(true)
+	bad["interactions"][-1]["object_id"] = "medical_relay"
+	if loader.validate(bad):
+		return false
+	for field in ["description","name","object_id","position","version"]:
+		bad = scene.duplicate(true)
+		bad["interactions"][-1].erase(field)
+		if loader.validate(bad):
+			return false
+	bad = scene.duplicate(true)
+	bad["interactions"][-1]["global_reward"] = true
+	if loader.validate(bad):
+		return false
+	bad = scene.duplicate(true)
+	for index in range(32):
+		var extra := item.duplicate(true)
+		extra["object_id"] = "item_" + str(index)
+		bad["interactions"].append(extra)
+	if loader.validate(bad):
+		return false
+	var allowed: Dictionary = collectible.definitions(scene["interactions"])
+	if allowed.size() != 1 or not collectible.valid_inventory([],allowed):
+		return false
+	var result: Dictionary = collectible.collect([],allowed,"access_key")
+	if not result["ok"] or result["items"] != ["access_key"]:
+		return false
+	return not collectible.collect(result["items"],allowed,"access_key")["ok"] and not collectible.collect([],allowed,"unknown")["ok"] and not collectible.valid_inventory(["access_key","access_key"],allowed) and not collectible.valid_inventory(["unknown"],allowed)
