@@ -35,7 +35,7 @@ func validate_interaction(entry: Variant, scene_version: int) -> bool:
 	if not title is String or title.length() == 0 or title.length() > 64:
 		return false
 	if entry["capability"] == "interaction.npc":
-		if scene_version != 7 and scene_version != 8:
+		if scene_version != 7 and scene_version != 8 and scene_version != 9:
 			return false
 		if not dialogue_ok(entry.get("dialogue")):
 			return false
