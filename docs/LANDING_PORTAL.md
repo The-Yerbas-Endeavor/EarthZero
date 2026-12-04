@@ -2,7 +2,9 @@
 
 Owner direction, 2026-12-03 Pacific: build the initial hyperrealistic landing portal **and avatar**, with a deliberately small scene. The owner has no headset and explicitly said not to focus on VR. This milestone contains no VR feature or VR-readiness claim.
 
-## Delivered presentation
+Current portal behavior is documented in [COSMIC_PORTALS.md](COSMIC_PORTALS.md): circular rings, animated spiral apertures and direct jump entry. That update replaces the rectangular casing/collisions and interaction-only entry described below. These earlier measurements are historical. Current avatar details are in HUMAN_AVATAR.md.
+
+## Historical delivered presentation
 
 The bundled Genesis and Frontier gateways have original manufactured detail: chamfered structural casing, four fitted cladding panels per column, hexagonal fasteners, recessed light channels, heat-exchanger slots, rear copper conductors, fixed destination identification and thin approach inlays. One warm shadow-casting practical light illuminates the threshold and nearby character. This replaces the prototype portal meshes while retaining their collision bodies and all interaction positions, destinations and world IDs. It is a physical gateway frame; there is no recursive destination view or automatic walk-through teleport.
 

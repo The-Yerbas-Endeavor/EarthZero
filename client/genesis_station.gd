@@ -2,8 +2,7 @@ extends "res://landing_portal.gd"
 ## Trusted Genesis concourse. Library bays use the existing validated gateway flow.
 const BAYS = [Vector3(-15,0,-18), Vector3(15,0,-18), Vector3(-15,0,7), Vector3(15,0,7)]
 var bay_labels: Array[Label3D] = []
-var bay_shutters: Array[MeshInstance3D] = []
-var bay_blockers: Array[CollisionShape3D] = []
+var bay_portals: Array[Node3D] = []
 var departure_board: Label3D
 
 func build_station() -> void:
@@ -125,31 +124,13 @@ func build_station() -> void:
 func build_bay(index: int, stone: Material, bronze: Material, dark: Material, lamp: Material) -> void:
 	var at: Vector3 = BAYS[index]
 	var yaw := PI/2 if at.x < 0 else -PI/2
-	var basis := Basis(Vector3.UP,yaw)
-	for side in [-1.0,1.0]:
-		var column := at+basis*Vector3(side*2.3,2.8,0)
-		solid(column,Vector3(0.8,5.6,0.8),stone,0.06)
-		part(at+basis*Vector3(side*2.0,2.8,0.45),Vector3(0.08,4.5,0.08),lamp,0.012)
-	append_mesh(builder.beveled_box(Vector3(5.5,0.8,0.9),0.06),Transform3D(basis,at+Vector3(0,5.5,0)),bronze)
-	var sign := label("%02d   UNASSIGNED" % (index+2),at+Vector3(0,5.5,0)+basis*Vector3(0,0,0.47),0.0034,Color("f3dfb6"))
-	sign.rotation.y = yaw
-	bay_labels.append(sign)
-	var shutter := MeshInstance3D.new()
-	shutter.mesh = builder.beveled_box(Vector3(3.8,4.9,0.08),0.02)
-	shutter.material_override = dark
-	shutter.transform = Transform3D(basis,at+Vector3(0,2.6,0))
-	add_child(shutter)
-	bay_shutters.append(shutter)
-	var body := StaticBody3D.new()
-	body.transform = shutter.transform
-	var blocker := CollisionShape3D.new()
-	var shape := BoxShape3D.new()
-	shape.size = Vector3(3.8,4.9,0.08)
-	blocker.shape = shape
-	body.add_child(blocker)
-	add_child(body)
-	bay_blockers.append(blocker)
-	label("PRIVATE WORLD BAY",at+Vector3(0,6.3,0)+basis*Vector3(0,0,0.5),0.0024,Color("b8b7a4")).rotation.y = yaw
+	var portal = preload("res://circular_portal.gd").new()
+	portal.position = at+Vector3(0,2.5,0)
+	portal.rotation.y = yaw
+	portal.build(2.1,"%02d  UNASSIGNED" % (index+2),"")
+	add_child(portal)
+	bay_portals.append(portal)
+	bay_labels.append(portal.identification)
 
 func bind_worlds(destinations: Array) -> Array:
 	var locals: Array = destinations.filter(func(d): return d.get("source","") == "Private library")
@@ -157,13 +138,12 @@ func bind_worlds(destinations: Array) -> Array:
 	var links: Array = []
 	for i in range(BAYS.size()):
 		var active := i < locals.size()
-		bay_shutters[i].visible = not active
-		bay_blockers[i].set_deferred("disabled",active)
+		bay_portals[i].set_destination(str(locals[i]["world_id"]) if active else "")
 		bay_labels[i].text = "%02d   %s" % [i+2,str(locals[i]["name"]).replace("\n"," ").left(24) if active else "UNASSIGNED"]
 		if active:
 			var at: Vector3 = BAYS[i]+Vector3(2 if BAYS[i].x < 0 else -2,1,0)
 			links.append({"capability":"gateway.travel","version":1,"position":[at.x,at.y,at.z],"name":"Portal to "+str(locals[i]["name"]).left(40),"destination":locals[i]["world_id"]})
-	departure_board.text = "01  FRONTIER    /    READY\n02–05  PRIVATE WORLDS    /    %d ASSIGNED\nUSE A GATE TO VIEW ALL DESTINATIONS" % mini(locals.size(),4)
+	departure_board.text = "01  FRONTIER    /    READY\n02–05  PRIVATE WORLDS    /    %d ASSIGNED\nJUMP THROUGH AN ACTIVE RING TO TRAVEL" % mini(locals.size(),4)
 	return links
 
 func label(text_value: String, at: Vector3, scale_value: float, color: Color) -> Label3D:

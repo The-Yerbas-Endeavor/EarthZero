@@ -25,6 +25,8 @@ func prepare(id: String) -> Dictionary:
 		var backdrop := Background.new()
 		backdrop.build(id)
 		backdrop.apply_to(prepared["root"], id)
+		for marker in prepared["root"].get_children():
+			if marker is Label3D and marker.get_meta("capability","") == "gateway.travel": marker.visible = false
 		prepared["root"].add_child(backdrop)
 		var portal = preload("res://landing_portal.gd").new()
 		portal.build(id == FRONTIER)
@@ -68,6 +70,7 @@ func prepare_scene(scene: Dictionary, title: String) -> Dictionary:
 			continue
 		var marker := Label3D.new()
 		marker.text = "[E] " + entry["name"]
+		marker.set_meta("capability",entry["capability"])
 		marker.position = loader.vec(entry["position"]) + Vector3(0,1.5,0)
 		marker.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		marker.font_size = 48

@@ -1,0 +1,25 @@
+{
+	"crossings": [
+		{
+			"chooser_visible": false,
+			"frames": 41,
+			"passed": true,
+			"route": "departure"
+		},
+		{
+			"chooser_visible": false,
+			"frames": 41,
+			"passed": true,
+			"route": "return"
+		},
+		{
+			"chooser_visible": false,
+			"frames": 41,
+			"passed": true,
+			"route": "private-bay"
+		}
+	],
+	"godot": "4.7.2-stable (official)",
+	"gpu": "NVIDIA GeForce GTX 1080 Ti",
+	"passed": true
+}

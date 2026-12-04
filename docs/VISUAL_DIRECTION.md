@@ -37,3 +37,7 @@ The owner identifies the avatar as the primary user focus and wants a realistic 
 ## Genesis station direction — 2026-12-03 Pacific
 
 The owner wants Genesis Plaza to become a grand central station for travel between worlds. Build a monumental but bounded arrival hall with recognizable station wayfinding, a central clock, a departure board and distinct portal bays. Deliver real connections to existing destinations and clearly mark unassigned bays. Preserve the avatar realism priority and the small-scope approach. The initial implementation is documented in [GENESIS_STATION.md](GENESIS_STATION.md).
+
+## Circular cosmic gateways — 2026-12-03 Pacific
+
+Owner requests round, Stargate-like portals with a cosmic spiral inside and entry by jumping into the ring. Implemented original metal rings and luminous wedges with a procedural galaxy surface, without franchise glyphs or assets. Keep the central-station layout and realistic material direction. Jump entry is immediate; the directory remains optional. See COSMIC_PORTALS.md.

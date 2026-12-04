@@ -44,6 +44,8 @@ var arm: SpringArm3D
 var pitch := -0.25
 var spawn := Vector3(0,2,0)
 var station_interactions: Array = []
+var portal_jump_armed := false
+var portal_cooldown := 0.0
 var interactions: Array = []
 var community_switches: Dictionary = {}
 const CommunityState = preload("res://community_state_store.gd")
@@ -316,6 +318,8 @@ func activate_world(id: String, next: Dictionary) -> bool:
 	if is_instance_valid(npc_panel) and npc_panel.visible:
 		npc_panel.hide()
 		close_npc_conversation()
+	portal_jump_armed = false
+	portal_cooldown = 0.8
 	var old_root := world_root
 	world_root = next["root"]
 	add_child(world_root)
@@ -484,6 +488,25 @@ func export_package(id: String, path: String, license_id: String) -> void:
 	var result := file.get_error()
 	file.close()
 	library_panel.status.text = "Package exported." if result == OK else "Export failed."
+
+func try_jump_portal(before: Vector3, after: Vector3) -> bool:
+	if not portal_jump_armed or portal_cooldown > 0 or player.is_on_floor():
+		return false
+	var portals: Array = []
+	if world_root.has_node("LandingPortal/Ring"): portals.append(world_root.get_node("LandingPortal/Ring"))
+	if world_root.has_node("GenesisStation"): portals.append_array(world_root.get_node("GenesisStation").bay_portals)
+	var capsule: CapsuleShape3D = player.get_child(0).shape
+	for portal in portals:
+		if portal.crossed(before,after,capsule.radius,capsule.height):
+			var target: String = portal.destination
+			portal_jump_armed = false
+			portal_cooldown = 0.8
+			if not select_destination(target):
+				refresh_station()
+				message.text = "Portal unavailable. Your current world is unchanged."
+				message_time = 6.0
+			return true
+	return false
 
 func refresh_station() -> void:
 	station_interactions.clear()
@@ -973,6 +996,9 @@ func _unhandled_input(event: InputEvent) -> void:
 func _physics_process(delta: float) -> void:
 	if not is_instance_valid(player):
 		return
+	portal_cooldown = maxf(0.0,portal_cooldown-delta)
+	if player.is_on_floor(): portal_jump_armed = false
+	var before_motion := player.global_position
 	var direction := Vector3.ZERO
 	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and not menu.visible and not gateway_panel.visible and not library_panel.visible and not creation_panel.visible and not asset_panel.visible and not inventory_panel.visible and not journal_panel.visible and not achievement_panel.visible and not equipment_panel.visible and not appearance_panel.visible and not skills_panel.visible and not npc_panel.visible:
 		var movement := Input.get_vector("ez_left", "ez_right", "ez_forward", "ez_back")
@@ -988,7 +1014,9 @@ func _physics_process(delta: float) -> void:
 		player.velocity.y -= 9.8 * delta
 	elif Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and Input.is_action_just_pressed("ez_jump") and not menu.visible and not gateway_panel.visible and not library_panel.visible and not creation_panel.visible and not asset_panel.visible and not inventory_panel.visible and not journal_panel.visible and not achievement_panel.visible and not equipment_panel.visible and not appearance_panel.visible and not skills_panel.visible and not npc_panel.visible:
 		player.velocity.y = 5.0
+		portal_jump_armed = true
 	player.move_and_slide()
+	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and try_jump_portal(before_motion,player.global_position): return
 	avatar.animate_motion(delta, player.get_real_velocity(), player.is_on_floor())
 	var target := registry.nearest(interactions + station_interactions, player.position)
 	var mission_target: Dictionary = recovery.nearby(world_id, player.position)
@@ -1018,6 +1046,8 @@ func _physics_process(delta: float) -> void:
 						if not diagnostics_target.is_empty():
 							target = diagnostics_target
 	prompt.text = "" if target.is_empty() else ("Press Square / X — " if gamepad_mode else "Press E — ") + target["name"]
+	if target.get("capability","") == "gateway.travel":
+		prompt.text = "Jump through the ring to travel  |  E / Square / X: destination directory"
 	message_time = maxf(0.0, message_time - delta)
 	if message_time == 0.0:
 		message.text = ""

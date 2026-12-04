@@ -13,29 +13,17 @@ func run() -> void:
 		var world: Node3D = prepared["root"]
 		root.add_child(world)
 		var portal := world.get_node("LandingPortal")
-		var mesh_count := 0
-		var triangles := 0
-		for child in portal.get_children():
-			if child is MeshInstance3D:
-				mesh_count += 1
-				var arrays: Array = child.mesh.surface_get_arrays(0)
-				var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-				var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
-				ok = check(not indices.is_empty(), "uniform indexed batching") and ok
-				var used := {}
-				for index in indices: used[index] = true
-				ok = check(used.size() == vertices.size(), "every batched vertex referenced") and ok
-				triangles += (indices.size() if not indices.is_empty() else vertices.size()) / 3
-				for vertex in vertices:
-					ok = check(vertex.is_finite(), "finite geometry") and ok
-					# Nothing spans the walk-through space below the header.
-					if vertex.y > 0.6 and vertex.y < portal.portal_height - 0.6:
-						ok = check(absf(vertex.x) > portal.aperture_width * 0.5 - 0.15, "clear aperture") and ok
-		ok = check(mesh_count == 5 and triangles < 12000, "bounded five material batches") and ok
-		ok = check(portal.find_children("*", "CollisionObject3D", true, false).is_empty(), "no new collision authority") and ok
-		var light: SpotLight3D = portal.get_node("PortalDownlight")
-		ok = check(light.shadow_enabled and light.spot_range <= 9 and light.light_energy <= 1.2, "bounded practical light") and ok
-		ok = check(not portal.get_node("PortalIdentification").no_depth_test, "sign respects occlusion") and ok
+		var ring := portal.get_node("Ring")
+		ok = check(ring.aperture_radius >= 2.0 and not ring.destination.is_empty(), "assigned circular aperture") and ok
+		var torus_count := 0
+		for child in ring.get_children():
+			if child is MeshInstance3D and child.mesh is TorusMesh:
+				torus_count += 1
+				ok = check(child.mesh.inner_radius >= ring.aperture_radius-0.02, "ring clear aperture") and ok
+		ok = check(torus_count == 3, "three bounded ring layers") and ok
+		ok = check(ring.get_node("RingCollision").get_child_count() == 32, "annular collision segments") and ok
+		ok = check(ring.aperture.material_override is ShaderMaterial, "cosmic surface shader") and ok
+		ok = check(not ring.identification.no_depth_test, "sign respects occlusion") and ok
 		var ground := world.get_node("ArrivalGround")
 		var gravel: MultiMesh = ground.get_node("GravelMargin").multimesh
 		ok = check(gravel.instance_count == 96, "bounded gravel count") and ok

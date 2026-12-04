@@ -35,7 +35,7 @@ func run() -> void:
 	await process_frame
 	ok = check(game.station_interactions.size() == 4,"bounded library assignment") and ok
 	for i in range(4):
-		ok = check(not station.bay_shutters[i].visible and station.bay_blockers[i].disabled,"assigned bay open") and ok
+		ok = check(not station.bay_portals[i].destination.is_empty() and station.bay_portals[i].inactive_blocker.disabled,"assigned bay open") and ok
 		var entry: Dictionary = game.station_interactions[i]
 		ok = check(ids.has(entry["destination"]),"only actual library worlds") and ok
 		var at := Vector3(entry["position"][0],entry["position"][1],entry["position"][2])

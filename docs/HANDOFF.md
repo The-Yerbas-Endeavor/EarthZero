@@ -2,6 +2,12 @@
 
 Updated 2026-12-03 Pacific. This is a checkpoint, not a live GitHub status feed. Verify current refs, open PRs and CI before writing; later merges supersede this snapshot.
 
+## Latest owner direction — circular cosmic jump portals
+
+Owner requests round, Stargate-like portals with a cosmic spiral inside and entry by jumping into the ring. Implemented original circular metal frames, animated galaxy apertures, direct airborne crossing into Frontier/Genesis and assigned private worlds, dim blocked unassigned bays, full-capsule clearance and arrival cooldown. Optional E/controller directory remains available. See [COSMIC_PORTALS.md](COSMIC_PORTALS.md); this supersedes the older rectangular portal and shutter descriptions.
+
+Baseline `67e009ed57abde95964198eb63038502008aa53c` and successful Genesis CI 47250180426 verified; main rechecked unchanged and no open PRs before publication. All 24 local Godot 4.4.1 suites, launch smoke, seven Python tests and three manifests passed. Actual desktop 4.7.2 jumps passed Genesis → Frontier, return, and a rotated private bay, all without a chooser and with identity preserved. Four final station views on 4.4.1 measured 1.037–1.624 ms median frame-loop intervals, 1.764–2.512 ms p95 (180 uncapped samples each), not isolated GPU timings. Exact reports are in docs/evidence/cosmic-portal-*.json. Physical controller and owner aesthetic acceptance remain pending; existing HDR/sky cleanup diagnostics are separate. Next: review ring/spiral appearance and arrival readability, then resume material/lighting and avatar face/hair/expression refinement. No VR work or claim of final hyperrealism.
+
 ## Latest owner direction — Genesis as a central station
 
 Owner requested a grand central station-like Genesis Plaza with portals to other worlds. Implemented a vaulted hall, stone piers, bronze ribs/inlays, clock, departure board and four private-world portal bays. Frontier retains the central gate. Private bays bind to actual validated library worlds; empty bays are visibly unassigned. Existing directory, travel validation, identity, missions, inventory and controller/menu changes are preserved. See [GENESIS_STATION.md](GENESIS_STATION.md).
