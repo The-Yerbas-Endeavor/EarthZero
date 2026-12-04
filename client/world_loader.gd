@@ -5,6 +5,7 @@ const MAX_BLOCKS = 256
 const Registry = preload("res://capability_registry.gd")
 const Mission = preload("res://community_mission.gd")
 const Choice = preload("res://community_choice.gd")
+const Collectible = preload("res://community_collectible.gd")
 var registry = Registry.new()
 
 func vector_ok(value: Variant, low: float, high: float) -> bool:
@@ -27,18 +28,23 @@ func validate(value: Variant) -> bool:
 	if version == 1:
 		if value.size() != 3:
 			return false
-	elif version == 2 or version == 3 or version == 4 or version == 5 or version == 6 or version == 7 or version == 8:
-		if value.size() != (5 if version == 6 or ((version == 7 or version == 8) and value.has("mission")) else 4):
+	elif version == 2 or version == 3 or version == 4 or version == 5 or version == 6 or version == 7 or version == 8 or version == 9:
+		if value.size() != (5 if version == 6 or ((version == 7 or version == 8 or version == 9) and value.has("mission")) else 4):
 			return false
 		var interactions: Variant = value.get("interactions")
 		if not interactions is Array or interactions.size() > 64:
 			return false
 		var choice_ids := {}
+		var collectible_count := 0
 		for entry in interactions:
 			if not registry.validate_interaction(entry, int(version)) or not vector_ok(entry.get("position"), -100.0, 100.0):
 				return false
+			if entry["capability"] == "interaction.collectible":
+				collectible_count += 1
+				if version != 9 or collectible_count > Collectible.MAX_ITEMS or not Collectible.new().valid(entry):
+					return false
 			if entry.has("choice"):
-				if entry["capability"] != "interaction.npc" or version != 8 or not Choice.new().valid(entry["choice"]):
+				if entry["capability"] != "interaction.npc" or (version != 8 and version != 9) or not Choice.new().valid(entry["choice"]):
 					return false
 				var choice_id: String = entry["choice"]["choice_id"]
 				if choice_ids.has(choice_id) or choice_ids.size() >= 16:
@@ -48,7 +54,7 @@ func validate(value: Variant) -> bool:
 				return false
 		for entry in interactions:
 			if entry.has("decision_dialogue"):
-				if version != 8 or entry["capability"] != "interaction.npc":
+				if (version != 8 and version != 9) or entry["capability"] != "interaction.npc":
 					return false
 				var branch: Dictionary = entry["decision_dialogue"]
 				var id: String = branch["choice_id"]
@@ -57,7 +63,7 @@ func validate(value: Variant) -> bool:
 				for option_id in branch["options"]:
 					if Choice.new().resolve(choice_ids[id],option_id).is_empty():
 						return false
-		if version == 4 or version == 5 or version == 6 or version == 7 or version == 8:
+		if version == 4 or version == 5 or version == 6 or version == 7 or version == 8 or version == 9:
 			var objects := {}
 			var controlled := {}
 			for entry in interactions:
@@ -83,7 +89,7 @@ func validate(value: Variant) -> bool:
 					all_on = all_on and initial
 				if objects[target]["initial_on"] != all_on:
 					return false
-			if (version == 6 or ((version == 7 or version == 8) and value.has("mission"))) and not Mission.new().valid(value.get("mission"),objects,choice_ids):
+			if (version == 6 or ((version == 7 or version == 8 or version == 9) and value.has("mission"))) and not Mission.new().valid(value.get("mission"),objects,choice_ids):
 				return false
 		# Never spawn or respawn inside either possible panel position or its sweep.
 		if not vector_ok(value.get("spawn"), -100.0, 100.0):
