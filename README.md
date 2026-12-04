@@ -1,5 +1,9 @@
 # Earth Zero — Genesis
 
+> **EarthZero is a universe, not a game engine. No single engine, operating system, hardware manufacturer or AI provider shall define its existence**
+
+[Permanent founding principle](docs/FOUNDATION.md#permanent-founding-principle--technological-independence). This governs all future technology choices.
+
 Working title; one evolving universe, no sequel. A community-built virtual universe with optional bring-your-own AI, portable worlds and persistent identity. Entertainment first. No time travel in current scope.
 
 ## Visual direction

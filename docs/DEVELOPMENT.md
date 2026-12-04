@@ -2,6 +2,10 @@
 ## Operating constraints
 Local-first, target $20/month software/AI subscription, no purchases or compute rentals, no mandatory paid API, no autonomous background development. Use existing hardware and free tools. The owner requires direct-to-main development during beta, without new branches or PRs. "Continue" means advance the next practical milestone, not repeat a plan. Avoid unnecessary questions.
 
+## Technology decision rule
+
+The [permanent founding principle](FOUNDATION.md#permanent-founding-principle--technological-independence) applies to all work. For a new engine, OS, hardware or AI dependency, document what depends on it, which portable data and contracts remain authoritative, and the replacement/preservation path. Keep provider-specific code behind explicit boundaries and AI optional. Review migrations for preserved IDs, state, originals, attribution and compatibility. Continue using the current Godot client; this rule does not require an immediate engine rewrite or claim universal runtime support.
+
 ## Workflow
 1. Read AGENTS.md, HANDOFF.md, current task docs and code. Verify live main, open PRs, branch heads, reviews and CI; do not assume checkpoint refs are current.
 2. Make bounded changes directly on main in coherent commits; do not create feature branches or PRs. Preserve identity, save data, compatibility, controls and previous functionality.

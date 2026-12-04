@@ -2,6 +2,14 @@
 Version: 0.1.0 | Founding draft | Genesis
 Reconstructed from the founding conversation; not a verbatim archive.
 
+## Permanent founding principle — technological independence
+
+> **EarthZero is a universe, not a game engine. No single engine, operating system, hardware manufacturer or AI provider shall define its existence**
+
+Established by the owner on 2026-12-03 Pacific as a permanent founding principle. This amendment governs future architecture and technology choices and supplements the historical v0.1.0 draft. Implementations may change; the universe, its identities, worlds, creator contributions and permitted persistent state must be designed to survive those changes.
+
+Engines, operating systems, hardware and AI services are replaceable implementation choices. Preserve documented, versioned portable definitions and original assets; isolate platform-specific integrations and derived caches. AI participation remains optional and provider-independent. See [ARCHITECTURE.md](ARCHITECTURE.md) for application and current limitations.
+
 ## Vision
 One persistent, interconnected virtual universe inspired by the OASIS. Humans and their optional personal AI agents collaboratively create experiences. No sequel, final chapter, mandatory genre or permanent technology dependency.
 

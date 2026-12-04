@@ -2,6 +2,14 @@
 
 Updated 2026-12-03 Pacific. This is a checkpoint, not a live GitHub status feed. Verify current refs, open PRs and CI before writing; later merges supersede this snapshot.
 
+## Permanent founding principle — 2026-12-03 Pacific
+
+> **EarthZero is a universe, not a game engine. No single engine, operating system, hardware manufacturer or AI provider shall define its existence**
+
+Established verbatim in FOUNDATION.md and surfaced in README.md, architecture, development rules and AGENTS.md so future contributors inherit it. Technology choices must preserve portable universe definitions, identities, state and original assets, with replaceable platform/provider boundaries and optional AI. Current Godot implementation and gameplay are unchanged; alternate runtimes and migration tooling remain future work. This permanent principle applies alongside the ongoing portal, station and avatar work.
+
+Verified baseline [91f8dae](https://github.com/The-Yerbas-Endeavor/EarthZero/commit/91f8dae02168b25dc3df94fee002b15b102a21ef), [Genesis CI 47252301105](https://github.com/The-Yerbas-Endeavor/EarthZero/actions/runs/47252301105) successful, no open PRs. This is a documentation-only amendment; checked exact wording, cross-document consistency, local links and whitespace. No new runtime behavior or hardware support is claimed. Next: apply this decision rule to subsequent implementation milestones while continuing the existing visual work.
+
 ## Latest owner direction — circular cosmic jump portals
 
 Owner requests round, Stargate-like portals with a cosmic spiral inside and entry by jumping into the ring. Implemented original circular metal frames, animated galaxy apertures, direct airborne crossing into Frontier/Genesis and assigned private worlds, dim blocked unassigned bays, full-capsule clearance and arrival cooldown. Optional E/controller directory remains available. See [COSMIC_PORTALS.md](COSMIC_PORTALS.md); this supersedes the older rectangular portal and shutter descriptions.

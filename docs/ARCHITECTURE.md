@@ -2,6 +2,20 @@
 
 Start with a modular local application: Godot client, Core (identity and persistence), World Engine, Creation Engine, Capability Registry, Validation Engine, Universal Library. Keep interfaces data-driven and replaceable. Python tools validate packages independently of Godot. Use atomic local saves and versioned formats. No distributed services required for Genesis.
 
+## Permanent founding principle
+
+> **EarthZero is a universe, not a game engine. No single engine, operating system, hardware manufacturer or AI provider shall define its existence**
+
+This permanent owner directive is established in [FOUNDATION.md](FOUNDATION.md#permanent-founding-principle--technological-independence). Apply it as follows:
+
+- Define universe identity, worlds, capabilities and persistent state through documented, versioned contracts, independent of a single engine or vendor account. Preserve identity and authorized state during migrations.
+- Treat rendering, physics, input, operating-system services, hardware acceleration and AI integrations as replaceable implementation boundaries. Engine-specific resources and caches are derived from preserved source data wherever practical.
+- Preserve original assets, licensing, attribution and portable representations. Document any feature that depends on a particular runtime and its compatibility, fallback or migration requirements; never silently discard required behavior.
+- Keep AI optional and provider-independent. A provider subscription or continued operation must not be a condition for the universe to exist or for basic participation.
+- Evaluate dependencies for lock-in and document how data and functionality can be preserved or migrated if the engine, platform, hardware vendor or provider changes.
+
+Godot/GDScript and the current desktop are the present implementation. This principle sets the enduring architectural requirement; it does not claim that alternate clients, all operating systems/hardware, automatic migration or cross-engine execution already work. Continue bounded delivery in the existing runtime while maintaining these boundaries.
+
 ## Vision and boundaries
 One persistent evolving universe, no sequel; Earth Zero is a working title. Entertainment first; independent worlds may have different genres, physics, objectives, progression and access rules. Community creation is intended to become the primary expansion mechanism. The six founding v0.1.0 drafts remain authoritative conceptual foundations, not finalized standards.
 

@@ -13,3 +13,9 @@ Push directly to main in small coherent commits; do not create feature branches 
 
 ## Visual direction (owner directive, 2026-12-02 Pacific)
 Hyperrealism is the visual target from the beginning, including Genesis/Earth Zero and Frontier. Start with very small environments; reduce scope before visual fidelity. Stylized/low-poly runtime assets are temporary prototypes, not accepted target art. Read docs/VISUAL_DIRECTION.md before visual work. Preserve local-first constraints and measure performance; do not equate passing CI with visual acceptance.
+
+## Permanent founding principle (owner directive, 2026-12-03 Pacific)
+
+> **EarthZero is a universe, not a game engine. No single engine, operating system, hardware manufacturer or AI provider shall define its existence**
+
+Apply docs/FOUNDATION.md and docs/ARCHITECTURE.md to every technology decision. Keep universe definitions, identity, persistent state and original assets portable; isolate replaceable engine/platform/provider integrations. Document new dependencies, their scope, and a preservation or migration path. Do not make an AI provider mandatory for participation. Godot is the current client implementation; cross-engine execution is not yet implemented.
