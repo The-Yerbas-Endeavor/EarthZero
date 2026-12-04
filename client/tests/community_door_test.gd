@@ -52,6 +52,7 @@ func run() -> void:
 	ok = npc_interface_test(directory) and ok
 	ok = story_choice_test(directory) and ok
 	ok = decision_mission_test(directory) and ok
+	ok = branching_mission_test(directory) and ok
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(directory.path_join("library").path_join(id + ".json")))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(directory.path_join("library")))
@@ -530,6 +531,73 @@ func decision_mission_test(directory: String) -> bool:
 			return false
 		ok = restarted.story_decision("priority") == option_id and restarted.community_mission_progress()["ever_completed"] == accepted and ok
 		restarted.free()
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(directory.path_join("library").path_join(id + ".json")))
+	return ok
+
+func branching_mission_test(directory: String) -> bool:
+	var brief := Brief.new().make("Branching mission")
+	var scene: Dictionary = brief["mission_example"]
+	scene["scene_version"] = 8
+	var npc: Dictionary = brief["npc_example"]
+	npc["choice"] = {"choice_id":"priority","prompt":"Choose a facility.","options":[{"option_id":"medical","label":"Medical","response":"Restore medical power."},{"option_id":"radio","label":"Radio","response":"Restore radio power."}]}
+	scene["interactions"].append(npc)
+	# Independent devices are required only by their corresponding branch.
+	scene["interactions"][0].erase("target_id")
+	scene["interactions"][1].erase("target_id")
+	scene["mission"]["objectives"] = [
+		{"objective_id":"priority","name":"Choose a facility","choice_id":"priority","option_ids":["medical","radio"]},
+		{"objective_id":"medical_power","name":"Restore medical power","object_id":scene["interactions"][0]["object_id"],"required_on":true,"when":{"choice_id":"priority","option_id":"medical"}},
+		{"objective_id":"radio_power","name":"Restore radio power","object_id":scene["interactions"][1]["object_id"],"required_on":true,"when":{"choice_id":"priority","option_id":"radio"}}
+	]
+	var importer = Importer.new()
+	if importer.parse_bytes(JSON.stringify(scene).to_utf8_buffer()).is_empty():
+		return false
+	var bad := scene.duplicate(true)
+	bad["mission"]["objectives"][1]["when"]["option_id"] = "missing"
+	if not importer.parse_bytes(JSON.stringify(bad).to_utf8_buffer()).is_empty():
+		return false
+	bad = scene.duplicate(true)
+	bad["mission"]["objectives"].remove_at(0)
+	if not importer.parse_bytes(JSON.stringify(bad).to_utf8_buffer()).is_empty():
+		return false
+	var ok := true
+	for branch_index in range(2):
+		var option_id: String = ["medical","radio"][branch_index]
+		var game = load("res://main.tscn").instantiate()
+		game.progress_directory = directory
+		game.library.directory = directory.path_join("library")
+		root.add_child(game)
+		var id: String = game.library.save_world("Branching mission " + option_id,scene,game.profile.data)
+		if id.is_empty() or not game.reopen_creation(id):
+			game.free()
+			return false
+		var path: String = game.community_state.path
+		ok = game.community_mission_progress()["total"] == 1 and not game.community_mission_progress()["complete"] and ok
+		game.player.position = Vector3(-4,1,4)
+		ok = game.open_npc_conversation() and ok
+		game.advance_npc_conversation(StringName("choice_" + str(branch_index)))
+		ok = game.story_decision("priority") == option_id and game.community_mission_progress()["total"] == 2 and game.community_mission_progress()["completed"] == 1 and not game.community_mission_progress()["ever_completed"] and ok
+		game.npc_panel.hide()
+		game.close_npc_conversation()
+		game.player.position = Vector3(4,1,4 if branch_index == 0 else -4)
+		ok = game.interact_community_switch() and game.community_mission_progress()["complete"] and game.community_mission_progress()["ever_completed"] and not game.community_switches[1-branch_index].active and ok
+		game.free()
+		var restored = load("res://main.tscn").instantiate()
+		restored.progress_directory = directory
+		restored.library.directory = directory.path_join("library")
+		root.add_child(restored)
+		if not restored.reopen_creation(id):
+			restored.free()
+			return false
+		ok = restored.story_decision("priority") == option_id and restored.community_mission_progress()["complete"] and restored.community_mission_progress()["ever_completed"] and ok
+		var before := FileAccess.get_file_as_string(path)
+		ok = restored.preview_scene(scene) and restored.story_decision("priority").is_empty() and restored.community_mission_progress()["total"] == 1 and ok
+		restored.player.position = Vector3(-4,1,4)
+		ok = restored.open_npc_conversation() and ok
+		restored.advance_npc_conversation(StringName("choice_" + str(1-branch_index)))
+		ok = restored.story_decision("priority") != option_id and restored.community_mission_progress()["total"] == 2 and FileAccess.get_file_as_string(path) == before and ok
+		restored.free()
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(directory.path_join("library").path_join(id + ".json")))
 	return ok
