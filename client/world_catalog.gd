@@ -41,6 +41,7 @@ func prepare_scene(scene: Dictionary, title: String) -> Dictionary:
 		root.free()
 		return {}
 	var switches := {}
+	var collectibles := {}
 	var entries: Array = scene.get("interactions", [])
 	for i in range(entries.size()):
 		var entry: Dictionary = entries[i]
@@ -49,6 +50,12 @@ func prepare_scene(scene: Dictionary, title: String) -> Dictionary:
 			root.add_child(device)
 			device.build(entry)
 			switches[i] = device
+			continue
+		if entry["capability"] == "interaction.collectible":
+			var pickup = preload("res://community_pickup.gd").new()
+			root.add_child(pickup)
+			pickup.build(entry)
+			collectibles[entry["object_id"]] = pickup
 			continue
 		if entry["capability"] == "interaction.npc":
 			var npc = preload("res://community_npc.gd").new()
@@ -62,4 +69,4 @@ func prepare_scene(scene: Dictionary, title: String) -> Dictionary:
 		marker.font_size = 48
 		marker.pixel_size = 0.01
 		root.add_child(marker)
-	return {"root": root, "spawn": loader.vec(scene["spawn"]), "interactions": entries, "switches": switches, "name": title, "mission": scene.get("mission",{}).duplicate(true)}
+	return {"root": root, "spawn": loader.vec(scene["spawn"]), "interactions": entries, "switches": switches, "collectibles": collectibles, "name": title, "mission": scene.get("mission",{}).duplicate(true)}
