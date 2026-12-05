@@ -56,6 +56,7 @@ func run() -> void:
 	ok = exported_story_test(directory) and ok
 	ok = collectible_definition_test() and ok
 	ok = collectible_representation_test() and ok
+	ok = collectible_lifecycle_test(directory) and ok
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(directory.path_join("library").path_join(id + ".json")))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(directory.path_join("library")))
@@ -706,4 +707,61 @@ func collectible_representation_test() -> bool:
 		ok = not pickup.collected and pickup.visible and ok
 	first["root"].free()
 	second["root"].free()
+	return ok
+
+func collectible_lifecycle_test(directory: String) -> bool:
+	var scene: Dictionary = Brief.new().make("Local item lifecycle")["story_example"]
+	scene["scene_version"] = 9
+	scene.erase("mission")
+	scene["interactions"] = [{"capability":"interaction.collectible","version":1,"object_id":"access_key","name":"Access key","description":"A local station key.","position":[6,1,0]}]
+	var parsed := Importer.new().parse_bytes(JSON.stringify(scene).to_utf8_buffer())
+	if parsed.is_empty():
+		return false
+	var game = load("res://main.tscn").instantiate()
+	game.progress_directory = directory
+	game.library.directory = directory.path_join("library")
+	root.add_child(game)
+	var global_before: Dictionary = game.inventory_items()
+	var id: String = game.library.save_world("Local item lifecycle",parsed,game.profile.data)
+	if id.is_empty() or not game.reopen_creation(id) or game.community_state == null:
+		game.free()
+		return false
+	var path: String = game.community_state.path
+	var ok: bool = game.community_inventory().is_empty() and game.community_pickups["access_key"].visible
+	game.player.position = Vector3(-10,1,0)
+	ok = not game.interact_community_collectible() and ok
+	game.player.position = Vector3(6,1,0)
+	game.community_state.path = directory.path_join("missing-parent/state.json")
+	ok = game.interact_community_collectible() and game.community_inventory().is_empty() and game.community_pickups["access_key"].visible and ok
+	game.community_state.path = path
+	ok = game.interact_community_collectible() and game.community_inventory() == ["access_key"] and not game.community_pickups["access_key"].visible and ok
+	ok = not game.interact_community_collectible() and not game.community_state.save_collection("access_key") and not game.community_state.save_collection("unknown") and game.inventory_items() == global_before and ok
+	game.open_inventory()
+	ok = game.inventory_panel.dialog_text.contains("World-local inventory") and game.inventory_panel.dialog_text.contains("A local station key.") and ok
+	game.inventory_panel.hide()
+	var before := FileAccess.get_file_as_string(path)
+	ok = not before.is_empty() and ok
+	ok = game.travel(Catalog.EARTH) and game.community_inventory().is_empty() and game.inventory_items() == global_before and ok
+	ok = game.reopen_creation(id) and game.community_inventory() == ["access_key"] and not game.community_pickups["access_key"].visible and ok
+	game.free()
+	var restored = load("res://main.tscn").instantiate()
+	restored.progress_directory = directory
+	restored.library.directory = directory.path_join("library")
+	root.add_child(restored)
+	if not restored.reopen_creation(id):
+		restored.free()
+		return false
+	ok = restored.community_inventory() == ["access_key"] and not restored.community_pickups["access_key"].visible and restored.inventory_items() == global_before and ok
+	ok = restored.preview_scene(parsed) and restored.community_inventory().is_empty() and restored.community_pickups["access_key"].visible and ok
+	restored.player.position = Vector3(6,1,0)
+	ok = restored.interact_community_collectible() and restored.community_inventory() == ["access_key"] and restored.community_state == null and ok
+	restored.open_inventory()
+	ok = restored.inventory_panel.dialog_text.contains("temporary preview") and ok
+	restored.inventory_panel.hide()
+	ok = FileAccess.get_file_as_string(path) == before and restored.preview_scene(parsed) and restored.community_inventory().is_empty() and restored.community_pickups["access_key"].visible and ok
+	restored.free()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(directory.path_join("library").path_join(id + ".json")))
+	if not ok:
+		printerr("Scene v9 collectible lifecycle regression failed")
 	return ok
