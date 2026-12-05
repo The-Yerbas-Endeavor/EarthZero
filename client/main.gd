@@ -48,6 +48,9 @@ var portal_jump_armed := false
 var portal_cooldown := 0.0
 var interactions: Array = []
 var community_switches: Dictionary = {}
+var community_pickups: Dictionary = {}
+var preview_items: Array = []
+const CommunityCollectible = preload("res://community_collectible.gd")
 const CommunityState = preload("res://community_state_store.gd")
 var community_state: RefCounted
 const CommunityMission = preload("res://community_mission.gd")
@@ -338,9 +341,13 @@ func activate_world(id: String, next: Dictionary) -> bool:
 	refresh_station()
 	npc_dialogue_offsets.clear()
 	preview_decisions.clear()
+	preview_items.clear()
+	community_pickups = next.get("collectibles",{})
 	community_switches = next.get("switches",{})
 	community_state = next.get("community_state")
 	community_mission = next.get("mission",{})
+	for item_id in community_pickups:
+		community_pickups[item_id].set_collected(community_state != null and community_state.items.has(item_id))
 	if community_state != null:
 		for index in community_switches:
 			community_switches[index].active = community_state.current(index)
@@ -457,7 +464,7 @@ func reopen_creation(id: String) -> bool:
 	for entry in next["interactions"]:
 		if entry.has("choice"):
 			has_choices = true
-	if not next.get("switches",{}).is_empty() or has_choices:
+	if not next.get("switches",{}).is_empty() or has_choices or not next.get("collectibles",{}).is_empty():
 		var state = CommunityState.new()
 		state.load_for(profile.data,id,record["record"]["scene_sha256"],next["interactions"],progress_directory,next.get("mission",{}))
 		next["community_state"] = state
@@ -764,7 +771,7 @@ func return_home() -> void:
 func open_npc_conversation() -> bool:
 	if not interact_community_npc():
 		return false
-	var target := registry.nearest(interactions,player.position)
+	var target := nearest_community_interaction()
 	npc_panel_world = world_id
 	npc_panel_index = interactions.find(target)
 	npc_panel.title = target["name"]
@@ -780,7 +787,7 @@ func open_npc_conversation() -> bool:
 func advance_npc_conversation(action: StringName) -> void:
 	if not npc_panel.visible:
 		return
-	var target := registry.nearest(interactions,player.position)
+	var target := nearest_community_interaction()
 	if npc_panel_world != world_id or target.is_empty() or interactions.find(target) != npc_panel_index:
 		npc_panel.hide()
 		close_npc_conversation()
@@ -850,7 +857,7 @@ func close_npc_conversation() -> void:
 	resume_play()
 
 func interact_community_npc() -> bool:
-	var target := registry.nearest(interactions,player.position)
+	var target := nearest_community_interaction()
 	if target.is_empty() or target["capability"] != "interaction.npc":
 		return false
 	var index := interactions.find(target)
@@ -881,8 +888,46 @@ func interact_community_npc() -> bool:
 	message_time = 12.0
 	return true
 
+func community_inventory() -> Array:
+	return community_state.items.duplicate() if community_state != null else preview_items.duplicate()
+
+func nearest_community_interaction(include_station: bool = false) -> Dictionary:
+	var candidates: Array = []
+	var owned := community_inventory()
+	for entry in interactions:
+		if entry["capability"] == "interaction.collectible" and owned.has(entry["object_id"]):
+			continue
+		candidates.append(entry)
+	if include_station:
+		candidates.append_array(station_interactions)
+	return registry.nearest(candidates,player.position)
+
+func interact_community_collectible() -> bool:
+	var target := nearest_community_interaction()
+	if target.is_empty() or target["capability"] != "interaction.collectible":
+		return false
+	var id: String = target["object_id"]
+	if not community_pickups.has(id):
+		return false
+	var saved := false
+	if community_state != null:
+		saved = community_state.save_collection(id)
+	elif world_id == Catalog.SANDBOX:
+		var definitions := CommunityCollectible.new().definitions(interactions)
+		var result := CommunityCollectible.new().collect(preview_items,definitions,id)
+		saved = result["ok"]
+		if saved:
+			preview_items = result["items"]
+	if saved:
+		community_pickups[id].set_collected(true)
+		message.text = "Collected: " + target["name"] + " (world-local)"
+	else:
+		message.text = "Collection unavailable; item remains in world."
+	message_time = 6.0
+	return true
+
 func interact_community_switch() -> bool:
-	var target := registry.nearest(interactions,player.position)
+	var target := nearest_community_interaction()
 	if target.is_empty() or not target["capability"] in ["interaction.switch","interaction.door"]:
 		return false
 	var index := interactions.find(target)
@@ -967,7 +1012,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("ez_interact") and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		if interact_mission() or interact_collectible() or interact_vault() or interact_shelter() or interact_power() or interact_commissioning() or interact_diagnostics():
 			return
-		var target := registry.nearest(interactions + station_interactions, player.position)
+		var target := nearest_community_interaction(true)
 		if not target.is_empty():
 			if world_id == Catalog.EARTH and target["name"] == "Creation Laboratory" and target["capability"] == "interaction.message":
 				Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -978,6 +1023,9 @@ func _unhandled_input(event: InputEvent) -> void:
 				open_gateway(target["destination"])
 			elif target["capability"] == "interaction.npc":
 				open_npc_conversation()
+				return
+			elif target["capability"] == "interaction.collectible":
+				interact_community_collectible()
 				return
 			elif target["capability"] in ["interaction.switch","interaction.door"]:
 				interact_community_switch()
@@ -1018,7 +1066,7 @@ func _physics_process(delta: float) -> void:
 	player.move_and_slide()
 	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and try_jump_portal(before_motion,player.global_position): return
 	avatar.animate_motion(delta, player.get_real_velocity(), player.is_on_floor())
-	var target := registry.nearest(interactions + station_interactions, player.position)
+	var target := nearest_community_interaction(true)
 	var mission_target: Dictionary = recovery.nearby(world_id, player.position)
 	var collectible_target: Dictionary = collectibles.nearby(world_id,player.position,item_store)
 	if not mission_target.is_empty():
