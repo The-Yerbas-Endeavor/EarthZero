@@ -745,6 +745,16 @@ func open_journal() -> void:
 func open_inventory() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	inventory_panel.dialog_text = Inventory.describe(inventory_items())
+	if not community_pickups.is_empty():
+		inventory_panel.dialog_text += "\n\nWorld-local inventory" + (" (temporary preview)" if world_id == Catalog.SANDBOX else "")
+		var owned := community_inventory()
+		if owned.is_empty():
+			inventory_panel.dialog_text += "\nNo local items collected."
+		for entry in interactions:
+			if entry["capability"] == "interaction.collectible" and owned.has(entry["object_id"]):
+				inventory_panel.dialog_text += "\n" + entry["name"] + " — " + entry["description"]
+		if community_state != null and not community_state.writable:
+			inventory_panel.dialog_text += "\nLocal inventory storage unavailable."
 	if not progression.writable or not progression.error_message.is_empty() or not item_store.writable or not item_store.error_message.is_empty():
 		inventory_panel.dialog_text += "\n\nProgress storage unavailable or unsaved."
 	inventory_panel.popup_centered()
